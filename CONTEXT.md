@@ -16,3 +16,6 @@
 - Research what this audience likes: Asmongold (videos, long streams, subreddit), TheBurntPeanut, general jam content. Keep token use low. A browser the owner logs into is fine.
 - Owner is still reviewing the concept deck. Do not treat any concept as chosen.
 - Details: `docs/marketing.md`, `docs/steam-path.md`
+- Target player: 40s, long-time WoW or subscription player, dislikes monthly cost. Not a joke game.
+- Strongest pull: exploration of a persistent world through repeated trips, with WoW-like movement. See `docs/audience.md`.
+- **Eligibility:** the owner's earlier Scryer project must not feed this game unless the organizers approve it. See `docs/audience.md`.
