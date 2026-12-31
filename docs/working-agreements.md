@@ -32,6 +32,7 @@ As few as possible. None exist yet: they arrive with the first code.
 | `_auto:deploy` | Tests, builds and ships each merge to `main` |
 | `_manual:release` | Dropdown: itch.io or Steam beta |
 | `_manual:data` | Dropdown: test data actions |
+| `_manual:marketing` | Dropdown: research list or render shorts |
 
 ## Secrets
 
@@ -40,6 +41,7 @@ Stored in GitHub Actions secrets, never in the repo. Names are reserved here and
 | Name | Used for |
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Hosting, if we pick the browser route |
+| `YOUTUBE_API_KEY` | Research: video lists, views and comments |
 | `ITCH_API_KEY` | Uploading the jam ZIP |
 | `STEAM_BUILD_USERNAME`, `STEAM_BUILD_CONFIG` | Uploading Steam builds |
 

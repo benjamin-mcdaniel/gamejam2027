@@ -1,5 +1,18 @@
 # Path to Steam
 
+**Goal (changed December 31, 2026):** a public "Coming soon" page as early as possible, so the jam audience has somewhere to follow the game. Full release is a later step with no fixed date.
+
+## Fastest route to the "Coming soon" page
+
+| Target | Step | Blocked by |
+| --- | --- | --- |
+| Now | Steamworks sign-up, $100 fee, bank, tax and identity checks | Owner only |
+| Concept locked | Name, short description, capsule art | Concept |
+| By Jan 10 | Five or more real gameplay screenshots (1920x1080), then send the page for review | Playable build and finished account checks |
+| By Jan 17 | Page live, 11 days before entries close | Valve's review |
+
+The page does not wait for the 30-day period, which only limits release. It does need real gameplay screenshots, so it cannot go up on concept art alone. A trailer is recommended; sources disagree on whether the page needs one, so check the checklist in Steamworks.
+
 Based on Valve's [onboarding](https://partner.steamgames.com/doc/gettingstarted/onboarding), [Steam Direct](https://partner.steamgames.com/steamdirect) and [review](https://partner.steamgames.com/doc/store/Review_Process) pages, read December 31, 2026.
 
 ## Waiting periods we cannot shorten
@@ -12,7 +25,7 @@ Based on Valve's [onboarding](https://partner.steamgames.com/doc/gettingstarted/
 | "Coming soon" page public | At least 2 weeks before release |
 | Game build review | 3-5 business days. Allow at least 7 business days |
 
-## Dates if the fee is paid December 31
+## Earliest full release, if we want it (fee paid December 31)
 
 | Date | Step |
 | --- | --- |

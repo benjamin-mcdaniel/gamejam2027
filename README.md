@@ -1,6 +1,6 @@
 # gamejam2027
 
-Entry for Asmongold's AI Game Jam 2027. The aim is a procedural game with solo progression and online play that runs on small machines. It goes to itch.io for the jam, then to Steam.
+Entry for Asmongold's AI Game Jam 2027. The aim is a procedural game with solo progression and online play that runs on small machines. It goes to itch.io for the jam, with a Steam "Coming soon" page to keep the audience.
 
 **Status: pre-jam.** Game-specific work starts January 1, 2027 at 12:00 AM Central (December 31, 10:00 PM Pacific). Until then this repo holds only jam rules, general tooling notes and working agreements. There is no design document, prototype, menu, prompt or asset here, on purpose.
 
@@ -10,5 +10,6 @@ Entry for Asmongold's AI Game Jam 2027. The aim is a procedural game with solo p
 | [docs/jam-rules.md](docs/jam-rules.md) | What the jam requires, with dates |
 | [docs/stack-options.md](docs/stack-options.md) | Engine and hosting options (not decided) |
 | [docs/steam-path.md](docs/steam-path.md) | How a build reaches Steam, and the waiting periods |
+| [docs/marketing.md](docs/marketing.md) | How people find us, shorts, and market research |
 | [docs/working-agreements.md](docs/working-agreements.md) | Scope, tests, pipelines, secrets and evidence |
 | [docs/day-one.md](docs/day-one.md) | What happens once the jam opens |
