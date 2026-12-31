@@ -40,14 +40,22 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | S-15 | Feel over graphics, and it runs on small machines | "i would pick features and feal over graphics"; "able to run on a small system" |
 | S-16 | No endless generated terrain | "dont want to have endless dirt" |
 | S-17 | A website with player stats and leaderboards | "I would love to have stats to where people can have like leaderboards" |
+| S-18 | Rival mages in the story, with no territory | "I think I like the rival mages thing, but I don't want territory" |
+| S-19 | Running an area lowers its value, and it recovers when left alone | "it actually lowered the overall value the next time someone runs it" |
+| S-20 | That growth has a ceiling, so holding is not always better than selling | "There should be like a maximum growth there" |
+| S-21 | Rarity can be guessed at but not known, and a good find always has some value | "it's not going to be obvious if it is rare or not"; "a guarantee that's valuable in some way" |
+| S-22 | A new player can, very rarely, find an elite map | "it's going to be very unlikely that they find one" |
+| S-23 | A map has a limited number of copies | "you can only make 5 total copies" (number still open) |
+| S-24 | Shared campaigns that everyone takes part in, kept small | "global campaigns ... there's an orc invasion"; "I don't think that I want to make them too big" |
+| S-25 | Scrying narrows from an area to one map | "they get to pick one area to keep on scrying on, and eventually that creates a scroll" |
+| S-26 | Simple and thin, between WoW Forever and retail WoW | "keep this simple and thin"; "not like building a retail, but also not building a forever" |
 
 ## Proposed by Claude, not approved
 
 | ID | Concept | Why it was suggested |
 | --- | --- | --- |
-| P-01 | 3D with a high, tilted camera you can turn | Compared three views in the pitch deck. The owner is undecided |
+| P-01 | 3D with a high, tilted camera you can turn | Compared three views in the pitch deck. Owner, Dec 31: decide later unless it defines the engine. It does not |
 | P-02 | Browser-first build, wrapped for Steam | Tool comparison in `stack-options.md` |
-| P-03 | Rival mage factions whose borders move when players finish maps | The owner floated factions as a "maybe". The moving borders are Claude's |
 | P-04 | A map keeps the name of whoever discovered it | Claude's idea |
 | P-05 | A shared town where your portal is visible to others | Claude's reading of S-12 |
 | P-06 | Status is hard to earn but never time-limited | Claude's view. The owner said "leaning into the FOMO", which points the other way |
@@ -57,7 +65,11 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | P-10 | The jam entry is one complete hunt that ends in a "great map" | Claude's answer to the jam's ending rule |
 | P-11 | Sold once, with no monthly fee | Claude's reading of S-03 |
 | P-12 | Four first lands: fields, plague lands, tropics, desert | The owner named these as examples, not as choices |
+| P-13 | Shared campaigns scale to how many people are playing | Helldivers 2 does this, so progress holds up at low player counts (helldivers.wiki.gg) |
+| P-14 | Map values are in-game money only, with no cash trading | Claude's caution. The owner's dollar figures described CS:GO skins |
 
 ## Rejected
 
-None yet.
+| ID | Concept | Reason |
+| --- | --- | --- |
+| R-01 (was P-03) | Faction territory with moving borders | Owner, Dec 31: "I don't want territory ... if you have territories and low people are playing it, then it feels really empty" |
