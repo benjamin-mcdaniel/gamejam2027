@@ -9,6 +9,7 @@ Entry for Asmongold's AI Game Jam 2027. The aim is a procedural game with solo p
 | [CONTEXT.md](CONTEXT.md) | What this project is and whether it is active |
 | [docs/jam-rules.md](docs/jam-rules.md) | What the jam requires, with dates |
 | [docs/stack-options.md](docs/stack-options.md) | Engine and hosting options (not decided) |
+| [docs/sourcing.md](docs/sourcing.md) | Who makes what, costs, quality checks and references |
 | [docs/steam-path.md](docs/steam-path.md) | How a build reaches Steam, and the waiting periods |
 | [docs/audience.md](docs/audience.md) | Who the game is for, and broad ideas |
 | [docs/marketing.md](docs/marketing.md) | How people find us, shorts, and market research |
