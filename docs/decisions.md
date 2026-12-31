@@ -66,6 +66,7 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | P-13 | Shared campaigns scale to how many people are playing | Helldivers 2 does this, so progress holds up at low player counts (helldivers.wiki.gg) |
 | P-14 | Map values are in-game money only, with no cash trading | Claude's caution. The owner's dollar figures described CS:GO skins |
 | P-15 | Friends who enter an area together share one run. Separate runs each lower its value | Claude's answer to the open question about copies. Asked Dec 31, not answered yet |
+| P-16 | The map screen looks like ink on paper; the places you enter are dark and lit | Claude's idea from the style test in `art-options.md` |
 
 ## Tooling choices
 
@@ -81,3 +82,4 @@ Not game concepts. The owner asked Claude to pick.
 | ID | Concept | Reason |
 | --- | --- | --- |
 | R-01 (was P-03) | Faction territory with moving borders | Owner, Dec 31: "I don't want territory ... if you have territories and low people are playing it, then it feels really empty" |
+| R-02 | Stock low-poly art kits used as they come | Owner, Dec 31: "they all look horrible ... overlooked for slop" |

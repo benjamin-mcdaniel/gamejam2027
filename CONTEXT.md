@@ -14,8 +14,7 @@
 | --- | --- | --- |
 | Menu, first playable build, pipelines | MCD-235 | Starts Dec 31, 10:05 PM Pacific, in the owner's main chat. **Other sessions: leave the scaffold and pipelines alone until this is merged** |
 | scryer.gg page with email sign-up | MCD-242 | Starts at the same time. Needs the two Cloudflare secrets |
-| Pick an art kit | MCD-243 | Waiting on the owner. See `docs/art-options.md` |
-| Camera | MCD-234 | Open (P-01). Does not block the menu |
+| Pick a view and a style | MCD-243 | Waiting on the owner. See `docs/art-options.md` |
 
 ### Starting a new session
 
