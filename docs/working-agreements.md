@@ -10,6 +10,18 @@ General rules for how we build. None of this describes the game.
 - Feel comes before graphics.
 - Feature freeze is January 21. After that: fixes, trailer and submission.
 
+## How a feature gets in
+
+1. **Approved.** It has a `D-` entry in `docs/decisions.md`. No entry, no work.
+2. **Explained.** A few slides or one short page: what the player does, and how we will know it works.
+3. **Tested first.** Failing tests for the rules, before any screen exists.
+4. **Built in its own folder.** Rules, server part and screens live together. It joins the game through one list of features, so it can be switched off or removed without touching anything else.
+5. **Off by default.** Unfinished features ship switched off, so `main` always works.
+6. **Shown.** The pull request carries a playable link.
+7. **Switched on** after the owner has played it for two minutes and said yes.
+
+One feature at a time.
+
 ## Testing without much play time
 
 | Check | Runs on | Proves |

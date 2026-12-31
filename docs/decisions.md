@@ -18,6 +18,14 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | --- | --- | --- |
 | D-01 | We are making Scryer, a map-based game in the vein of Path of Exile, with a different power scale | Owner, Dec 31: "we are making scryer.gg we are making map based game like poe but your power scale is a bit different" |
 | D-02 | Every feature or core concept needs the owner's specific approval | Owner, Dec 31: "I need to specifically approve that concept so that it's a guiding principle" |
+| D-03 | Running an area lowers its value, and it recovers when left alone | Owner, Dec 31: "all approved", answering the list with this wording. From S-19 |
+| D-04 | That recovery has a ceiling, so holding a map forever is not always the best move | Owner, Dec 31: "all approved", answering the list with this wording. From S-20 |
+| D-05 | You can guess at a map's rarity but never be sure, and a good find is always worth something | Owner, Dec 31: "all approved", answering the list with this wording. From S-21 |
+| D-06 | Rival mages are in the story, with no territory | Owner, Dec 31: "all approved", answering the list with this wording. From S-18 |
+| D-07 | Small shared campaigns, such as an orc invasion | Owner, Dec 31: "all approved", answering the list with this wording. From S-24 |
+| D-08 | A map can be run, given to your team, or sold | Owner, Dec 31: "all approved", answering the list with this wording. From S-05 |
+| D-09 | Low-level scryers see only part of a map | Owner, Dec 31: "all approved", answering the list with this wording. From S-07 |
+| D-10 | You are a powerful wizard with a free-form skill tree | Owner, Dec 31: "all approved", answering the list with this wording. From S-08, S-09 |
 
 ## Stated by the owner, waiting for a yes
 
@@ -27,11 +35,7 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | S-02 | Not a joke game | "I don't really want to build a lazy memeware" |
 | S-03 | The player is in their 40s, plays World of Warcraft or subscription games, and minds monthly cost | "someone who's in their 40s"; "more worried about monthly cost" |
 | S-04 | Solo and multiplayer both matter | "i think single and multi player is important" |
-| S-05 | A map can be run, given to your team, or sold | "you can either run it ... one of your sub characters can run it, or you can sell it" |
 | S-06 | Maps are the heart of the economy | "maps are mainly it" |
-| S-07 | A low-level scryer sees only part of a map | "my level is too low. I can only see some of it" |
-| S-08 | You are a powerful wizard | "I also think you should be a sorcerer or a wizard" |
-| S-09 | A free-form skill tree | "I do want the skill tree to just be kind of free form, like pick your own adventure" |
 | S-10 | You can improve a map's odds, never guarantee the result | "I want to make it a better map. But I don't want to make it a guarantee" |
 | S-11 | Resources feed your home | "all of those need to be consumed to like manage your main home" |
 | S-12 | Status that others can see and want | "people can go see that someone else got it and go, oh, that's really cool" |
@@ -40,13 +44,8 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | S-15 | Feel over graphics, and it runs on small machines | "i would pick features and feal over graphics"; "able to run on a small system" |
 | S-16 | No endless generated terrain | "dont want to have endless dirt" |
 | S-17 | A website with player stats and leaderboards | "I would love to have stats to where people can have like leaderboards" |
-| S-18 | Rival mages in the story, with no territory | "I think I like the rival mages thing, but I don't want territory" |
-| S-19 | Running an area lowers its value, and it recovers when left alone | "it actually lowered the overall value the next time someone runs it" |
-| S-20 | That growth has a ceiling, so holding is not always better than selling | "There should be like a maximum growth there" |
-| S-21 | Rarity can be guessed at but not known, and a good find always has some value | "it's not going to be obvious if it is rare or not"; "a guarantee that's valuable in some way" |
 | S-22 | A new player can, very rarely, find an elite map | "it's going to be very unlikely that they find one" |
 | S-23 | A map has a limited number of copies | "you can only make 5 total copies" (number still open) |
-| S-24 | Shared campaigns that everyone takes part in, kept small | "global campaigns ... there's an orc invasion"; "I don't think that I want to make them too big" |
 | S-25 | Scrying narrows from an area to one map | "they get to pick one area to keep on scrying on, and eventually that creates a scroll" |
 | S-26 | Simple and thin, between WoW Forever and retail WoW | "keep this simple and thin"; "not like building a retail, but also not building a forever" |
 
@@ -55,7 +54,6 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | ID | Concept | Why it was suggested |
 | --- | --- | --- |
 | P-01 | 3D with a high, tilted camera you can turn | Compared three views in the pitch deck. Owner, Dec 31: decide later unless it defines the engine. It does not |
-| P-02 | Browser-first build, wrapped for Steam | Tool comparison in `stack-options.md` |
 | P-04 | A map keeps the name of whoever discovered it | Claude's idea |
 | P-05 | A shared town where your portal is visible to others | Claude's reading of S-12 |
 | P-06 | Status is hard to earn but never time-limited | Claude's view. The owner said "leaning into the FOMO", which points the other way |
@@ -67,6 +65,15 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | P-12 | Four first lands: fields, plague lands, tropics, desert | The owner named these as examples, not as choices |
 | P-13 | Shared campaigns scale to how many people are playing | Helldivers 2 does this, so progress holds up at low player counts (helldivers.wiki.gg) |
 | P-14 | Map values are in-game money only, with no cash trading | Claude's caution. The owner's dollar figures described CS:GO skins |
+| P-15 | Friends who enter an area together share one run. Separate runs each lower its value | Claude's answer to the open question about copies. Asked Dec 31, not answered yet |
+
+## Tooling choices
+
+Not game concepts. The owner asked Claude to pick.
+
+| ID | Choice | Backing |
+| --- | --- | --- |
+| T-01 (was P-02) | three.js and TypeScript in the browser, Cloudflare rooms, desktop wrapper for Steam | Owner, Dec 31: "lets pick an engine and a format". Reasons in `stack-options.md` |
 
 ## Rejected
 
