@@ -1,0 +1,12 @@
+{
+  "project": "gamejam2027",
+  "devEnvironment": {
+    "needed": false,
+    "decidedOn": "2026-12-31",
+    "status": "proposed default, change if the owner disagrees",
+    "reason": "28-day build with no live users. Pull requests run tests, and preview builds stand in for a dev environment.",
+    "revisitWhen": "The Steam page is live or real players have saved progress."
+  },
+  "gameWorkAllowedFrom": "2027-01-01T06:00:00Z",
+  "jamDeadline": "2027-01-29T05:59:00Z"
+}
