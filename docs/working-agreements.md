@@ -20,7 +20,7 @@ General rules for how we build. None of this describes the game.
 6. **Shown.** The pull request carries a playable link.
 7. **Switched on** after the owner has played it for two minutes and said yes.
 
-One feature at a time.
+One feature at a time per session. Before starting, check in `CONTEXT.md` and Linear that nobody else has it.
 
 ## Testing without much play time
 
@@ -52,7 +52,7 @@ Stored in GitHub Actions secrets, never in the repo. Names are reserved here and
 
 | Name | Used for |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Hosting, if we pick the browser route |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Hosting the game and scryer.gg. Token: "Edit Cloudflare Workers", limited to this account and the scryer.gg domain, plus D1 edit |
 | `YOUTUBE_API_KEY` | Research: video lists, views and comments |
 | `ITCH_API_KEY` | Uploading the jam ZIP |
 | `STEAM_BUILD_USERNAME`, `STEAM_BUILD_CONFIG` | Uploading Steam builds |

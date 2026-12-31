@@ -1,6 +1,14 @@
 # Path to Steam
 
-**Goal (changed December 31, 2026):** a public "Coming soon" page as early as possible, so the jam audience has somewhere to follow the game. Full release is a later step with no fixed date.
+**Owner's decision, December 31, 2026:** pay the $100 fee around mid-January, once the game is roughly 80% done.
+
+What that means:
+
+- A fee paid January 15 allows release from February 14 at the earliest.
+- The "Coming soon" page also needs the fee and account checks, so it appears in late January at best and may miss the voting.
+- Until then, the email sign-up on scryer.gg is the only place people can follow the game (MCD-242).
+
+The faster dates below assumed paying on December 31. They are kept for the order of steps, not as targets.
 
 ## Fastest route to the "Coming soon" page
 

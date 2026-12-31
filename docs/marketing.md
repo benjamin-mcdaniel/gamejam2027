@@ -8,7 +8,16 @@ Turn one burst of jam attention into people who come back for updates. Returning
 
 ## Where people land
 
-The Steam "Coming soon" page is the permanent home. A finished Steam release can wait.
+**scryer.gg comes first**, because the Steam page now waits until mid-January or later. Once the Steam page is live, the site points to it.
+
+### scryer.gg, smallest useful version (MCD-242)
+
+- One page: the name, one line about the game, an email box and one button. No account needed.
+- Emails go into a Cloudflare database (D1). Cloudflare Turnstile and a rate limit keep bots out.
+- Say plainly what people will get: news about this game and nothing else. Store the date they agreed.
+- Every email we send later has an unsubscribe link. Choosing a sending service can wait until the first email.
+- Checked December 31: the domain uses Cloudflare's nameservers and nothing is live on it. A Worker named `scryergg` and a database named `scryergg-d1-prod` are left over from earlier work. Do not reuse, change or delete them.
+- Clerk logins, stats and leaderboards come later, if the game needs them.
 
 - The jam site does not show store links to the public, and the submitted trailer and its description may not contain download links, QR codes or offsite directions.
 - So viewers can only find us by **searching the name**. The name must be unusual, easy to spell after hearing it once, and unused on Steam, YouTube and itch.io. Check this before locking it.
@@ -57,6 +66,17 @@ No scrapers and no bypassing of bot checks.
 One table, one row per game: title, source link with timestamp, reaction (liked, mixed, disliked), what triggered it, views, top comment theme, and one lesson for us. Store our notes and links, not full transcripts.
 
 Caution: sarcasm reads badly in text, and a loud reaction is not always a good one. Check the top few by watching the clip.
+
+## First light pass (December 31, 2026)
+
+Search results only. No clips were watched, and Reddit was not read.
+
+- **The host likes solo developers using AI.** On December 27 he said he is all for one developer building a dream game with it ([Inven Global](https://www.invenglobal.com/articles/30529/i-want-to-see-them-suffer-asmongold-cheers-ai-replacing-certain-game-developers)). "One person built this" is an honest hook for us.
+- **Some players push back on AI.** The front-runner in Epic's AI MegaJam says it used none ([TweakTown](https://www.tweaktown.com/news/114783/epics-ai-megajam-contest-is-being-dominated-by-a-game-made-entirely-without-ai/index.html)). Lead with the game and disclose the tools plainly.
+- **Short clips are a main way players find games.** One analysis puts it at 36% of players, and says strategy games and games without a strong look do worse ([summary](https://gameindustrylibrary.com/documents/everything-you-want-to-know-about-shortform-video-games?page=1)). Show movement, spells and loot, not menus or trading.
+- **A simple clip recipe:** a hook line, a few short points over gameplay, the name, then a question ([80 Level](https://80.lv/articles/the-secrets-to-viral-success-in-game-marketing-according-to-indie-game-joe)).
+
+Next, if wanted: about 10 clips from the subreddit, with the owner signed in.
 
 ## Order
 

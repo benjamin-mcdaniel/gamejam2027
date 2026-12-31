@@ -74,6 +74,7 @@ Not game concepts. The owner asked Claude to pick.
 | ID | Choice | Backing |
 | --- | --- | --- |
 | T-01 (was P-02) | three.js and TypeScript in the browser, Cloudflare rooms, desktop wrapper for Steam | Owner, Dec 31: "lets pick an engine and a format". Reasons in `stack-options.md` |
+| T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
 
 ## Rejected
 

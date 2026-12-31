@@ -37,12 +37,12 @@ What follows from that (our reading): sell once, with no subscription. Without m
 3. The jam needs a clear ending. A persistent world needs a reason to continue after it.
 4. Repetition: reward it (RuneScape) or steer away from it (World of Warcraft)?
 
-## Scryer: eligibility warning
+## Scryer: eligibility
 
-The owner has an earlier game project under the scryer.gg domain, with a prototype and design document from before the jam. The theme of scrying a place and then going there comes from it.
+The owner has earlier Scryer work from before the jam: a prototype and a design document. The jam does not allow continuing, polishing, reskinning or rewriting a pre-jam prototype.
 
-The jam does not allow continuing, polishing, reskinning or rewriting a pre-jam prototype, even in a new repo with new assets. Until the organizers answer in `#submission-support`:
+**Owner's decision, December 31:** it was only a test of an earlier idea, this is a new game, and he will not ask the organizers first. The remaining risk is that they ask about it later. What protects the entry:
 
-- Do not open, copy or adapt Scryer's code, art or design document for this game.
-- The owner has chosen the Scryer name for this game (December 31). Do not publish it on a jam page until the organizers approve.
-- General ideas (maps, a persistent world, exploration) are genre ideas and stay open.
+- Nothing from the earlier code, art or design document is opened, copied or adapted.
+- This repo started empty, and its dated history is never rewritten.
+- The game's name is one setting, so it can be changed quickly.
