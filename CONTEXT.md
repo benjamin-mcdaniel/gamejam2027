@@ -20,4 +20,4 @@
 - Strongest pull: exploration of a persistent world through repeated trips, with WoW-like movement. See `docs/audience.md`.
 - **Eligibility is open:** the owner chose the Scryer name. Whether that can be the jam entry depends on the organizers (MCD-239). Until they answer, use nothing from the earlier Scryer code, art or design document. See `docs/audience.md`.
 - Illustrated pitch deck (broad ideas only): https://claude.ai/artifact/XNnyHoWCfAjrCpyRc8yPnJ. The owner prefers to work through design in slide decks.
-- On December 31 the owner said to assume sensible answers and he will give feedback later. Working assumptions, all reversible: 3D with a high, tilted, turnable camera; browser-first stack; rival mage factions; discovered maps keep the finder's name.
+- **Concepts need approval.** `docs/decisions.md` lists what the owner approved, what the owner said but has not confirmed, and what Claude proposed. The earlier "working assumptions" (camera, stack, factions, finder's name) are only proposals: P-01 to P-04.
