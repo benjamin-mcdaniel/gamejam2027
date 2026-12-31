@@ -44,5 +44,5 @@ The owner has an earlier game project under the scryer.gg domain, with a prototy
 The jam does not allow continuing, polishing, reskinning or rewriting a pre-jam prototype, even in a new repo with new assets. Until the organizers answer in `#submission-support`:
 
 - Do not open, copy or adapt Scryer's code, art or design document for this game.
-- Do not use the Scryer name, domain or scrying theme here.
+- The owner has chosen the Scryer name for this game (December 31). Do not publish it on a jam page until the organizers approve.
 - General ideas (maps, a persistent world, exploration) are genre ideas and stay open.
