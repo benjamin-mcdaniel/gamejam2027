@@ -1,28 +1,97 @@
 class_name SkyLife
 extends Node3D
-## Blocky, fluffy clouds far up, and a few birds.
+## Thin streaks of cloud, three kinds of birds that travel from place to place, and fish in the lake.
 
-var clouds := Node3D.new()
+var land: Land
+var rng := RandomNumberGenerator.new()
+var _dome := MeshInstance3D.new()
+var _flocks: Array[Dictionary] = []
+var _mm: Array[MultiMesh] = []
+var _schools: Array[Dictionary] = []
+var _fish := MultiMesh.new()
+var _leap := {"t": -1.0, "wait": 3.0, "from": Vector3.ZERO, "dir": Vector3.RIGHT}
+var _jumper: MeshInstance3D
+var _ring := MeshInstance3D.new()
+## wing length, low, high, speed, birds in a flock, flocks, beats, glide, color
+const BIRDS := [[0.45, 9.0, 26.0, 13.0, 11, 3, 15.0, 0.1, Color(0.34, 0.24, 0.17)], [0.95, 34.0, 62.0, 10.0, 6, 3, 6.0, 0.35, Color(0.06, 0.06, 0.08)], [2.3, 85.0, 150.0, 12.0, 1, 4, 2.4, 0.85, Color(0.30, 0.20, 0.13)]]
+
+func _init(l: Land) -> void: land = l
 
 func _ready() -> void:
-	var rng := RandomNumberGenerator.new(); rng.seed = 3; var box := BoxMesh.new(); box.size = Vector3(1, 1, 1); var spots := []
-	for i in 64:
-		var at := Vector3(rng.randf_range(-620, 620), rng.randf_range(165, 205), rng.randf_range(-620, 620)); var wide := rng.randf_range(14, 34)
-		for k in rng.randi_range(9, 18):
-			var s := Vector3(snappedf(rng.randf_range(0.3, 0.75) * wide, 2), rng.randf_range(6, 14), snappedf(rng.randf_range(0.3, 0.65) * wide, 2))
-			spots.append(Transform3D(Basis.from_scale(s), at + Vector3(snappedf(rng.randf_range(-1, 1) * wide, 4), snappedf(rng.randf_range(0, 9), 3), snappedf(rng.randf_range(-0.8, 0.8) * wide, 4))))
-	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = box; mm.instance_count = spots.size()
-	for i in spots.size(): mm.set_instance_transform(i, spots[i])
-	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := ShaderMaterial.new(); m.shader = load("res://cloud.gdshader"); n.material_override = m; clouds.add_child(n); add_child(clouds)
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	rng.seed = 3; var ball := SphereMesh.new(); ball.radius = 800; ball.height = 1600; ball.radial_segments = 32; ball.rings = 16; _dome.mesh = ball; _dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var noise := FastNoiseLite.new(); noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; noise.frequency = 0.012; noise.fractal_octaves = 5; noise.seed = 4; var pic := NoiseTexture2D.new(); pic.seamless = true; pic.width = 512; pic.height = 512; pic.noise = noise
+	var m := ShaderMaterial.new(); m.shader = load("res://cloud.gdshader"); m.set_shader_parameter("noise", pic); m.render_priority = -10; _dome.material_override = m; add_child(_dome)
+	for kind in 3: _bird_kind(kind)
+	_make_fish()
+
+func _bird_kind(kind: int) -> void:
+	var b: Array = BIRDS[kind]; var w: float = b[0]; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var add := func(list: Array) -> void: for v: Vector3 in list: st.set_normal(Vector3.UP); st.add_vertex(v * w)
 	for s: float in [-1.0, 1.0]:
-		for v: Vector3 in [Vector3(0, 0, 0.16), Vector3(0, 0, -0.2), Vector3(s * 0.42, 0, 0.02), Vector3(0, 0, -0.2), Vector3(s * 0.42, 0, -0.16), Vector3(s * 0.42, 0, 0.02), Vector3(s * 0.42, 0, 0.02), Vector3(s * 0.42, 0, -0.16), Vector3(s * 0.95, 0, -0.2)]: st.set_normal(Vector3.UP); st.add_vertex(v)
-	for v: Vector3 in [Vector3(0, -0.03, 0.42), Vector3(0.07, 0, -0.3), Vector3(-0.07, 0, -0.3)]: st.set_normal(Vector3.UP); st.add_vertex(v)
-	var bm := MultiMesh.new(); bm.transform_format = MultiMesh.TRANSFORM_3D; bm.use_custom_data = true; bm.mesh = st.commit(); bm.instance_count = 27
-	for i in 27:
-		var flock := i / 9; var mate := i % 9; bm.set_instance_transform(i, Transform3D.IDENTITY)
-		bm.set_instance_custom_data(i, Color(flock / 3.0 + mate * 0.012 + rng.randf() * 0.006, 0.35 + flock * 0.25 + (mate % 3) * 0.035, rng.randf(), 0.4 + flock * 0.2 + rng.randf() * 0.05))
-	var birds := MultiMeshInstance3D.new(); birds.multimesh = bm; birds.custom_aabb = AABB(Vector3(-300, 0, -300), Vector3(600, 200, 600)); birds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var b := ShaderMaterial.new(); b.shader = load("res://bird.gdshader"); birds.material_override = b; add_child(birds)
+		add.call([Vector3(s * 0.08, 0, 0.22), Vector3(s * 0.5, 0.02, 0.16), Vector3(s * 0.08, 0, -0.20)]); add.call([Vector3(s * 0.08, 0, -0.20), Vector3(s * 0.5, 0.02, 0.16), Vector3(s * 0.52, 0, -0.16)])
+		add.call([Vector3(s * 0.5, 0.02, 0.16), Vector3(s * 1.0, 0, [-0.22, -0.05, 0.02][kind]), Vector3(s * 0.52, 0, -0.16)]); if kind == 2: for k in 3: add.call([Vector3(s * 0.8, 0, 0.05 - k * 0.07), Vector3(s * 1.12, 0, 0.02 - k * 0.10), Vector3(s * 0.8, 0, -0.01 - k * 0.07)])
+		add.call([Vector3(0, 0.09, 0.05), Vector3(s * 0.10, 0, 0.1), Vector3(0, 0.02, 0.48)]); add.call([Vector3(0, 0.09, 0.05), Vector3(0, 0.02, -0.5), Vector3(s * 0.10, 0, 0.1)]); add.call([Vector3(0, -0.08, 0.05), Vector3(0, 0.02, 0.48), Vector3(s * 0.10, 0, 0.1)]); add.call([Vector3(0, -0.08, 0.05), Vector3(s * 0.10, 0, 0.1), Vector3(0, 0.02, -0.5)])
+		add.call([Vector3(0, 0.02, -0.36), Vector3(s * [0.16, 0.14, 0.2][kind], 0.02, -0.72 if kind else -0.8), Vector3(0, 0.02, -0.62)])
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = st.commit(); mm.instance_count = b[4] * b[5]; _mm.append(mm)
+	for i in mm.instance_count: mm.set_instance_custom_data(i, Color(b[6] * rng.randf_range(0.9, 1.1), rng.randf(), b[7], w))
+	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.custom_aabb = AABB(Vector3(-400, -20, -400), Vector3(800, 400, 800)); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := ShaderMaterial.new(); m.shader = load("res://bird.gdshader"); m.set_shader_parameter("color", b[8]); n.material_override = m; add_child(n)
+	for f in b[5]:
+		var flock := {"kind": kind, "first": f * b[4], "at": _perch(kind), "goal": _perch(kind), "dir": Vector3.FORWARD, "off": []}
+		for i in b[4]: flock.off.append(Vector3(rng.randfn() * 2.2, rng.randfn() * 1.1, -i * 0.7 + rng.randfn()) * w * 3.0)
+		_flocks.append(flock)
+
+func _perch(kind: int) -> Vector3:
+	var b: Array = BIRDS[kind]; var a := rng.randf() * TAU; var d := rng.randf_range(170, 270) if kind == 2 else rng.randf_range(20, 185); return Vector3(cos(a) * d, rng.randf_range(b[1], b[2]), sin(a) * d)
+
+func _make_fish() -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var rows := [[0.0, 0.40, 0.0], [0.05, 0.28, 0.03], [0.11, 0.08, 0.05], [0.08, -0.16, 0.035], [0.025, -0.32, 0.01]]
+	for i in 4:
+		var a: Array = rows[i]; var b: Array = rows[i + 1]
+		for s: float in [-1.0, 1.0]:
+			for u: float in [-1.0, 1.0]: for v: Vector3 in [Vector3(0, u * a[0], a[1]), Vector3(s * a[2], 0, a[1]), Vector3(0, u * b[0], b[1]), Vector3(s * a[2], 0, a[1]), Vector3(s * b[2], 0, b[1]), Vector3(0, u * b[0], b[1])]: st.add_vertex(v)
+	for v: Vector3 in [Vector3(0, 0, -0.30), Vector3(0, 0.13, -0.50), Vector3(0, -0.12, -0.50), Vector3(0, 0.10, 0.1), Vector3(0, 0.18, -0.06), Vector3(0, 0.07, -0.14)]: st.add_vertex(v)
+	_fish.transform_format = MultiMesh.TRANSFORM_3D; _fish.use_custom_data = true; _fish.mesh = st.commit(); _fish.instance_count = 42
+	var m := ShaderMaterial.new(); m.shader = load("res://fish.gdshader"); m.render_priority = -1; var n := MultiMeshInstance3D.new(); n.multimesh = _fish; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-400, -20, -400), Vector3(800, 40, 800)); add_child(n)
+	for i in 42: _fish.set_instance_custom_data(i, Color(rng.randf(), 1.0 if i >= 30 else 0.0, 0, 1))
+	for k in 6:
+		var s := {"at": _pool(), "goal": _pool(), "dir": Vector3.RIGHT, "off": []}; _schools.append(s)
+		for i in 7: s.off.append(Vector3(rng.randfn() * 0.8, rng.randf_range(-0.2, 0.12), rng.randfn() * 1.0))
+	_jumper = MeshInstance3D.new(); _jumper.mesh = _fish.mesh; _jumper.material_override = m; _jumper.scale = Vector3.ONE * 1.5; _jumper.hide(); add_child(_jumper)
+	var disc := TorusMesh.new(); disc.inner_radius = 0.82; disc.outer_radius = 1.0; disc.rings = 24; disc.ring_segments = 4; _ring.mesh = disc; var foam := StandardMaterial3D.new(); foam.albedo_color = Color(0.92, 0.96, 0.95, 0.7); foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; _ring.material_override = foam; _ring.hide(); add_child(_ring)
+
+## A spot with enough water, near the shore where you can see it.
+func _pool() -> Vector3:
+	var best := Vector3(land.lake.x, -0.4, land.lake.y)
+	for i in 60:
+		var p := land.lake + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(8, 48); var h := land.height(p.x, p.y)
+		if h < -1.1 and h > -3.6: return Vector3(p.x, -0.42, p.y)
+	return best
+
+func _toward(f: Dictionary, speed: float, turn: float, dt: float) -> void:
+	var want: Vector3 = (f.goal - f.at).normalized(); f.dir = (f.dir as Vector3).lerp(want, 1.0 - exp(-turn * dt)).normalized(); f.at += f.dir * speed * dt
 
 func _process(dt: float) -> void:
-	clouds.position.x = wrapf(clouds.position.x + dt * 1.6, -300, 300)
+	var cam := get_viewport().get_camera_3d(); if cam: _dome.position = Vector3(cam.global_position.x, 0, cam.global_position.z)
+	var t := Time.get_ticks_msec() * 0.001
+	for f in _flocks:
+		var b: Array = BIRDS[f.kind]; if (f.at as Vector3).distance_to(f.goal) < 14.0: f.goal = _perch(f.kind)
+		_toward(f, b[3], 0.5 if f.kind == 2 else 0.9, dt); var low := land.rough(f.at.x, f.at.z) + (5.0 if f.kind == 0 else 16.0); if f.at.y < low: f.at.y = lerpf(f.at.y, low, minf(1.0, dt))
+		var flat := Vector3(f.dir.x, f.dir.y * 0.4, f.dir.z).normalized(); var basis_ := Basis.looking_at(-flat); var bank: float = clampf(flat.cross((f.goal - f.at).normalized()).y * 1.2, -0.7, 0.7)
+		for i in b[4]: var o: Vector3 = f.off[i]; _mm[f.kind].set_instance_transform(f.first + i, Transform3D(basis_ * Basis(Vector3.BACK, -bank), f.at + basis_ * (o + Vector3(sin(t * 0.7 + i) * b[0], sin(t * 0.9 + i * 2.0) * b[0], 0))))
+	for k in _schools.size():
+		var s := _schools[k]; if (s.at as Vector3).distance_to(s.goal) < 2.0: s.goal = _pool()
+		_toward(s, 1.5, 1.2, dt); if land.rough(s.at.x + s.dir.x * 2.0, s.at.z + s.dir.z * 2.0) > -0.9: s.goal = Vector3(land.lake.x, -0.42, land.lake.y)
+		var b := Basis.looking_at(-(s.dir as Vector3))
+		for i in 7: var p: Vector3 = s.at + b * (s.off[i] + Vector3(sin(t * 0.8 + i * 2.0) * 0.35, 0, sin(t * 0.6 + i) * 0.5)); _fish.set_instance_transform(k * 7 + i, Transform3D(b * Basis(Vector3.UP, sin(t + i) * 0.25) * Basis.from_scale(Vector3.ONE * (1.1 + 0.12 * (i % 4))), p))
+	_jump(dt)
+
+## Now and then a fish jumps.
+func _jump(dt: float) -> void:
+	if _leap.t < 0.0:
+		_leap.wait -= dt
+		if _leap.wait < 0.0: var s: Dictionary = _schools[rng.randi() % 6]; _leap = {"t": 0.0, "wait": rng.randf_range(4, 9), "from": s.at, "dir": s.dir}; _ring.position = Vector3(s.at.x, 0.06, s.at.z); _ring.show()
+		else: _ring.hide()
+		return
+	_leap.t += dt; var t: float = _leap.t; var up := 4.6 * t - 4.9 * t * t; _jumper.visible = up > -0.3; _jumper.position = (_leap.from as Vector3) * Vector3(1, 0, 1) + _leap.dir * 1.8 * t + Vector3.UP * up; _jumper.basis = Basis.looking_at(-((_leap.dir as Vector3) * 1.8 + Vector3.UP * (4.6 - 9.8 * t))).scaled(Vector3.ONE * 1.5)
+	if t > 0.95 and t - dt <= 0.95: _ring.position = Vector3(_jumper.position.x, 0.06, _jumper.position.z)
+	var k := fmod(t, 0.95); _ring.scale = Vector3(0.2 + k * 1.6, 0.3, 0.2 + k * 1.6); (_ring.material_override as StandardMaterial3D).albedo_color.a = maxf(0.0, 0.7 - k * 0.75)
+	if t > 1.85: _leap.t = -1.0; _jumper.hide()

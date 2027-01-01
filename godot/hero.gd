@@ -9,6 +9,7 @@ var pose := HeroPose.new()
 var halo := MeshInstance3D.new()
 var motes: Array[MeshInstance3D] = []
 var _view := 0.0
+var _lean := Vector2.ZERO
 var _halo: ShaderMaterial
 var _now := ""
 var _cape: ShaderMaterial
@@ -114,7 +115,7 @@ func play(n: String, speed := 1.0) -> void:
 ## fwd and side are the keys being held.
 func show_as(w: Walker, fwd: float, side: float, dt: float) -> void:
 	position = w.pos; var t := Time.get_ticks_msec() * 0.001
-	var moving := fwd != 0.0 or side != 0.0; var floating := w.mounted or w.gliding; var ease_ := 1.0 - exp(-14.0 * dt)
+	var moving := fwd != 0.0 or side != 0.0; var floating := w.mounted or w.gliding; var ease_ := 1.0 - exp(-(3.2 if floating else 11.0) * dt)
 	if moving:
 		# The body turns toward a diagonal or a strafe while you keep looking ahead.
 		heading = lerp_angle(heading, w.facing + clampf(atan2(-side, absf(fwd)) * (1.0 if fwd >= 0.0 else -1.0), -1.45, 1.45), ease_); _view = w.facing
@@ -122,9 +123,10 @@ func show_as(w: Walker, fwd: float, side: float, dt: float) -> void:
 		# Standing still: you only face forward again once you turn the view.
 		heading = lerp_angle(heading, w.facing, ease_)
 		if absf(angle_difference(heading, w.facing)) < 0.02: _view = w.facing
-	var turning := clampf(angle_difference(body.rotation.y - PI, heading) * 2.5, -0.35, 0.35)
-	pose.lift = move_toward(pose.lift, 1.0 if floating else 0.0, dt * 3.5); pose.speed = lerpf(pose.speed, 1.0 if moving else 0.0, 1.0 - exp(-7.0 * dt)); pose.stow = 1.0 if w.swimming else 0.0
-	body.rotation = Vector3(pose.lift * (pose.speed * 0.34 * (1.0 if fwd >= 0.0 else -0.5) + sin(t * 1.3) * 0.03), PI + heading, pose.lift * (-turning + sin(t * 0.9) * 0.03))
+	# Levitating you stay upright and lean a little toward where you drift, like something hanging in water.
+	var drift := w.vel.rotated(heading) / (Walker.RUN * 2.0); _lean = _lean.lerp(drift if floating else Vector2.ZERO, 1.0 - exp(-2.6 * dt))
+	pose.lift = move_toward(pose.lift, 1.0 if floating else 0.0, dt * 3.5); pose.speed = lerpf(pose.speed, 1.0 if moving else 0.0, 1.0 - exp(-(2.6 if floating else 7.0) * dt)); pose.stow = 1.0 if w.swimming else 0.0
+	body.rotation = Vector3(pose.lift * (-_lean.y * 0.17 + sin(t * 1.3) * 0.025), PI + heading, pose.lift * (_lean.x * 0.17 + sin(t * 0.9) * 0.025))
 	body.position.y = pose.lift * sin(t * 2.1) * 0.10
 	_halo.set_shader_parameter("strength", pose.lift); halo.visible = pose.lift > 0.01; halo.position.y = body.position.y * 0.6 - 0.16; halo.scale = Vector3.ONE * (0.5 + 0.5 * pose.lift)
 	for i in motes.size():
@@ -132,6 +134,6 @@ func show_as(w: Walker, fwd: float, side: float, dt: float) -> void:
 	if floating: play("Idle", 0.7)
 	elif w.swimming: play("Swim_Fwd" if moving else "Swim_Idle", 1.1)
 	elif not w.grounded: play("Jump")
-	elif moving: play("Walk" if fwd < 0.0 else "Jog_Fwd", -1.7 if fwd < 0.0 else 1.25 * (0.5 + 0.5 * w.land.pace(w.pos.x, w.pos.z)))
+	elif moving: play("Walk" if fwd < 0.0 else "Sprint", -2.3 if fwd < 0.0 else 1.12 * (0.5 + 0.5 * w.land.pace(w.pos.x, w.pos.z)))
 	else: play("Idle")
 	_cape.set_shader_parameter("wind", lerpf(_cape.get_shader_parameter("wind") if _cape.get_shader_parameter("wind") != null else 0.0, 1.0 if moving else 0.35 * pose.lift + 0.12, 1.0 - exp(-6.0 * dt)))

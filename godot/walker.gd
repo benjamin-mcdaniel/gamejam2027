@@ -1,24 +1,23 @@
 class_name Walker
 extends RefCounted
-## Movement rules (D-13, D-14, D-15, D-35). No graphics.
+## Movement rules (D-13, D-14, D-35, D-47, D-61 to D-64). No graphics.
 
-const RUN := 7.0
-const BACK := 4.5
-const SWIM := 4.7
+const RUN := 10.5
+const BACK := 6.75
+const SWIM := 7.0
 const TURN := PI
 const JUMP := 7.96
 const GRAVITY := 19.3
 const HOVER := 0.9
 const SWIM_DEPTH := 1.35     ## Water this deep lifts you off your feet.
-const GLIDE := 3.6           ## Levitating, you sink this fast and no faster.
-const FLOAT_GRAVITY := 8.5
+const GLIDE := 5.0           ## Levitating, you sink this fast and no faster.
 const LONG_FALL := 13.0      ## Falling this fast, your magic catches you.
-const LIMIT := 219.0         ## The mountainside you cannot cross.
 const STEEP := 1.25          ## Rise over run you cannot walk up, about 51 degrees.
 
 var land: Land
 var pos := Vector3.ZERO
 var facing := 0.0            ## 0 looks toward -z.
+var vel := Vector2.ZERO      ## Over the ground.
 var rise := 0.0
 var mounted := false
 var swimming := false
@@ -27,44 +26,49 @@ var gliding := false         ## Caught by your magic during a long fall.
 
 func _init(l: Land, x := 0.0, z := 0.0) -> void:
 	land = l
-	pos = Vector3(x, l.height(x, z), z)
+	pos = Vector3(x, l.surface(x, z), z)
 
-## forward and right run from -1 to 1. There is no momentum: no key, no movement, even in the air.
+## forward and right run from -1 to 1.
 func step(forward: float, right: float, turn: float, jump: bool, mount: bool, dt: float) -> void:
 	facing -= turn * TURN * dt
 	if mount: mounted = not mounted; gliding = false
-	var size := Vector2(forward, right).length()
+	var wish := Vector2.ZERO; var size := Vector2(forward, right).length()
 	if size > 0.0:
 		var speed := BACK if forward < 0.0 else RUN
 		if swimming: speed = minf(speed, SWIM)
 		elif mounted: speed *= 2.0
-		if not swimming and pos.y < land.height(pos.x, pos.z) + 1.7: speed *= land.pace(pos.x, pos.z)
-		var go := Vector3(-sin(facing) * forward + cos(facing) * right, 0, -cos(facing) * forward - sin(facing) * right) / size * speed * dt
-		# Blocked by a steep slope? Try to slide along it.
-		if not _walk(go): if not _walk(Vector3(go.x, 0, 0)): _walk(Vector3(0, 0, go.z))
+		if not swimming and pos.y < land.rough(pos.x, pos.z) + 1.7: speed *= land.pace(pos.x, pos.z)
+		wish = Vector2(-sin(facing) * forward + cos(facing) * right, -cos(facing) * forward - sin(facing) * right) / size * speed
+	# On foot you start at once and stop almost at once. In the air and levitating you drift.
+	var grip := 30.0 if wish != Vector2.ZERO else 20.0
+	if mounted: grip = 3.4 if wish != Vector2.ZERO else 1.7
+	elif swimming: grip = 7.0
+	elif not grounded: grip = 5.0 if wish != Vector2.ZERO else 1.4
+	vel = vel.lerp(wish, 1.0 - exp(-grip * dt))
+	if wish == Vector2.ZERO and vel.length() < 0.15: vel = Vector2.ZERO
+	var go := Vector3(vel.x, 0, vel.y) * dt
+	# Blocked by a steep slope? Try to slide along it.
+	if not _walk(go): if not _walk(Vector3(go.x, 0, 0)): _walk(Vector3(0, 0, go.z))
 	for s: Vector3 in land.solids_near(pos.x, pos.z):
-		var away := Vector2(pos.x - s.x, pos.z - s.y)
-		var least := s.z + 0.4
+		var away := Vector2(pos.x - s.x, pos.z - s.y); var least := s.z + 0.4
 		if away.length() < least:
 			away = (away.normalized() if away.length() > 0.001 else Vector2.RIGHT) * least
 			pos.x = s.x + away.x; pos.z = s.y + away.y
 	var lim := Land.HALF - 4.0
 	pos.x = clampf(pos.x, -lim, lim); pos.z = clampf(pos.z, -lim, lim)
 
-	var ground := land.height(pos.x, pos.z)
+	var ground := land.surface(pos.x, pos.z)
 	if mounted:
 		# Levitation skims over water too.
 		var floor_ := maxf(ground, Land.WATER); var rest := floor_ + HOVER
 		swimming = false
 		if grounded and jump: rise = JUMP; grounded = false
 		if rise > 0.0 or pos.y > rest + 0.05:
-			# Off a crest or a cliff you float down. A harder landing bounces a little.
-			rise = maxf(rise - FLOAT_GRAVITY * dt, -GLIDE); pos.y += rise * dt; grounded = pos.y < rest + 0.25 and rise <= 0.0
-			if pos.y <= rest and rise < 0.0:
-				pos.y = rest; rise = -rise * 0.38 if rise < -1.6 else 0.0; grounded = true
-		else:
-			# Uphill you stay tied to the ground.
-			pos.y = maxf(lerpf(pos.y, rest, 1.0 - exp(-16.0 * dt)), floor_ + 0.4); rise = 0.0; grounded = true
+			# One arc: up like any jump, then a soft sink. It is not flying.
+			rise = maxf(rise - (16.0 if rise > 0.0 else 11.0) * dt, -GLIDE); pos.y += rise * dt; grounded = pos.y < rest + 0.25 and rise <= 0.0
+			if pos.y <= rest and rise < 0.0: rise = -rise * 0.28 if rise < -2.0 else 0.0; grounded = true
+		else: pos.y = lerpf(pos.y, rest, 1.0 - exp(-5.0 * dt)); rise = 0.0; grounded = true
+		pos.y = maxf(pos.y, floor_ + 0.35)   # Uphill you stay tied to the ground.
 		return
 	var float_at := Land.WATER - SWIM_DEPTH
 	if grounded and jump:
@@ -91,13 +95,15 @@ func step(forward: float, right: float, turn: float, jump: bool, mount: bool, dt
 	if grounded: gliding = false
 
 func _walk(go: Vector3) -> bool:
+	if Vector2(go.x, go.z).length() < 0.00001: return false
+	# The mountainside slows you down, then stops you (D-48).
+	var edge := land.edge_at(pos.x, pos.z)
+	if edge > Land.SOFT and land.edge_at(pos.x + go.x, pos.z + go.z) > edge: go *= 1.0 - smoothstep(Land.SOFT, Land.LIMIT, edge)
 	var length := Vector2(go.x, go.z).length()
 	if length < 0.00001: return false
-	var next := land.height(pos.x + go.x, pos.z + go.z); var here := land.height(pos.x, pos.z)
+	var next := land.surface(pos.x + go.x, pos.z + go.z); var here := land.surface(pos.x, pos.z)
 	# Jumping or levitating does not help you up a wall.
 	if pos.y > next + 2.0: here = pos.y
 	if (next - here) / length > STEEP and not (swimming and next < -0.4): return false
-	var edge := land.edge_at(pos.x + go.x, pos.z + go.z)
-	if edge > LIMIT and edge > land.edge_at(pos.x, pos.z): return false
 	pos += go
 	return true

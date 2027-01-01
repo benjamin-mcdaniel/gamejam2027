@@ -76,6 +76,16 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-58 | Scrying finds shared, pre-made maps, perhaps 1,000. Anyone who finds one gets the same map, can copy it a few times and run it for a while, then it is lost again | Owner by voice, Jan 1: "everyone can go to the same map if they find it"; "then they get lost again" |
 | D-59 | Wealth has a use: it upgrades you or your hideout, which grows from a small stone hut into a giant castle | Owner by voice, Jan 1: "you start with a small little stone hut and then eventually it becomes a giant ... castle" |
 | D-60 | The player gets a real, well-defined face and a matching free model set. No black empty face, no tall hood | Owner, Jan 1: "find a face and general model set for the player thats free and well defined. the void face and too tall helmet are not working" |
+| D-61 | A little drift: steering in mid-air, and you carry on slightly when you let go in a jump. Levitation drifts more. On foot you still stop almost at once. Replaces the "stop on a dime" part of D-15 | Owner by voice, Jan 1: "Stopping right on a dime doesn't feel right"; "the inertia arrests just too fast in jumping or flying" |
+| D-62 | Run 50% faster than before (10.5 yards a second). Levitation stays 100% faster than running. Middle mouse keeps you running. Replaces the speeds in D-13 | Owner by voice, Jan 1: "maybe 50% faster ... keep it as 100% faster than run speed" |
+| D-63 | Levitation is anti-gravity, not flight: upright, a slight lean, slow turns, one arc per jump, a little more gravity | Owner by voice, Jan 1: "this is levitation, it's not flying"; "organic flowing kind of feel" |
+| D-64 | The mountains rise smoothly out of the grass. No tall rock wall at their foot. You still cannot climb them | Owner by voice, Jan 1: "I like the old version where like the mountains basically came up to the grass" |
+| D-65 | Enemies obey the edge of the map, look where they run, come to you instead of past you, and use proven crowd methods and ready-made motions where possible | Owner by voice, Jan 1: "try to find pre-built designs or pre-built animations or pre-built logic" |
+| D-66 | You aim the big spell at a place | Owner by voice, Jan 1: "I should be able to basically target a nuke in somewhere" |
+| D-67 | Woods like real ones: 15 or more of one kind together and 2 or 3 others, much taller trees, giants such as sequoias, young trees and many bushes and stones between them. Wide roots that always run into the ground. Extends D-49 | Owner by voice, Jan 1: "Think about like sequoias versus oaks"; "You should have like 15 trees next to each other of the same type" |
+| D-68 | Four or five rocks, resized, turned and sunk so none look the same. Rock barriers are irregular: a giant with small ones around it, a loose patch, or a cliff face | Owner by voice, Jan 1: "4 or 5 rocks. And then you can resize and re-angle them" |
+| D-69 | Every valley comes from a number, so the same one can be played again | Owner by voice, Jan 1: "some seed. That can regenerate basically the same world each time" |
+| D-70 | Thin, wispy clouds. Two or three kinds of birds at different heights that fly from place to place. Visible fish. Nothing in this world is a square. Replaces the blocky clouds in D-54 | Owner by voice, Jan 1: "flat, wispy"; "Nothing in this world should be a square" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -123,6 +133,7 @@ Not game concepts. The owner asked Claude to pick.
 | --- | --- | --- |
 | T-01 (was P-02) | **Open.** Claude proposes Godot. The owner approved a small test (Jan 1: "Yeah, that sounds good"), now in `godot/`. He decides after playing it, best on a laptop with Intel built-in graphics | `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
+| T-04 | **Open.** Tree style. A: ours, made by code (in the game now). B: Quaternius nature pack, free. C: EZ-Tree generator, free, realistic, about 20,000 triangles a tree. Or single special trees from an AI tool such as Meshy or Tripo. Claude suggests A for the woods | Comparison picture, Jan 1 |
 | T-03 | **Player: Claude picks Quaternius, free version, waiting for the files.** Universal Base Characters (male and female, real faces, one hairstyle each) and Modular Character Outfits - Fantasy (ranger and peasant). CC0, made for the same skeleton as our motions. The cloud workspace cannot reach itch.io, so the owner downloads two zips. The $20 outfit version adds wizard, knight, noble and more. Demons and other enemies are still open | quaternius.itch.io, read Jan 1 |
 
 ## Chosen by Claude on the owner's behalf
@@ -145,6 +156,8 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | C-13 | The float from D-48 starts after any long fall, about 5 yards | Low |
 | C-14 | Items in hand are free KayKit models, a stand-in. The rest of the new scenery is made by code | Low |
 | C-15 | Which backlog items are in the jam version and which come after it (Linear milestones) | Low |
+| C-16 | Tree sizes follow real woods: birch about 16 yards, oak 23, pine 30, giants 60 to 70 | Low |
+| C-17 | The mage, aim dot and spell size (34 yards at full charge) | Low |
 | C-11 | The engine test also holds up to 3,000 simple raiders and one channeled spell, because D-44 makes crowds the hardest thing to draw. Both are stand-ins | Low |
 
 ## Rejected

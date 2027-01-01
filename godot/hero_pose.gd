@@ -47,8 +47,8 @@ func _process_modification_with_delta(_dt: float) -> void:
 	var sk := get_skeleton(); var t := Time.get_ticks_msec() * 0.001
 	if lift > 0.01:
 		for s: String in ["L", "R"]:
-			var k := 1.0 if s == "L" else -1.0; var wave := sin(t * 1.7 + (0.0 if s == "L" else 1.3)); var back := 0.16 + speed * 0.42 + (0.14 if s == "R" else 0.0)
-			_aim("thigh." + s, "shin." + s, Vector3(k * 0.07, -1, (0.10 if s == "R" else 0.0) - speed * 0.28 + wave * 0.05), lift); _aim("shin." + s, "foot." + s, Vector3(k * 0.02, -1, -back * 1.5 + wave * 0.09), lift); _aim("foot." + s, "toe." + s, Vector3(0, -1, 0.35 - speed * 0.5 + wave * 0.1), lift)
+			var k := 1.0 if s == "L" else -1.0; var wave := sin(t * 1.7 + (0.0 if s == "L" else 1.3)); var back := 0.16 + speed * 0.20 + (0.14 if s == "R" else 0.0)
+			_aim("thigh." + s, "shin." + s, Vector3(k * 0.07, -1, (0.10 if s == "R" else 0.0) - speed * 0.13 + wave * 0.05), lift); _aim("shin." + s, "foot." + s, Vector3(k * 0.02, -1, -back * 1.5 + wave * 0.09), lift); _aim("foot." + s, "toe." + s, Vector3(0, -1, 0.35 - speed * 0.25 + wave * 0.1), lift)
 		if off == "" : _reach("L", Vector3(0.50, 0.98 + sin(t * 1.7) * 0.03, 0.05 - speed * 0.20), Vector3(0.5, -0.3, -1), lift * 0.8)
 		if main == "": _reach("R", Vector3(-0.50, 0.98 + sin(t * 1.7 + 0.7) * 0.03, 0.05 - speed * 0.20), Vector3(-0.5, -0.3, -1), lift * 0.8)
 	var hands := 1.0 - stow; var sway := sk.get_bone_global_pose(_b["spine.003"]).origin - sk.get_bone_global_rest(_b["spine.003"]).origin; var on_back := sk.get_bone_global_pose(_b["spine.003"]) * sk.get_bone_global_rest(_b["spine.003"]).affine_inverse()
