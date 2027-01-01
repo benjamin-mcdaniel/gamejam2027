@@ -62,3 +62,7 @@ Stored in GitHub Actions secrets, never in the repo. Names are reserved here and
 - Commit often from the first minute of the jam. Never rewrite `main`.
 - Keep a dated screenshot or clip each week.
 - Log AI tools and reused material as they are used.
+
+## Pictures on scryer.gg
+
+The owner wants new game pictures on the site whenever there are any (Jan 1). Take them from the Godot test with `-- shots=FOLDER clean`, save a 1600 px and an 800 px WebP in `scryergg/site/public/shots`, and push. The site has pictures, the pitch and the sign-up only, never the game (D-33).
