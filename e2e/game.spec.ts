@@ -4,6 +4,10 @@ const world = (p: Page) => p.locator('#world');
 const spot = async (p: Page, who: 'me' | 'others' = 'me') => (await world(p).getAttribute(`data-${who}`)) ?? '';
 function watch(p: Page) { const bad: string[] = []; p.on('pageerror', e => bad.push(e.message)); p.on('console', m => { if (m.type() === 'error') bad.push(m.text()); }); return bad; }
 
+// The test machine has no graphics card, so draw as little as possible.
+const small = { viewport: { width: 640, height: 400 }, storageState: { cookies: [], origins: [{ origin: 'http://localhost:8787', localStorage: [{ name: 'game-settings', value: '{"quality":"low"}' }] }] } };
+test.use(small);
+
 test('menu works with the keyboard alone', async ({ page }) => {
   const bad = watch(page);
   await page.goto('/play/');
@@ -26,7 +30,7 @@ test('settings are remembered', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
 });
 
-test('solo: walk, change view, go back', async ({ page }) => {
+test('solo: run, jump, levitate, get knocked down, go back', async ({ page }) => {
   const bad = watch(page);
   await page.goto('/play/');
   await page.getByRole('button', { name: /Play solo/ }).click();
@@ -34,7 +38,12 @@ test('solo: walk, change view, go back', async ({ page }) => {
   await page.keyboard.down('KeyW');
   await expect.poll(async () => Number((await spot(page)).split(',')[1])).toBeLessThan(-1);
   await page.keyboard.up('KeyW');
-  await page.keyboard.press('KeyC');
+  const height = async () => Number(await world(page).getAttribute('data-height'));
+  await page.keyboard.down('Space'); await expect.poll(height).toBeGreaterThan(0.3); await page.keyboard.up('Space');
+  await expect.poll(height).toBe(0);
+  await page.keyboard.press('KeyF'); await expect.poll(height).toBeGreaterThan(0.8);
+  await page.keyboard.press('KeyH'); await page.keyboard.press('KeyH'); await page.keyboard.press('KeyH');
+  await expect.poll(height).toBe(0);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /Play solo/ })).toBeVisible();
   await expect(world(page)).toBeHidden();
@@ -42,7 +51,7 @@ test('solo: walk, change view, go back', async ({ page }) => {
 });
 
 test('two browsers share a room and see each other move and leave', async ({ browser }) => {
-  const a = await (await browser.newContext()).newPage(), b = await (await browser.newContext()).newPage();
+  const a = await (await browser.newContext(small)).newPage(), b = await (await browser.newContext(small)).newPage();
   await a.goto('/play/');
   await a.getByRole('button', { name: /Play with friends/ }).click();
   await a.getByRole('button', { name: /Start a room/ }).click();

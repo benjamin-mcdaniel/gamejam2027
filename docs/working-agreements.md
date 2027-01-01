@@ -12,15 +12,15 @@ General rules for how we build. None of this describes the game.
 
 ## How a feature gets in
 
-1. **Approved.** It has a `D-` entry in `docs/decisions.md`. No entry, no work.
-2. **Explained.** A few slides or one short page: what the player does, and how we will know it works.
-3. **Tested first.** Failing tests for the rules, before any screen exists.
-4. **Built in its own folder.** Rules, server part and screens live together. It joins the game through one list of features, so it can be switched off or removed without touching anything else.
-5. **Off by default.** Unfinished features ship with `on: false` in `src/features`, so `main` always works. Add `?preview=feature-id` to the game address to play one.
-6. **Shown.** The pull request carries a playable link.
-7. **Switched on** after the owner has played it for two minutes and said yes.
+1. **The owner says what he wants**, or says yes to one short line. It gets a `D-` entry in `docs/decisions.md`.
+2. **Claude builds it**, rules and tests first, in its own folder, joined through `src/features`.
+3. **Automatic checks run.** If one fails, nothing ships.
+4. **The owner plays it for two minutes** from a link. Larger unfinished features stay switched off (`on: false`, played with `?preview=feature-id`).
+5. **Yes keeps it. No means change it or drop it.**
 
-One feature at a time per session. Before starting, check in `CONTEXT.md` and Linear that nobody else has it.
+One feature at a time per session. Check `CONTEXT.md` and Linear first.
+
+**No buried decisions.** Any choice made on the owner's behalf gets a `C-` entry, a line on the decision page, and a line in the reply. Keep replies short.
 
 ## Testing without much play time
 

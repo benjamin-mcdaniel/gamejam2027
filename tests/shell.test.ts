@@ -13,8 +13,8 @@ describe('room codes', () => {
 });
 
 describe('messages from players', () => {
-  test('a normal move passes', () => expect(parseMove('{"t":"move","x":1,"z":2,"facing":0.5}')).toEqual({ x: 1, z: 2, facing: 0.5 }));
-  test.each(['', 'nope', '[]', 'null', '{"t":"move"}', '{"t":"move","x":"1","z":2,"facing":0}', '{"t":"move","x":1e999,"z":0,"facing":0}', '{"t":"move","x":500,"z":0,"facing":0}', 'x'.repeat(5000)])(
+  test('a normal move passes', () => expect(parseMove('{"t":"move","x":1,"y":0.5,"z":2,"facing":0.5,"mounted":true}')).toEqual({ x: 1, y: 0.5, z: 2, facing: 0.5, mounted: true }));
+  test.each(['', 'nope', '[]', 'null', '{"t":"move"}', '{"t":"move","x":"1","y":0,"z":2,"facing":0,"mounted":false}', '{"t":"move","x":1e999,"y":0,"z":0,"facing":0,"mounted":false}', '{"t":"move","x":500,"y":0,"z":0,"facing":0,"mounted":false}', '{"t":"move","x":1,"y":99,"z":0,"facing":0,"mounted":false}', 'x'.repeat(5000)])(
     'junk is dropped: %#', m => expect(parseMove(m)).toBeNull());
   test('rooms have a limit', () => expect(MAX_PLAYERS).toBeLessThanOrEqual(8));
 });
@@ -26,8 +26,8 @@ describe('sign-up email', () => {
 
 describe('settings', () => {
   test('nothing saved gives the defaults', () => expect(readSettings(null)).toEqual(DEFAULTS));
-  test('damaged or unknown values fall back', () => expect(readSettings('{"quality":"ultra","view":"behind"')).toEqual(DEFAULTS));
-  test('good values are kept, bad ones are not', () => expect(readSettings('{"quality":"ultra","view":"behind"}')).toEqual({ ...DEFAULTS, view: 'behind' }));
+  test('damaged or unknown values fall back', () => expect(readSettings('{"quality":"ultra","text":"large"')).toEqual(DEFAULTS));
+  test('good values are kept, bad ones are not', () => expect(readSettings('{"quality":"ultra","text":"large"}')).toEqual({ ...DEFAULTS, text: 'large' }));
 });
 
 describe('feature list', () => {

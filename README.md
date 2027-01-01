@@ -2,7 +2,7 @@
 
 Entry for Asmongold's AI Game Jam 2027. The aim is a procedural game with solo progression and online play that runs on small machines. It goes to itch.io for the jam, with a Steam "Coming soon" page to keep the audience.
 
-**Status: building.** The jam opened January 1, 2027 at 12:00 AM Central. The menu, a test room, shared rooms and the scryer.gg sign-up page are built. Everything on game design before that date was limited to broad ideas, rules and tooling notes.
+**Status: building.** The jam opened January 1, 2027 at 12:00 AM Central. The menu, a painted test meadow with real movement, shared rooms and the scryer.gg sign-up page are built. Everything on game design before that date was limited to broad ideas, rules and tooling notes.
 
 | Doc | What it answers |
 | --- | --- |

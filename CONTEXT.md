@@ -5,7 +5,7 @@
 - Phase: building. The jam opened 2027-01-01 00:00 Central; the first design note and code are dated after that.
 - Repos in this project: this one only
 - Jam deadline: 2027-01-28 23:59 Central
-- Direction (owner, 2026-12-31): a map-based game under the scryer.gg name, in the Path of Exile genre with a different approach to power. Stack: three.js in the browser (T-01). View: still open (P-01)
+- Direction (owner, 2026-12-31): a map-based game under the scryer.gg name, in the Path of Exile genre with a different approach to power. Stack: three.js in the browser (T-01). View: from behind, painted (D-11, D-12)
 - Dev environment: see `.claude/project.json`
 
 ## Right now
@@ -14,7 +14,8 @@
 | --- | --- | --- |
 | Menu, test room, shared rooms, pipeline | MCD-235 | On `main`, tested. Goes live when the two Cloudflare secrets exist |
 | scryer.gg page with email sign-up | MCD-242 | On `main`, tested. Ships in the same deploy |
-| Pick a view and a style | MCD-243 | Waiting on the owner. See `docs/art-options.md` |
+| View, painted look, movement, levitation | MCD-243 | On `main` (D-11 to D-14). Waiting for the owner to play it |
+| Next feature | none yet | Waiting on the owner: is the scry, pick, run loop right? |
 
 ### Where things are
 
@@ -22,13 +23,13 @@
 | --- | --- |
 | `src/core` | Rules with no graphics: seeds, walking, messages, settings |
 | `src/features` | One folder per feature, joined in `index.ts` only |
-| `src/game` | Menu, test room, network, menu background |
+| `src/game` | Menu, test meadow, painted look (`paint.ts`), wizard, controls, network |
 | `src/server` | The Worker: sign-up and rooms |
 | `src/site`, `index.html` | The scryer.gg page |
 | `play/index.html` | The game page |
 | `tests`, `e2e` | Rules tests, browser tests |
 
-The test room is a placeholder for walking, views and shared rooms. It is not the game's design or look.
+The test meadow is a stand-in place. Movement (D-13, D-14) and the painted look (D-12) are real; the place and the wizard are not designed yet.
 
 ### Starting a new session
 
@@ -51,4 +52,5 @@ The test room is a placeholder for walking, views and shared rooms. It is not th
 - Strongest pull: exploration of a persistent world through repeated trips, with WoW-like movement. See `docs/audience.md`.
 - **Eligibility:** the owner decided on December 31 not to ask the organizers. In his words, the earlier Scryer work "was just a test from a earlier idea". Everything here starts from an empty repo. Never open or copy the earlier Scryer code, art or design document.
 - Illustrated pitch deck (broad ideas only): https://claude.ai/artifact/XNnyHoWCfAjrCpyRc8yPnJ. The owner prefers to work through design in slide decks.
+- **Decision page for the owner:** https://claude.ai/artifact/JLJR7YzafYx3XMGwh4KMtw. Keep it current and short.
 - **Concepts need approval.** `docs/decisions.md` lists what the owner approved, what the owner said but has not confirmed, and what Claude proposed. The earlier "working assumptions" (camera, finder's name) are only proposals. Faction territory was rejected (R-01).

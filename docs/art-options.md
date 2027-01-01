@@ -1,5 +1,7 @@
 # Look and view
 
+**Settled January 1:** from behind the character (D-11), painted (D-12). The rest of this page is history.
+
 ## Round 2: view and rendering style (waiting on the owner)
 
 One sample scene, three views and four styles, all rendered in three.js on December 31, 2026. **Pictures:** https://claude.ai/artifact/9E232CjnyQJ71kFDcdFBtA (private to the owner)

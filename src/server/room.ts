@@ -13,7 +13,7 @@ export class Room extends DurableObject<Env> {
     }
     const used = new Set(players.map(p => p.id));
     let id = 0; while (used.has(id)) id++;
-    const angle = (id / MAX_PLAYERS) * Math.PI * 2, me: Player = { id, x: Math.sin(angle) * 1.8, z: Math.cos(angle) * 1.8, facing: 0 };
+    const angle = (id / MAX_PLAYERS) * Math.PI * 2, me: Player = { id, x: Math.sin(angle) * 1.8, y: 0, z: Math.cos(angle) * 1.8, facing: 0, mounted: false };
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(me);
     server.send(JSON.stringify({ t: 'welcome', you: id, players: [...players, me] } satisfies FromServer));

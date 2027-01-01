@@ -45,7 +45,7 @@ export class App {
   }
 
   private settingsPage() {
-    const names: Record<string, string> = { view: 'View', quality: 'Graphics', text: 'Text size', motion: 'Motion' };
+    const names: Record<string, string> = { quality: 'Graphics', text: 'Text size', motion: 'Motion' };
     const rows = (Object.keys(CHOICES) as (keyof Settings)[]).map(k => el('fieldset', {}, el('legend', {}, names[k]),
       ...CHOICES[k].map(v => el('label', {}, el('input', { type: 'radio', name: k, checked: this.settings[k] === v, onchange: () => this.set(k, v) }), v[0].toUpperCase() + v.slice(1)))));
     this.show(this.screen('Settings', ...rows));
@@ -77,8 +77,8 @@ export class App {
       const [{ startWorld }, joined] = await Promise.all([import('./world'), code ? joinRoom(code) : null]);
       link = joined;
       const players = el('span', { id: 'players', role: 'status' }, '');
-      const hud = el('div', { className: 'hud' }, el('button', { type: 'button', onclick: () => this.home() }, 'Menu'),
-        el('button', { type: 'button', onclick: () => this.nextView() }, 'Change view (C)'));
+      status.textContent = ''; status.className = 'status'; status.removeAttribute('role');
+      const hud = el('div', { className: 'hud' }, el('button', { type: 'button', onclick: () => this.home() }, 'Menu'), status);
       if (code) {
         const share = el('button', { type: 'button' }, `Room ${code}: copy link`);
         share.onclick = async () => {
@@ -87,12 +87,13 @@ export class App {
         };
         hud.append(share, players);
       }
-      const help = el('p', { className: 'help' }, 'W A S D to walk. Behind view: arrow keys turn. C changes the view. Esc for the menu.');
+      const help = el('p', { className: 'help' }, 'W S run, A D strafe, Space jump, F levitate, R run on. Hold right mouse to steer, left mouse to look around, wheel to zoom. H is a test hit.');
       this.backdrop.run(false);
       this.ui.replaceChildren(hud, help);
       const world = startWorld(document.getElementById('world') as HTMLCanvasElement, {
         seed: seedFrom(code ?? 'solo'), settings: () => this.settings, link,
         onPlayers: n => { players.textContent = n === 1 ? 'Only you so far' : `${n} players here`; },
+        onStatus: text => { if (status.textContent !== text) status.textContent = text; },
         onLost: () => { this.home(); this.show(this.screen('Connection lost', el('p', {}, 'The room closed or your connection dropped. You can join again with the same code.'))); },
       });
       this.leave = () => { link?.close(); world.stop(); };
@@ -104,14 +105,9 @@ export class App {
     }
   }
 
-  private nextView() {
-    const v = CHOICES.view;
-    this.set('view', v[(v.indexOf(this.settings.view) + 1) % v.length]);
-  }
-
   private key(e: KeyboardEvent) {
     if (e.key === 'Escape') return this.home();
-    if (this.leave) { if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) this.nextView(); return; }
+    if (this.leave) return;
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     if ((e.target as HTMLElement).matches('input[type=radio]')) return;
     const all = [...this.ui.querySelectorAll<HTMLElement>('button, input')], i = all.indexOf(document.activeElement as HTMLElement);

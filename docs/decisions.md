@@ -26,6 +26,10 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-08 | A map can be run, given to your team, or sold | Owner, Dec 31: "all approved", answering the list with this wording. From S-05 |
 | D-09 | Low-level scryers see only part of a map | Owner, Dec 31: "all approved", answering the list with this wording. From S-07 |
 | D-10 | You are a powerful wizard with a free-form skill tree | Owner, Dec 31: "all approved", answering the list with this wording. From S-08, S-09 |
+| D-11 | You see the game from behind your character, as in Valheim | Owner, Jan 1: "behind you. like valhiem". Settles P-01 |
+| D-12 | The world looks painted | Owner, Jan 1: "painted" |
+| D-13 | Movement works like World of Warcraft: same distances, jump and strafe | Owner, Jan 1: "wow style movements for jump strafe. same in game movement distance as wow". Run 7 and backward 4.5 yards a second (warcraft.wiki.gg, vanilla-wow.fandom.com). Jump height and turn speed still need the owner's feel check |
+| D-14 | The mount is levitation: it lifts you slightly off the ground and makes you 100% faster. Enough damage pulls you out of it | Owner, Jan 1: "mount is levitation that rases you up a bit off grounad and lets you go 100% faster but enough damage will pull you out of levitation" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -53,7 +57,6 @@ Nothing goes into the game unless the owner has specifically approved it here.
 
 | ID | Concept | Why it was suggested |
 | --- | --- | --- |
-| P-01 | 3D with a high, tilted camera you can turn | Compared three views in the pitch deck. Owner, Dec 31: decide later unless it defines the engine. It does not |
 | P-04 | A map keeps the name of whoever discovered it | Claude's idea |
 | P-05 | A shared town where your portal is visible to others | Claude's reading of S-12 |
 | P-06 | Status is hard to earn but never time-limited | Claude's view. The owner said "leaning into the FOMO", which points the other way |
@@ -66,7 +69,7 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | P-13 | Shared campaigns scale to how many people are playing | Helldivers 2 does this, so progress holds up at low player counts (helldivers.wiki.gg) |
 | P-14 | Map values are in-game money only, with no cash trading | Claude's caution. The owner's dollar figures described CS:GO skins |
 | P-15 | Friends who enter an area together share one run. Separate runs each lower its value | Claude's answer to the open question about copies. Asked Dec 31, not answered yet |
-| P-16 | The map screen looks like ink on paper; the places you enter are dark and lit | Claude's idea from the style test in `art-options.md` |
+| P-16 | The map screen looks like ink on paper, unlike the painted world | Claude's idea from the style test in `art-options.md` |
 
 ## Tooling choices
 
@@ -76,6 +79,23 @@ Not game concepts. The owner asked Claude to pick.
 | --- | --- | --- |
 | T-01 (was P-02) | three.js and TypeScript in the browser, Cloudflare rooms, desktop wrapper for Steam | Owner, Dec 31: "lets pick an engine and a format". Reasons in `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
+
+## Chosen by Claude on the owner's behalf
+
+The owner said on January 1 that decisions were getting lost in long text. Every choice Claude makes for him goes here and on the decision page (https://claude.ai/artifact/JLJR7YzafYx3XMGwh4KMtw). He can overturn any of them.
+
+| ID | Choice | Cost to change |
+| --- | --- | --- |
+| C-01 | Enter the jam through itch.io, not Spawn | Low |
+| C-02 | Cloudflare hosts the website and shared rooms | Medium |
+| C-03 | No logins yet. Clerk and Neon come later, if the game needs accounts | Low |
+| C-04 | Up to 8 people in a room | Low |
+| C-05 | Levitation ends when you lose 25% of your health within about 5 seconds. You float 0.9 yards up, mount instantly and cannot jump while floating | Low |
+| C-06 | A and D strafe, arrows or the right mouse button turn, F levitates, R keeps you running | Low |
+| C-07 | World and characters are drawn by code. Nothing bought | Medium |
+| C-08 | No separate test website | Low |
+| C-09 | No new features after January 21 | Low |
+| C-10 | The wording on the scryer.gg page | Low |
 
 ## Rejected
 

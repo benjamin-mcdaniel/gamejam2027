@@ -1,8 +1,7 @@
 import { SITE } from '../config';
-import type { Walker } from '../core/move';
-import type { FromServer } from '../core/protocol';
+import type { FromServer, Pose } from '../core/protocol';
 
-export type Link = { send(w: Walker): void; listen(on: (m: FromServer) => void, lost: () => void): void; close(): void };
+export type Link = { send(w: Pose): void; listen(on: (m: FromServer) => void, lost: () => void): void; close(): void };
 
 /** Connects to a room. Resolves once the server has let us in. */
 export function joinRoom(code: string): Promise<Link> {
@@ -17,7 +16,7 @@ export function joinRoom(code: string): Promise<Link> {
       if (m.t !== 'welcome') return;
       open = true; clearTimeout(timer);
       resolve({
-        send: w => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ t: 'move', x: +w.x.toFixed(2), z: +w.z.toFixed(2), facing: +w.facing.toFixed(2) })); },
+        send: w => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ t: 'move', x: +w.x.toFixed(2), y: +w.y.toFixed(2), z: +w.z.toFixed(2), facing: +w.facing.toFixed(2), mounted: w.mounted })); },
         listen: (f, l) => { on = f; lost = l; waiting.forEach(f); waiting = []; },
         close: () => { closing = true; ws.close(); },
       });

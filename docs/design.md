@@ -16,6 +16,9 @@ You are a powerful wizard who reads maps of places you have never been. You choo
 | Using a map | Run it, give it to your team, or sell it | D-08 |
 | The place itself | Running it lowers its value. Left alone, it recovers, up to a ceiling | D-03, D-04 |
 | You | A powerful wizard with a free-form skill tree | D-10 |
+| View and look | From behind your character, in a painted world | D-11, D-12 |
+| Moving | World of Warcraft distances, with jump and strafe | D-13 |
+| Mount | Levitation: slightly off the ground, 100% faster, ended by enough damage | D-14 |
 | The world | Rival mages exist in the story and hold no territory. Small shared campaigns happen, such as an orc invasion | D-06, D-07 |
 
 ## Open: said by the owner, not confirmed
@@ -32,7 +35,7 @@ You are a powerful wizard who reads maps of places you have never been. You choo
 | Zones | Skills can favor types of place | In the jam version, or later? |
 | Seeds (S-14) | The server owns them, so nobody can look up a map's contents | Confirm |
 | Hints | A map may hint "likely a lich" or "possibly an orc horde" | Confirm |
-| View and style (P-01, P-16) | Undecided | Pick from `art-options.md` |
+| Map screen (P-16) | None given | Ink on paper, or painted too? |
 | Jam ending (P-10) | None given | What counts as finishing the game? |
 
 ## The jam's own limits
