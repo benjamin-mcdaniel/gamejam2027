@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%GAME_NAME%: read the map, then walk into it</title>
+<meta name="description" content="A game about wizards who read maps of places they have never been. Leave your email to hear when you can play.">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="backdrop" aria-hidden="true"></canvas>
+<main>
+<h1>%GAME_NAME%</h1>
+<p class="lead">Read the map. Then walk into it.</p>
+<p>You are a wizard who sees places before anyone has been there. A map only ever shows you part of the truth. Run it, give it to your team, or sell it.</p>
+<form id="signup">
+<label for="email">In development now. Want to know when you can play?</label>
+<div class="row"><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button>Tell me</button></div>
+<div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<p id="result" role="status">News about this game and nothing else. Every email will have an unsubscribe link.</p>
+</form>
+</main>
+<script type="module" src="/src/site/main.ts"></script>
+</body>
+</html>

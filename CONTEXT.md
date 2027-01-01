@@ -2,7 +2,7 @@
 
 - Project: gamejam2027 (Linear: `gamejam2027`, P-MCD-15)
 - Active: yes
-- Phase: pre-jam. No game-specific work before 2027-01-01 00:00 Central.
+- Phase: building. The jam opened 2027-01-01 00:00 Central; the first design note and code are dated after that.
 - Repos in this project: this one only
 - Jam deadline: 2027-01-28 23:59 Central
 - Direction (owner, 2026-12-31): a map-based game under the scryer.gg name, in the Path of Exile genre with a different approach to power. Stack: three.js in the browser (T-01). View: still open (P-01)
@@ -12,14 +12,28 @@
 
 | Work | Issue | State |
 | --- | --- | --- |
-| Menu, first playable build, pipelines | MCD-235 | Starts Dec 31, 10:05 PM Pacific, in the owner's main chat. **Other sessions: leave the scaffold and pipelines alone until this is merged** |
-| scryer.gg page with email sign-up | MCD-242 | Starts at the same time. Needs the two Cloudflare secrets |
+| Menu, test room, shared rooms, pipeline | MCD-235 | On `main`, tested. Goes live when the two Cloudflare secrets exist |
+| scryer.gg page with email sign-up | MCD-242 | On `main`, tested. Ships in the same deploy |
 | Pick a view and a style | MCD-243 | Waiting on the owner. See `docs/art-options.md` |
+
+### Where things are
+
+| Path | What |
+| --- | --- |
+| `src/core` | Rules with no graphics: seeds, walking, messages, settings |
+| `src/features` | One folder per feature, joined in `index.ts` only |
+| `src/game` | Menu, test room, network, menu background |
+| `src/server` | The Worker: sign-up and rooms |
+| `src/site`, `index.html` | The scryer.gg page |
+| `play/index.html` | The game page |
+| `tests`, `e2e` | Rules tests, browser tests |
+
+The test room is a placeholder for walking, views and shared rooms. It is not the game's design or look.
 
 ### Starting a new session
 
 1. Read this file, `docs/decisions.md` and `docs/working-agreements.md`.
-2. Run `date -u`. Before 06:00 UTC on January 1, only general notes may be added.
+2. Check `git log` and open pull requests for work already under way.
 3. Take one Linear issue and move it to In Progress. If it is already In Progress, pick another.
 4. Work on a branch named after the issue, such as `mcd-243-art-kit`, and open a pull request. Pull `main` first and again before merging.
 5. When done, update the issue and the table above.

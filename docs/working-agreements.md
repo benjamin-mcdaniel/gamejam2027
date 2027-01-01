@@ -16,7 +16,7 @@ General rules for how we build. None of this describes the game.
 2. **Explained.** A few slides or one short page: what the player does, and how we will know it works.
 3. **Tested first.** Failing tests for the rules, before any screen exists.
 4. **Built in its own folder.** Rules, server part and screens live together. It joins the game through one list of features, so it can be switched off or removed without touching anything else.
-5. **Off by default.** Unfinished features ship switched off, so `main` always works.
+5. **Off by default.** Unfinished features ship with `on: false` in `src/features`, so `main` always works. Add `?preview=feature-id` to the game address to play one.
 6. **Shown.** The pull request carries a playable link.
 7. **Switched on** after the owner has played it for two minutes and said yes.
 
@@ -36,11 +36,11 @@ People play for one question only: is it fun?
 
 ## Pipelines
 
-As few as possible. None exist yet: they arrive with the first code.
+As few as possible. Only `_auto:deploy` exists today.
 
 | Workflow | Job |
 | --- | --- |
-| `_auto:bootstrap` | Creates the cloud resources that deploy depends on |
+| `_auto:bootstrap` | Not needed yet. The one database was created by hand on January 1, and deploy handles the rest |
 | `_auto:deploy` | Tests, builds and ships each merge to `main` |
 | `_manual:release` | Dropdown: itch.io or Steam beta |
 | `_manual:data` | Dropdown: test data actions |

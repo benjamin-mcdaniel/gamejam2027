@@ -1,0 +1,63 @@
+name: _auto:deploy
+
+# Tests every change. On main it also ships scryer.gg (sign-up page, game at /play/, shared rooms).
+# Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. Without them everything is tested and nothing ships.
+on:
+  push: { branches: [main], paths-ignore: ['docs/**', '**.md', '.claude/**'] }
+  pull_request:
+  workflow_dispatch:
+
+permissions: { contents: read }
+concurrency: { group: "deploy-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
+env: { WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:jam
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: failed-screens, path: test-results, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v7
+        with: { name: jam-build, path: dist-jam, retention-days: 30 }
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - id: keys
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::warning title=Nothing was shipped::Add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, then run _auto:deploy again."; fi
+      - uses: actions/checkout@v7
+        if: steps.keys.outputs.ready
+      - uses: actions/setup-node@v7
+        if: steps.keys.outputs.ready
+        with: { node-version: 22, cache: npm }
+      - name: Ship
+        if: steps.keys.outputs.ready
+        run: |
+          npm ci
+          npm run build
+          npx wrangler d1 migrations apply scryer-web --remote
+          npx wrangler deploy
+      - name: Check the live site
+        if: steps.keys.outputs.ready
+        run: |
+          for path in / /play/; do curl -fsS --retry 12 --retry-delay 10 --retry-all-errors -o /dev/null -w "$path %{http_code}\n" "https://scryer.gg$path"; done

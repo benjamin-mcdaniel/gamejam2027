@@ -8,6 +8,8 @@ Starts January 1, 2027 at 12:00 AM Central. Nothing below may begin earlier.
 - [x] Stack picked (T-01)
 - [ ] View picked (P-01). Does not block the menu
 
+Status, January 1: steps 1, 3 and 5 are done. Steps 2 and 4 wait for the Cloudflare secrets to ship.
+
 ## Order of work
 
 1. Commit the first dated design note.
@@ -21,5 +23,5 @@ Starts January 1, 2027 at 12:00 AM Central. Nothing below may begin earlier.
 
 - A merge to `main` produces a playable build with nobody touching it.
 - Two browsers in different places see each other move.
-- The menu covers solo, join a friend, settings and quit.
+- The menu covers solo, join a friend, settings and credits. Quit arrives with the desktop version; a browser page has nothing to quit.
 - The pipeline fails when a test fails.

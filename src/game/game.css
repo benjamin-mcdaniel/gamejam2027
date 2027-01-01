@@ -1,0 +1,33 @@
+:root { color-scheme: dark; font-size: 17px; }
+:root[data-text=large] { font-size: 21px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #080b0f; color: #f0ebdd; font: 1rem/1.4 "Alegreya Sans", system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid #ffc987; outline-offset: 2px; }
+.panel { position: absolute; left: clamp(20px, 7vw, 110px); top: 50%; transform: translateY(-50%); width: min(21rem, calc(100vw - 40px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 4px; text-shadow: 0 1px 10px #000c; }
+h1, h2 { font-family: Grenze, Georgia, serif; font-weight: 600; line-height: 1; margin: 0 0 .9rem; }
+h1 { font-size: clamp(3.4rem, 9vw, 5.6rem); }
+h2 { font-size: 2.3rem; }
+.item { display: flex; align-items: baseline; gap: .8rem; width: 100%; min-height: 44px; padding: .4rem .7rem; text-align: left; background: none; border: 0; }
+.item strong { font-size: 1.3rem; }
+.item small { font-size: .95rem; color: #c3c7bf; }
+.item:hover, .item:focus-visible { background: #0b1a1ddd; color: #a5f1e2; }
+.panel p { margin: 0 0 .7rem; max-width: 42ch; }
+.join { display: grid; grid-template-columns: 1fr auto; gap: .3rem .5rem; padding: .6rem .7rem; }
+.join label { grid-column: 1 / -1; }
+.join input { min-width: 0; min-height: 44px; padding: 0 .7rem; background: #0b1115e6; border: 1px solid #6f8a86; text-transform: uppercase; letter-spacing: .12em; }
+.join button, .hud button { min-height: 44px; padding: 0 1rem; background: #11262ae6; border: 1px solid #6f8a86; }
+.join button:hover, .hud button:hover { background: #1b3c40; }
+.error:not(:empty) { color: #ffb49c; padding: 0 .7rem; }
+fieldset { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0 0 .5rem; padding: 0 .7rem; border: 0; }
+legend { padding: 0; font-weight: 700; }
+fieldset label { display: flex; align-items: center; gap: .35rem; min-height: 36px; cursor: pointer; }
+input[type=radio] { accent-color: #7fe3d0; width: 1.1rem; height: 1.1rem; }
+.hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none !important; }
+.hud > * { pointer-events: auto; }
+.help { position: absolute; left: 14px; bottom: 10px; margin: 0; color: #c3c7bf; text-shadow: 0 1px 6px #000; }

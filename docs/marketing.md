@@ -13,7 +13,7 @@ Turn one burst of jam attention into people who come back for updates. Returning
 ### scryer.gg, smallest useful version (MCD-242)
 
 - One page: the name, one line about the game, an email box and one button. No account needed.
-- Emails go into a Cloudflare database (D1). Cloudflare Turnstile and a rate limit keep bots out.
+- Emails go into a Cloudflare database (D1, `scryer-web`). A hidden box and a rate limit keep simple bots out. Add Cloudflare Turnstile only if junk gets through.
 - Say plainly what people will get: news about this game and nothing else. Store the date they agreed.
 - Every email we send later has an unsubscribe link. Choosing a sending service can wait until the first email.
 - Checked December 31: the domain uses Cloudflare's nameservers and nothing is live on it. A Worker named `scryergg` and a database named `scryergg-d1-prod` are left over from earlier work. Do not reuse, change or delete them.
