@@ -4,6 +4,8 @@
 >
 > Castle hideout → scrying table → steer the search, or take the free portal → send an avatar → fight, find gold and magic weapons with a small bag → everything flows home and piles up where friends can see it → spend it on stronger portals, or keep a place as a scroll.
 
+> **Jam version (D-42 to D-44).** Portal room → menu finds a place you can finish → a short run as an ancient mage against hundreds or thousands → home, where the loot arrives with sparkle and piles up. Gathering (D-38), secured portals (D-39) and followers (D-40) belong to the full game; which of them make the jam is open.
+
 Started January 1, 2027, 06:07 UTC, after the jam opened. It is a fresh note, written only from the owner's voice notes of December 31, 2026. It uses nothing from any earlier Scryer code, art or design document.
 
 `D-` items are approved. Everything under "Open" waits for the owner. Nothing open gets built.

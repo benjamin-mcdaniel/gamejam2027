@@ -6,12 +6,15 @@ Updated with every commit that adds either. The jam entry form and Steam both as
 
 | Date (UTC) | Tool | Used for |
 | --- | --- | --- |
+| 2027-01-01 | Claude (Anthropic) | The Godot engine test in `godot/`: code, land, plants, water, raiders, spell, clothes |
 | 2027-01-01 | Claude (Anthropic) | All code so far, menu background, test meadow, wizard and painted look (all drawn by code), page wording, design note |
 
 ## Third-party material in the build
 
 | Item | License | Where |
 | --- | --- | --- |
+| Godot Engine 4.8 | MIT | The engine test |
+| Universal Animation Library (Standard), Quaternius | CC0 1.0 | `godot/model`: body and motions in the engine test |
 | three.js | MIT | 3D scenes |
 | Grenze, Omnibus-Type | SIL Open Font License 1.1 | Titles |
 | Alegreya Sans, Juan Pablo del Peral | SIL Open Font License 1.1 | Text |

@@ -32,3 +32,42 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: jam-build, path: dist-jam, retention-days: 30 }
 
+  godot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { GODOT: 4.8-stable, TEMPLATES: 4.8.stable }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v4
+        id: cache
+        with: { path: ~/godot, key: "godot-${{ env.GODOT }}-windows" }
+      - name: Fetch Godot and its Windows template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSL --retry 3 -o e.zip $base/Godot_v${GODOT}_linux.x86_64.zip && unzip -q e.zip && mv Godot_v${GODOT}_linux.x86_64 godot && rm e.zip
+          curl -fsSL --retry 3 -o t.zip $base/Godot_v${GODOT}_export_templates.tpz
+          unzip -q -j t.zip 'templates/windows_release_x86_64.exe' 'templates/version.txt' -d templates && rm t.zip
+      - run: mkdir -p ~/.local/share/godot/export_templates && ln -s ~/godot/templates ~/.local/share/godot/export_templates/$TEMPLATES
+      - run: ~/godot/godot --headless --path godot --import
+      - run: ~/godot/godot --headless --path godot -s tests/run.gd
+      - run: mkdir -p out && ~/godot/godot --headless --path godot --export-release Windows "$PWD/out/scryer-test.exe" && test -s out/scryer-test.exe
+      - uses: actions/upload-artifact@v7
+        with: { name: windows-test, path: out, retention-days: 30 }
+
+  starts-on-windows:
+    needs: godot
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { name: windows-test, path: out }
+      - name: The game starts on Windows and closes cleanly
+        shell: pwsh
+        run: |
+          $p = Start-Process out/scryer-test.exe -ArgumentList '--headless','--quit-after','120','--log-file','log.txt' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'did not close' }
+          Get-ChildItem -Recurse -Filter log.txt | Get-Content | Tee-Object -Variable log
+          if ($p.ExitCode -ne 0 -or ($log -match 'SCRIPT ERROR|Failed to load')) { throw "exit $($p.ExitCode)" }
+

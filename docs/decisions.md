@@ -52,6 +52,15 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-34 | Low poly and simple overall. The character, weapons and interactions must look great. The world only needs to look passable, with a style | Owner by voice, Jan 1: "the character should look great, the weapons and interaction should look great, the you know world should look passable, like an artistic style" |
 | D-35 | Hills and water, and you can swim | Owner by voice, Jan 1: "There should be hills ... Water you probably want to swim in" |
 | D-36 | The owner takes part in the big choices. Claude does what it is good at and raises a flag when something is a problem or a question | Owner by voice, Jan 1: "I need to be part of that process" |
+| D-37 | Feels close to Valheim: few kinds of items, little clutter, lots to explore. Nobody digs up or destroys the land for now | Owner by voice, Jan 1: "similar to like how Valheim is" and the world is not mineable for now: "We can cross that bridge later" |
+| D-38 | Gathering works like World of Warcraft: walk up to ore, herbs or a tree and take it. Every character can gather everything | Owner by voice, Jan 1: ore, herbs, trees and loot in one voice message. He said "locked out based upon the profession system" in a passage that meant the opposite |
+| D-39 | Die in a place and you lose its portal. Beat its main boss, or fully explore it, and the portal is secured so you can return | Owner by voice, Jan 1: described in one voice message |
+| D-40 | Followers gather raw resources from secured portals while you are away, from a simple menu. Places run dry and slowly recover. The first clear is always yours | Owner by voice, Jan 1: described in one voice message |
+| D-41 | The main menu reflects your last save. Its map background stays as it is | Owner by voice, Jan 1: "I like that design. Don't change that" |
+| D-42 | **The jam version:** the portal room, the menu for finding places, and short, high-value runs. When you come home you watch your gold and magic items arrive with sparkle and pile up | Owner by voice, Jan 1: "So I think that that's the MVP for the game" |
+| D-43 | Every place the game offers can be finished, and still feels somewhat hard | Owner by voice, Jan 1: "Like you can't get one that you can't run. That would be bad" |
+| D-44 | You are one of the old mages who knows enormous spells. You can be hurt, but you can clear an army alone, with bigger spells you channel. Enemies come in hundreds or thousands | Owner by voice, Jan 1: "you basically can, solo 100 people"; "Hundreds or thousands, not hundreds of thousands" |
+| D-45 | Build with free art now. Show A, B and C so he can judge whether a paid pack is worth it. Character motion and loot matter most. Softens R-02 | Owner by voice, Jan 1: "right now I think you should make everything with like a free option, assuming that there might be a paid option we upgrade to" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -70,6 +79,8 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | S-22 | A new player can, very rarely, find an elite map | "it's going to be very unlikely that they find one" |
 | S-23 | A map has a limited number of copies | "you can only make 5 total copies" (number still open) |
 | S-26 | Simple and thin, between WoW Forever and retail WoW | "keep this simple and thin"; "not like building a retail, but also not building a forever" |
+| S-27 | Hideout upgrades cost resources, such as 1,000 wood | Jan 1, by voice, undecided |
+| S-28 | Your character damages enemies by running over them | Jan 1, by voice: "I don't know if that's a good idea" |
 
 ## Proposed by Claude, not approved
 
@@ -95,7 +106,7 @@ Not game concepts. The owner asked Claude to pick.
 
 | ID | Choice | Backing |
 | --- | --- | --- |
-| T-01 (was P-02) | **Open.** Claude proposes Godot, now that the game is not on the web (D-32). Owner: "Godot's probably a good option". Waiting for a clear yes | `stack-options.md` |
+| T-01 (was P-02) | **Open.** Claude proposes Godot. The owner approved a small test (Jan 1: "Yeah, that sounds good"), now in `godot/`. He decides after playing it, best on a laptop with Intel built-in graphics | `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
 
 ## Chosen by Claude on the owner's behalf
@@ -114,6 +125,7 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | C-08 | No separate test website | Low |
 | C-09 | No new features after January 21 | Low |
 | C-10 | The wording on the scryer.gg page | Low |
+| C-11 | The engine test also holds up to 3,000 simple raiders and one channeled spell, because D-44 makes crowds the hardest thing to draw. Both are stand-ins | Low |
 
 ## Rejected
 
