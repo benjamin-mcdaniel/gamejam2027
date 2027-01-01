@@ -61,6 +61,7 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-43 | Every place the game offers can be finished, and still feels somewhat hard | Owner by voice, Jan 1: "Like you can't get one that you can't run. That would be bad" |
 | D-44 | You are one of the old mages who knows enormous spells. You can be hurt, but you can clear an army alone, with bigger spells you channel. Enemies come in hundreds or thousands | Owner by voice, Jan 1: "you basically can, solo 100 people"; "Hundreds or thousands, not hundreds of thousands" |
 | D-45 | Build with free art now. Show A, B and C so he can judge whether a paid pack is worth it. Character motion and loot matter most. Softens R-02 | Owner by voice, Jan 1: "right now I think you should make everything with like a free option, assuming that there might be a paid option we upgrade to" |
+| D-46 | Avatars look like actual people, demons and the like, in the manner of Raid: Shadow Legends: real proportions, detailed, heroic. Enemies are not chibi either. A style reference only: none of its characters are copied | Owner, Jan 1: "should look like an actual person or deamon"; "as for enemeies they also need to look not chibi" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -108,6 +109,7 @@ Not game concepts. The owner asked Claude to pick.
 | --- | --- | --- |
 | T-01 (was P-02) | **Open.** Claude proposes Godot. The owner approved a small test (Jan 1: "Yeah, that sounds good"), now in `godot/`. He decides after playing it, best on a laptop with Intel built-in graphics | `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
+| T-03 | **Open.** Where characters come from. A: Mixamo, free, needs the owner's Adobe sign-in. B: Meshy, $20 a month, our own designs. C: store characters. Claude suggests A, then B. Mixamo and store files may not be handed out as raw files, so they cannot be committed to this public repo | Mixamo FAQ (helpx.adobe.com, community.adobe.com), Meshy pricing reviews, Dec 2026 |
 
 ## Chosen by Claude on the owner's behalf
 
@@ -133,3 +135,4 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | --- | --- | --- |
 | R-01 (was P-03) | Faction territory with moving borders | Owner, Dec 31: "I don't want territory ... if you have territories and low people are playing it, then it feels really empty" |
 | R-02 | Stock low-poly art kits used as they come | Owner, Dec 31: "they all look horrible ... overlooked for slop" |
+| R-03 | KayKit and other big-headed cartoon characters | Owner, Jan 1: "not chibi" |
