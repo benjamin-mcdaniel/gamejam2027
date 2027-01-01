@@ -62,6 +62,19 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-44 | You are one of the old mages who knows enormous spells. You can be hurt, but you can clear an army alone, with bigger spells you channel. Enemies come in hundreds or thousands | Owner by voice, Jan 1: "you basically can, solo 100 people"; "Hundreds or thousands, not hundreds of thousands" |
 | D-45 | Build with free art now. Show A, B and C so he can judge whether a paid pack is worth it. Character motion and loot matter most. Softens R-02 | Owner by voice, Jan 1: "right now I think you should make everything with like a free option, assuming that there might be a paid option we upgrade to" |
 | D-46 | Avatars look like actual people, demons and the like, in the manner of Raid: Shadow Legends: real proportions, detailed, heroic. Enemies are not chibi either. A style reference only: none of its characters are copied | Owner, Jan 1: "should look like an actual person or deamon"; "as for enemeies they also need to look not chibi" |
+| D-47 | Levitation: body tilts, legs trail, a glowing circle underneath. You hug the ground uphill, float off crests and cliffs, sink slowly, bounce a little, and can jump | Owner by voice, Jan 1: "look at a priest. Levitation in World of Warcraft"; "you should be able to jump while levitating" |
+| D-48 | The mountainside is the edge of the map. You cannot climb it, and falling down one turns into a float | Owner by voice, Jan 1: "the edge of the map isn't the edge; it's just the mountainside that I can't go across" |
+| D-49 | Trees differ: height, 3 or 4 colors per type, and shape (a Y, a low branch, two high ones), with roots, in groves that are spread out | Owner by voice, Jan 1: "I don't think you should have the same tree at the same height" |
+| D-50 | Bushes and brambles slow you down. Rock lines and thickets make you walk around, so you cannot go straight to the boss or loot. Rocks come in clusters. Add flowers and a few man-made places such as a camp or stable | Owner by voice, Jan 1: "bushes slow you down"; "some sections of the map that you want to walk around" |
+| D-51 | E uses things. B or I opens the bag. You can switch between a staff, sword and shield, or a spell held in each hand | Owner by voice, Jan 1: "E should be interact ... switch out my items" |
+| D-52 | The pointer shows only in menus. After you strafe or jump sideways you keep facing that way until you turn the view | Owner by voice, Jan 1: "the mouse should be hidden unless it's in the menu system"; "just leave my character the way it's looking" |
+| D-53 | Keep the valley's size, big polygons, mountains and overall layout. Refine, do not replace | Owner by voice, Jan 1: "the layout that you did with this initial play game is actually really good. It just needs to be more refined" |
+| D-54 | Light, fluffy, blocky clouds far up, the sun and birds. Driftwood at the water, fish under it, small animals on land | Owner by voice, Jan 1: "clouds in the sky, light, fluffy, far up, kind of like Minecraft" |
+| D-55 | Sound: footsteps, splashes, swimming, animals, ambience like Valheim, a change when combat starts, theme music | Owner by voice, Jan 1: "Sounds should change when you get in combat. Maybe some theme music" |
+| D-56 | Health, mana and spells such as magic missile. Levels 1 to 60; more levels mean more mana and faster recovery. In the demo one map gives about 3 levels and 6 points, spent in the hideout. The full game is much slower | Owner by voice, Jan 1: "for the demo, yes. For the actual game, it's gonna be much slower" |
+| D-57 | The full game has a world you generate yourself with many sliders, as in Dwarf Fortress: mountains, time passed, civilizations, doom. Separate from scrying | Owner by voice, Jan 1: "You have like 40 different sliders" |
+| D-58 | Scrying finds shared, pre-made maps, perhaps 1,000. Anyone who finds one gets the same map, can copy it a few times and run it for a while, then it is lost again | Owner by voice, Jan 1: "everyone can go to the same map if they find it"; "then they get lost again" |
+| D-59 | Wealth has a use: it upgrades you or your hideout, which grows from a small stone hut into a giant castle | Owner by voice, Jan 1: "you start with a small little stone hut and then eventually it becomes a giant ... castle" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -127,6 +140,10 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | C-08 | No separate test website | Low |
 | C-09 | No new features after January 21 | Low |
 | C-10 | The wording on the scryer.gg page | Low |
+| C-12 | Moving the mouse always turns you; hold the left button to only look around. Hiding the pointer made the old hold-to-steer pointless | Low |
+| C-13 | The float from D-48 starts after any long fall, about 5 yards | Low |
+| C-14 | Items in hand are free KayKit models, a stand-in. The rest of the new scenery is made by code | Low |
+| C-15 | Which backlog items are in the jam version and which come after it (Linear milestones) | Low |
 | C-11 | The engine test also holds up to 3,000 simple raiders and one channeled spell, because D-44 makes crowds the hardest thing to draw. Both are stand-ins | Low |
 
 ## Rejected

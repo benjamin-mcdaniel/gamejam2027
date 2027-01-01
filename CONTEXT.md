@@ -15,8 +15,8 @@
 | Menu, test room, shared rooms, pipeline | MCD-235 | On `main`, tested |
 | scryer.gg page with email sign-up | MCD-242 | **Live** at https://scryer.gg. Sign-up page only; the game is a download (D-32). Shipped from `scryergg` by `_auto:deploy-site` |
 | View, painted look, movement, levitation | MCD-243 | On `main` (D-11 to D-14). Waiting for the owner to play it |
-| **Engine** | MCD-244 | Godot test built in `godot/`: hills, lake, movement, 3,000 raiders, one huge spell. Waiting for the owner to play it and say yes (T-01). Then the three.js demo goes |
-| The game itself | none yet | Approved as D-17 to D-45. **The jam version is D-42.** Starts once the engine is picked |
+| **Engine** | MCD-244 | Godot test built in `godot/`: hills, lake, movement, camp, bag, 3,000 raiders, one huge spell. The owner played it, likes the layout and wants it refined (D-47 to D-54). No clear yes on the engine itself yet (T-01). Then the three.js demo goes |
+| The game itself | none yet | Approved as D-17 to D-59. **The jam version is D-42.** Starts once the engine is picked |
 
 ### Where things are
 
@@ -31,6 +31,14 @@
 | `tests`, `e2e` | Rules tests, browser tests |
 
 The test meadow is a stand-in place. Movement (D-13, D-14) and the painted look (D-12) are real; the place and the wizard are not designed yet.
+
+### Backlog
+
+Every open idea is an issue in Linear, under the milestones `Jam version` and `After the jam`.
+
+### Godot test
+
+`land.gd` ground, `layout.gd` where things stand, `walker.gd` movement and `bag.gd` items are rules without graphics. `shape.gd` builds trees and rocks, `hero_pose.gd` adjusts the free motions. Pictures: run with `-- shots=FOLDER only=meadow,camp clean`.
 
 ### Starting a new session
 

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 uniform float power;
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0; float r = length(p), a = atan(p.y, p.x);

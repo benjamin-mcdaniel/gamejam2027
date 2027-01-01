@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert_wrap;
+render_mode diffuse_lambert_wrap;
 varying vec3 tint;
 vec3 swing(vec3 v, float pivot, float a) { float c = cos(a), s = sin(a); v.y -= pivot; v.yz = vec2(c * v.y - s * v.z, s * v.y + c * v.z); v.y += pivot; return v; }
 void vertex() {
@@ -14,4 +14,4 @@ void vertex() {
 	if (hit > 0.5) NORMAL = normalize(NORMAL);
 	tint = pow(vec3(UV.y, UV2.x, UV2.y), vec3(2.2)) * (0.8 + 0.4 * INSTANCE_CUSTOM.y);
 }
-void fragment() { ALBEDO = tint; ROUGHNESS = 0.9; SPECULAR = 0.15; if (!FRONT_FACING) NORMAL = -NORMAL; }
+void fragment() { ALBEDO = tint; ROUGHNESS = 0.9; SPECULAR = 0.15; }

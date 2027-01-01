@@ -86,5 +86,6 @@ func _box(st: SurfaceTool, c: Vector3, h: Vector3, top: float, col: Color, part:
 		for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]: v.append(c + Vector3(q.x * h.x * k, y * h.y, q.y * h.z * k))
 	for f: Array in [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]]:
 		var out: Vector3 = ((v[f[2]] - v[f[0]]) as Vector3).cross(v[f[1]] - v[f[0]]).normalized()
-		if out.dot((v[f[0]] + v[f[2]]) / 2.0 - c) < 0.0: out = -out
-		for t: int in [0, 2, 1, 0, 3, 2]: st.set_normal(out); st.set_uv(Vector2(part, col.r)); st.set_uv2(Vector2(col.g, col.b)); st.add_vertex(v[f[t]])
+		var order := [0, 1, 2, 0, 2, 3]
+		if out.dot((v[f[0]] + v[f[2]]) / 2.0 - c) < 0.0: out = -out; order = [0, 2, 1, 0, 3, 2]
+		for t: int in order: st.set_normal(out); st.set_uv(Vector2(part, col.r)); st.set_uv2(Vector2(col.g, col.b)); st.add_vertex(v[f[t]])

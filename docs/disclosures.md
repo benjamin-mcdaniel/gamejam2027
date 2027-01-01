@@ -13,6 +13,7 @@ Updated with every commit that adds either. The jam entry form and Steam both as
 
 | Item | License | Where |
 | --- | --- | --- |
+| Staff, sword and shield from Adventurers 1.0, Kay Lousberg (KayKit) | CC0 1.0 | `godot/gear`: items in hand in the engine test |
 | Godot Engine 4.8 | MIT | The engine test |
 | Universal Animation Library (Standard), Quaternius | CC0 1.0 | `godot/model`: body and motions in the engine test |
 | three.js | MIT | 3D scenes |
@@ -21,4 +22,4 @@ Updated with every commit that adds either. The jam entry form and Steam both as
 | Ground, rock and bark textures, ambientCG | CC0 1.0 | `public/textures`, fetched from ambientcg.com on January 1. Not used yet |
 | Universal Animation Library (Standard), Quaternius | CC0 1.0 | `public/models/body.glb`: walk, run, jump, spell and other motions. Not used yet |
 
-No art kits, music or sounds are in the build.
+Apart from the three items above, no art kits are in the build. No music or sounds yet.
