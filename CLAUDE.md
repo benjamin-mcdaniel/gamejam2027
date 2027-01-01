@@ -13,4 +13,5 @@ Read `CONTEXT.md` first, then `docs/decisions.md`, then the doc in `docs/` that 
 7. **Original work.** Familiar mechanics are fine. No names, art, music, maps or text from other games, and no real people.
 8. **Everything ships by GitHub Actions.** Do not ask for local runs. Naming rules are in `docs/working-agreements.md`.
 9. **No buried decisions.** Any choice made for the owner goes in the "Chosen by Claude" table in `docs/decisions.md`, on the decision page, and in one line of the reply. He does not read long text.
-10. When work finishes, update the Linear project and `CONTEXT.md`.
+10. **Raise flags, do not decide big things alone (D-36).** Say what the problem is, give two or three options with your pick, and wait. Big means: engine, look of characters and weapons, anything that costs money, anything hard to undo.
+11. When work finishes, update the Linear project and `CONTEXT.md`.

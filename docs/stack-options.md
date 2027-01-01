@@ -10,7 +10,7 @@
 > | Work to switch | None | Rebuild the menu, movement and rooms |
 >
 > Unity and Unreal were not tested: neither editor is set up here. Unreal Engine 5 has no browser export.
-> Deciding test (D-27): frames per second on the owner's Intel graphics.
+> Later that day the owner said the game will not be on the web (D-32). That removes the main reason for three.js. Claude now proposes Godot: free, no royalties, direct Windows export, and a Steam add-on exists. Still to test: speed on Intel built-in graphics.
 
 **Picked December 31, 2026 (T-01).** The owner asked Claude to choose.
 

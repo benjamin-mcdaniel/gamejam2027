@@ -13,9 +13,9 @@
 | Work | Issue | State |
 | --- | --- | --- |
 | Menu, test room, shared rooms, pipeline | MCD-235 | On `main`, tested |
-| scryer.gg page with email sign-up | MCD-242 | **Live** at https://scryer.gg, game at `/play/`. Shipped from `scryergg` by `_auto:deploy-site`; run that again after each game change |
+| scryer.gg page with email sign-up | MCD-242 | **Live** at https://scryer.gg. Sign-up page only; the game is a download (D-32). Shipped from `scryergg` by `_auto:deploy-site` |
 | View, painted look, movement, levitation | MCD-243 | On `main` (D-11 to D-14). Waiting for the owner to play it |
-| **Engine** | none yet | **Open again.** Waiting for the owner to pick (T-01) |
+| **Engine** | MCD-244 | Claude proposes Godot. Waiting for the owner's yes (T-01). The three.js demo in this repo is a throwaway test if he agrees |
 | The game itself | none yet | Approved as D-17 to D-31. Starts once the engine is picked. Suggested first slice: hideout, scrying table, one hilly place, enemies, loot, hoard |
 
 ### Where things are

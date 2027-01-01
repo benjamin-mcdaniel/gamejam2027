@@ -47,6 +47,11 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-29 | Real walk and run animation. Sharper, more detailed close up, painted blur far away | Owner, Jan 1: "the movements need to be more animated for walk and run ... a little less blur close up. far away blur is perfect" |
 | D-30 | Choose from attack and defense spells. Enemies wander the world | Owner, Jan 1: "pick from spells attack and defend spells. need some random enemies walking around" |
 | D-31 | After you create a character it loads by itself until you load another | Owner, Jan 1: "needs a chracter menu that auto loads after you create one until you laod a new one" |
+| D-32 | The game is a download for the jam and then Steam. It is not hosted on the web. Builds stay small and run on ordinary machines | Owner by voice, Jan 1: "I don't want the game to be web hostable. I just need to be able to export it for the game jam" |
+| D-33 | scryer.gg is a portal: screenshots, email sign-up, later a Steam link | Owner by voice, Jan 1: "the website that we have is just a portal" |
+| D-34 | Low poly and simple overall. The character, weapons and interactions must look great. The world only needs to look passable, with a style | Owner by voice, Jan 1: "the character should look great, the weapons and interaction should look great, the you know world should look passable, like an artistic style" |
+| D-35 | Hills and water, and you can swim | Owner by voice, Jan 1: "There should be hills ... Water you probably want to swim in" |
+| D-36 | The owner takes part in the big choices. Claude does what it is good at and raises a flag when something is a problem or a question | Owner by voice, Jan 1: "I need to be part of that process" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -90,7 +95,7 @@ Not game concepts. The owner asked Claude to pick.
 
 | ID | Choice | Backing |
 | --- | --- | --- |
-| T-01 (was P-02) | **Reopened January 1.** three.js and TypeScript in the browser is what the demo uses. Owner: "as for the engine we never picked that". Do not build big features until he picks | Owner, Dec 31: "lets pick an engine and a format". Reasons in `stack-options.md` |
+| T-01 (was P-02) | **Open.** Claude proposes Godot, now that the game is not on the web (D-32). Owner: "Godot's probably a good option". Waiting for a clear yes | `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
 
 ## Chosen by Claude on the owner's behalf
