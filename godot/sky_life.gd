@@ -50,7 +50,7 @@ func _make_fish() -> void:
 			for u: float in [-1.0, 1.0]: for v: Vector3 in [Vector3(0, u * a[0], a[1]), Vector3(s * a[2], 0, a[1]), Vector3(0, u * b[0], b[1]), Vector3(s * a[2], 0, a[1]), Vector3(s * b[2], 0, b[1]), Vector3(0, u * b[0], b[1])]: st.add_vertex(v)
 	for v: Vector3 in [Vector3(0, 0, -0.30), Vector3(0, 0.13, -0.50), Vector3(0, -0.12, -0.50), Vector3(0, 0.10, 0.1), Vector3(0, 0.18, -0.06), Vector3(0, 0.07, -0.14)]: st.add_vertex(v)
 	_fish.transform_format = MultiMesh.TRANSFORM_3D; _fish.use_custom_data = true; _fish.mesh = st.commit(); _fish.instance_count = 42
-	var m := ShaderMaterial.new(); m.shader = load("res://fish.gdshader"); m.render_priority = -1; var n := MultiMeshInstance3D.new(); n.multimesh = _fish; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-400, -20, -400), Vector3(800, 40, 800)); add_child(n)
+	var m := ShaderMaterial.new(); m.shader = load("res://fish.gdshader"); var n := MultiMeshInstance3D.new(); n.multimesh = _fish; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-400, -20, -400), Vector3(800, 40, 800)); add_child(n)
 	for i in 42: _fish.set_instance_custom_data(i, Color(rng.randf(), 1.0 if i >= 30 else 0.0, 0, 1))
 	for k in 6:
 		var s := {"at": _pool(), "goal": _pool(), "dir": Vector3.RIGHT, "off": []}; _schools.append(s)
@@ -81,7 +81,7 @@ func _process(dt: float) -> void:
 		var s := _schools[k]; if (s.at as Vector3).distance_to(s.goal) < 2.0: s.goal = _pool()
 		_toward(s, 1.5, 1.2, dt); if land.rough(s.at.x + s.dir.x * 2.0, s.at.z + s.dir.z * 2.0) > -0.9: s.goal = Vector3(land.lake.x, -0.42, land.lake.y)
 		var b := Basis.looking_at(-(s.dir as Vector3))
-		for i in 7: var p: Vector3 = s.at + b * (s.off[i] + Vector3(sin(t * 0.8 + i * 2.0) * 0.35, 0, sin(t * 0.6 + i) * 0.5)); _fish.set_instance_transform(k * 7 + i, Transform3D(b * Basis(Vector3.UP, sin(t + i) * 0.25) * Basis.from_scale(Vector3.ONE * (1.1 + 0.12 * (i % 4))), p))
+		for i in 7: var p: Vector3 = s.at + b * (s.off[i] + Vector3(sin(t * 0.8 + i * 2.0) * 0.35, 0, sin(t * 0.6 + i) * 0.5)); _fish.set_instance_transform(k * 7 + i, Transform3D(b * Basis(Vector3.UP, sin(t + i) * 0.25) * Basis.from_scale(Vector3.ONE * (1.7 + 0.15 * (i % 4))), p))
 	_jump(dt)
 
 ## Now and then a fish jumps.
@@ -91,7 +91,7 @@ func _jump(dt: float) -> void:
 		if _leap.wait < 0.0: var s: Dictionary = _schools[rng.randi() % 6]; _leap = {"t": 0.0, "wait": rng.randf_range(4, 9), "from": s.at, "dir": s.dir}; _ring.position = Vector3(s.at.x, 0.06, s.at.z); _ring.show()
 		else: _ring.hide()
 		return
-	_leap.t += dt; var t: float = _leap.t; var up := 4.6 * t - 4.9 * t * t; _jumper.visible = up > -0.3; _jumper.position = (_leap.from as Vector3) * Vector3(1, 0, 1) + _leap.dir * 1.8 * t + Vector3.UP * up; _jumper.basis = Basis.looking_at(-((_leap.dir as Vector3) * 1.8 + Vector3.UP * (4.6 - 9.8 * t))).scaled(Vector3.ONE * 1.5)
+	_leap.t += dt; var t: float = _leap.t; var up := 4.6 * t - 4.9 * t * t; _jumper.visible = up > -0.3; _jumper.position = (_leap.from as Vector3) * Vector3(1, 0, 1) + _leap.dir * 1.8 * t + Vector3.UP * up; _jumper.basis = Basis.looking_at(-((_leap.dir as Vector3) * 1.8 + Vector3.UP * (4.6 - 9.8 * t))).scaled(Vector3.ONE * 2.0)
 	if t > 0.95 and t - dt <= 0.95: _ring.position = Vector3(_jumper.position.x, 0.06, _jumper.position.z)
 	var k := fmod(t, 0.95); _ring.scale = Vector3(0.2 + k * 1.6, 0.3, 0.2 + k * 1.6); (_ring.material_override as StandardMaterial3D).albedo_color.a = maxf(0.0, 0.7 - k * 0.75)
 	if t > 1.85: _leap.t = -1.0; _jumper.hide()
