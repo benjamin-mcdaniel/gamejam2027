@@ -2,7 +2,7 @@
 export type Walker = {
   x: number; /** Height of the feet. */ y: number; z: number;
   /** Radians. 0 looks toward -z. */ facing: number;
-  /** Speed in yards a second. A jump keeps the sideways part until you land. */ vx: number; vy: number; vz: number;
+  /** Upward speed in yards a second. Sideways there is no momentum: you move only while you hold a key. */ vy: number;
   mounted: boolean;
   /** Share of health lost recently. It fades, so only hits close together add up. */ shaken: number;
 };
@@ -17,7 +17,7 @@ export const HOVER = 0.9;
 export const KNOCK_DOWN = 0.25;
 const TURN = Math.PI, JUMP = 7.96, GRAVITY = 19.3, BODY = 0.45, CALM = KNOCK_DOWN / 5;
 
-export const start = (x = 0, z = 0, facing = 0): Walker => ({ x, y: 0, z, facing, vx: 0, vy: 0, vz: 0, mounted: false, shaken: 0 });
+export const start = (x = 0, z = 0, facing = 0): Walker => ({ x, y: 0, z, facing, vy: 0, mounted: false, shaken: 0 });
 
 export function step(w: Walker, input: Input, dt: number, solids: readonly Circle[]): Walker {
   const n = { ...w };
@@ -25,17 +25,15 @@ export function step(w: Walker, input: Input, dt: number, solids: readonly Circl
   n.shaken = Math.max(0, n.shaken - CALM * dt);
   if (input.mount) { n.mounted = !n.mounted && n.y === 0; n.vy = 0; }
 
-  const floor = n.mounted ? HOVER : 0, flying = !n.mounted && n.y > 0;
-  if (!flying) {
-    const size = Math.hypot(input.forward, input.right);
-    const speed = (input.forward < 0 ? BACK : RUN) * (n.mounted ? MOUNT_SPEED : 1) / (size || 1);
+  const size = Math.hypot(input.forward, input.right);
+  if (size) {
+    const go = ((input.forward < 0 ? BACK : RUN) * (n.mounted ? MOUNT_SPEED : 1) * dt) / size;
     const s = Math.sin(n.facing), c = Math.cos(n.facing);
-    n.vx = (-s * input.forward + c * input.right) * speed || 0;
-    n.vz = (-c * input.forward - s * input.right) * speed || 0;
-    if (input.jump && !n.mounted) n.vy = JUMP;
+    n.x += (-s * input.forward + c * input.right) * go;
+    n.z += (-c * input.forward - s * input.right) * go;
   }
-  n.x += n.vx * dt; n.z += n.vz * dt;
-  if (n.mounted) n.y += (floor - n.y) * (1 - Math.exp(-8 * dt));
+  if (input.jump && !n.mounted && n.y === 0) n.vy = JUMP;
+  if (n.mounted) n.y += (HOVER - n.y) * (1 - Math.exp(-8 * dt));
   else if (n.y > 0 || n.vy > 0) {
     n.y += n.vy * dt - (GRAVITY * dt * dt) / 2; n.vy -= GRAVITY * dt;
     if (n.y <= 0) { n.y = 0; n.vy = 0; }

@@ -32,3 +32,6 @@ input[type=radio] { accent-color: #7fe3d0; width: 1.1rem; height: 1.1rem; }
 .hud > * { pointer-events: auto; }
 .status { margin: 0; padding: 0 .4rem; font-weight: 700; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
 .help { position: absolute; left: 14px; bottom: 10px; margin: 0; max-width: calc(100vw - 28px); color: #fff; text-shadow: 0 1px 5px #000, 0 0 2px #000; }
+.slide { display: grid; grid-template-columns: 1fr auto; gap: 0 .6rem; padding: 0 .7rem .4rem; font-weight: 700; }
+.slide label { grid-column: 1 / -1; }
+.slide input { accent-color: #7fe3d0; min-height: 32px; }

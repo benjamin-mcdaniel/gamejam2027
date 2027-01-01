@@ -3,7 +3,7 @@
 - Project: gamejam2027 (Linear: `gamejam2027`, P-MCD-15)
 - Active: yes
 - Phase: building. The jam opened 2027-01-01 00:00 Central; the first design note and code are dated after that.
-- Repos in this project: this one only
+- Repos in this project: this one (the game) and `scryergg` (site and hosting, D-16)
 - Jam deadline: 2027-01-28 23:59 Central
 - Direction (owner, 2026-12-31): a map-based game under the scryer.gg name, in the Path of Exile genre with a different approach to power. Stack: three.js in the browser (T-01). View: from behind, painted (D-11, D-12)
 - Dev environment: see `.claude/project.json`
@@ -12,10 +12,11 @@
 
 | Work | Issue | State |
 | --- | --- | --- |
-| Menu, test room, shared rooms, pipeline | MCD-235 | On `main`, tested. Goes live when the two Cloudflare secrets exist |
-| scryer.gg page with email sign-up | MCD-242 | On `main`, tested. Ships in the same deploy |
+| Menu, test room, shared rooms, pipeline | MCD-235 | On `main`, tested |
+| scryer.gg page with email sign-up | MCD-242 | Moved to `scryergg/site`, shipped by `_auto:deploy-site` |
 | View, painted look, movement, levitation | MCD-243 | On `main` (D-11 to D-14). Waiting for the owner to play it |
-| Next feature | none yet | Waiting on the owner: is the scry, pick, run loop right? |
+| **Engine** | none yet | **Open again.** Waiting for the owner to pick (T-01) |
+| His Jan 1 feature list | none yet | World grid, ground textures, varied grass, better character and animation, sharper close-up, character menu, spells, enemies, hideout menu with scrolls and random encounters, bag. Starts once the engine is picked |
 
 ### Where things are
 
@@ -24,8 +25,7 @@
 | `src/core` | Rules with no graphics: seeds, walking, messages, settings |
 | `src/features` | One folder per feature, joined in `index.ts` only |
 | `src/game` | Menu, test meadow, painted look (`paint.ts`), wizard, controls, network |
-| `src/server` | The Worker: sign-up and rooms |
-| `src/site`, `index.html` | The scryer.gg page |
+| `src/server` | Shared rooms, hosted from `scryergg/site` |
 | `play/index.html` | The game page |
 | `tests`, `e2e` | Rules tests, browser tests |
 

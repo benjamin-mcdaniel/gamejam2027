@@ -19,7 +19,7 @@ export function startWorld(canvas: HTMLCanvasElement, o: Options) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, 0.1, 700), painter = createPainter(renderer);
-  const stones = placeStones(o.seed), meadow = buildMeadow(scene, o.seed, stones), controls = createControls(canvas);
+  const stones = placeStones(o.seed), meadow = buildMeadow(scene, o.seed, stones), controls = createControls(canvas, () => o.settings().mouse);
 
   let me = start(), mine = createWizard(scene, 0), sent = 0, sentAs = '', note = '', noteUntil = 0;
   type Other = { pose: Pose; shown: Pose; figure: ReturnType<typeof createWizard> };
@@ -39,12 +39,12 @@ export function startWorld(canvas: HTMLCanvasElement, o: Options) {
   }, o.onLost);
 
   const eye = new THREE.Vector3(), head = new THREE.Vector3();
-  let frame = 0, then = performance.now(), height = 0, distance = controls.camera.distance;
+  let pace = 60, frame = 0, then = performance.now(), height = 0, distance = controls.camera.distance;
   function follow(dt: number, moving: boolean) {
     const cam = controls.camera;
-    // Like WoW: the camera swings back behind you once you move.
-    if (moving && !controls.looking()) cam.yaw *= Math.exp(-4 * dt);
-    height += (me.y - height) * (1 - Math.exp(-10 * dt));
+    // With camera lock on, moving puts the camera back behind you. The left mouse button still lets you look around.
+    if (moving && !controls.looking() && o.settings().follow === 'on') cam.yaw *= Math.exp(-16 * dt);
+    height += (me.y - height) * (1 - Math.exp(-25 * dt));
     const yaw = me.facing + cam.yaw, flat = Math.cos(cam.pitch);
     head.set(me.x, height + 1.75, me.z);
     let free = cam.distance;
@@ -65,6 +65,7 @@ export function startWorld(canvas: HTMLCanvasElement, o: Options) {
     const size = renderer.getSize(new THREE.Vector2());
     if (size.x !== innerWidth || size.y !== innerHeight) { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 
+    if (dt) pace += (1 / dt - pace) * 0.05;
     const { input, spin, hits } = controls.read(), before = me;
     me = { ...me, facing: me.facing + spin + (spin ? controls.camera.yaw : 0) };
     // Small equal steps, so a slow computer still moves at the right speed.
@@ -87,7 +88,7 @@ export function startWorld(canvas: HTMLCanvasElement, o: Options) {
     meadow.update(seconds, me.x, me.z, quality === 'low');
     painter.draw(scene, camera);
 
-    o.onStatus(now < noteUntil ? note : `${me.mounted ? 'Levitating' : me.y > 0 ? 'In the air' : 'On foot'}, ${Math.round(speed * 2) / 2} yards a second`);
+    o.onStatus(now < noteUntil ? note : `${me.mounted ? 'Levitating' : me.y > 0 ? 'In the air' : 'On foot'}, ${Math.round(speed * 2) / 2} yards a second, ${Math.round(pace / 5) * 5} frames a second`);
     if (o.link && now - sent > 100) {
       const text = [me.x, me.y, me.z, me.facing].map(v => v.toFixed(2)).join() + me.mounted;
       if (text !== sentAs) { o.link.send(me); sent = now; sentAs = text; }

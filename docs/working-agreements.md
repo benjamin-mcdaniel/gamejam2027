@@ -52,7 +52,7 @@ Stored in GitHub Actions secrets, never in the repo. Names are reserved here and
 
 | Name | Used for |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Hosting the game and scryer.gg. Token: "Edit Cloudflare Workers", limited to this account and the scryer.gg domain, plus D1 edit |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Already set in the `scryergg` repo, which does all hosting. Not needed here |
 | `YOUTUBE_API_KEY` | Research: video lists, views and comments |
 | `ITCH_API_KEY` | Uploading the jam ZIP |
 | `STEAM_BUILD_USERNAME`, `STEAM_BUILD_CONFIG` | Uploading Steam builds |

@@ -28,6 +28,8 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-10 | You are a powerful wizard with a free-form skill tree | Owner, Dec 31: "all approved", answering the list with this wording. From S-08, S-09 |
 | D-11 | You see the game from behind your character, as in Valheim | Owner, Jan 1: "behind you. like valhiem". Settles P-01 |
 | D-12 | The world looks painted | Owner, Jan 1: "painted" |
+| D-15 | No momentum: stop pressing and you stop at once, even in the air. Mouse turning is one to one, with mouse speed and camera lock in the settings | Owner, Jan 1: "wow doesnt have momentum"; "you stop horizontaly on a dime"; "mouse look and turn sh ould be 1 to 1" |
+| D-16 | The site and hosting live in `scryergg`. The game lives in `gamejam2027` | Owner, Jan 1: "scryergg will be the site and any hosting we need"; "the game goes in the gamejam2027 repo" |
 | D-13 | Movement works like World of Warcraft: same distances, jump and strafe | Owner, Jan 1: "wow style movements for jump strafe. same in game movement distance as wow". Run 7 and backward 4.5 yards a second (warcraft.wiki.gg, vanilla-wow.fandom.com). Jump height and turn speed still need the owner's feel check |
 | D-14 | The mount is levitation: it lifts you slightly off the ground and makes you 100% faster. Enough damage pulls you out of it | Owner, Jan 1: "mount is levitation that rases you up a bit off grounad and lets you go 100% faster but enough damage will pull you out of levitation" |
 
@@ -77,7 +79,7 @@ Not game concepts. The owner asked Claude to pick.
 
 | ID | Choice | Backing |
 | --- | --- | --- |
-| T-01 (was P-02) | three.js and TypeScript in the browser, Cloudflare rooms, desktop wrapper for Steam | Owner, Dec 31: "lets pick an engine and a format". Reasons in `stack-options.md` |
+| T-01 (was P-02) | **Reopened January 1.** three.js and TypeScript in the browser is what the demo uses. Owner: "as for the engine we never picked that". Do not build big features until he picks | Owner, Dec 31: "lets pick an engine and a format". Reasons in `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
 
 ## Chosen by Claude on the owner's behalf

@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { cleanCode, newCode } from '../src/core/code';
 import { MAX_PLAYERS, parseMove } from '../src/core/protocol';
-import { checkEmail } from '../src/core/email';
 import { DEFAULTS, readSettings } from '../src/core/settings';
 import { features, menuItems } from '../src/features';
 import { readFileSync } from 'node:fs';
@@ -19,14 +18,13 @@ describe('messages from players', () => {
   test('rooms have a limit', () => expect(MAX_PLAYERS).toBeLessThanOrEqual(8));
 });
 
-describe('sign-up email', () => {
-  test('tidies a real address', () => expect(checkEmail('  Ann.Lee+game@Example.COM ')).toBe('ann.lee+game@example.com'));
-  test.each([undefined, 5, '', 'ann', 'ann@', '@x.com', 'a b@x.com', 'ann@x', 'a@b@c.com', 'a'.repeat(250) + '@x.com'])('rejects %j', e => expect(checkEmail(e)).toBeNull());
-});
-
 describe('settings', () => {
   test('nothing saved gives the defaults', () => expect(readSettings(null)).toEqual(DEFAULTS));
   test('damaged or unknown values fall back', () => expect(readSettings('{"quality":"ultra","text":"large"')).toEqual(DEFAULTS));
+  test('mouse speed stays in range', () => {
+    expect(readSettings('{"mouse":99}').mouse).toBe(3);
+    expect(readSettings('{"mouse":"fast"}').mouse).toBe(1);
+  });
   test('good values are kept, bad ones are not', () => expect(readSettings('{"quality":"ultra","text":"large"}')).toEqual({ ...DEFAULTS, text: 'large' }));
 });
 

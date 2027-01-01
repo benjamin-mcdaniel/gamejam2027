@@ -1,7 +1,7 @@
 import { GAME_NAME, SITE } from '../config';
 import { cleanCode } from '../core/code';
 import { seedFrom } from '../core/rng';
-import { CHOICES, readSettings, type Settings } from '../core/settings';
+import { CHOICES, MOUSE, readSettings, type Settings } from '../core/settings';
 import { features, menuItems } from '../features';
 import { startBackdrop } from './backdrop';
 import { button, el } from './dom';
@@ -45,14 +45,18 @@ export class App {
   }
 
   private settingsPage() {
-    const names: Record<string, string> = { quality: 'Graphics', text: 'Text size', motion: 'Motion' };
-    const rows = (Object.keys(CHOICES) as (keyof Settings)[]).map(k => el('fieldset', {}, el('legend', {}, names[k]),
+    const names: Record<string, string> = { quality: 'Graphics', text: 'Text size', motion: 'Motion', follow: 'Lock camera behind you when you move' };
+    const rows = (Object.keys(CHOICES) as (keyof typeof CHOICES)[]).map(k => el('fieldset', {}, el('legend', {}, names[k]),
       ...CHOICES[k].map(v => el('label', {}, el('input', { type: 'radio', name: k, checked: this.settings[k] === v, onchange: () => this.set(k, v) }), v[0].toUpperCase() + v.slice(1)))));
-    this.show(this.screen('Settings', ...rows));
+    const value = el('output', {}, this.settings.mouse.toFixed(1)), slider = el('input', { type: 'range', id: 'mouse', min: String(MOUSE.min), max: String(MOUSE.max), step: String(MOUSE.step) });
+    slider.value = String(this.settings.mouse);
+    slider.oninput = () => { value.textContent = Number(slider.value).toFixed(1); this.set('mouse', Number(slider.value)); };
+    const mouse = el('div', { className: 'slide' }, el('label', { htmlFor: 'mouse' }, 'Mouse speed'), slider, value);
+    this.show(this.screen('Settings', mouse, ...rows));
   }
 
-  set(key: keyof Settings, value: string) {
-    this.settings = { ...this.settings, [key]: value };
+  set(key: keyof Settings, value: string | number) {
+    this.settings = { ...this.settings, [key]: value } as Settings;
     try { localStorage.setItem(KEY, JSON.stringify(this.settings)); } catch { /* not saved, still applied */ }
     this.apply();
   }
@@ -109,7 +113,7 @@ export class App {
     if (e.key === 'Escape') return this.home();
     if (this.leave) return;
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    if ((e.target as HTMLElement).matches('input[type=radio]')) return;
+    if ((e.target as HTMLElement).matches('input[type=radio], input[type=range]')) return;
     const all = [...this.ui.querySelectorAll<HTMLElement>('button, input')], i = all.indexOf(document.activeElement as HTMLElement);
     all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus();
     e.preventDefault();

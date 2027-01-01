@@ -15,5 +15,7 @@ Updated with every commit that adds either. The jam entry form and Steam both as
 | three.js | MIT | 3D scenes |
 | Grenze, Omnibus-Type | SIL Open Font License 1.1 | Titles |
 | Alegreya Sans, Juan Pablo del Peral | SIL Open Font License 1.1 | Text |
+| Ground, rock and bark textures, ambientCG | CC0 1.0 | `public/textures`, fetched from ambientcg.com on January 1. Not used yet |
+| Universal Animation Library (Standard), Quaternius | CC0 1.0 | `public/models/body.glb`: walk, run, jump, spell and other motions. Not used yet |
 
-No art kits, models, music or sounds are in the build.
+No art kits, music or sounds are in the build.

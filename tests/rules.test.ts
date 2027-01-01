@@ -42,10 +42,14 @@ describe('movement (D-13)', () => {
     expect(frames / 60).toBeGreaterThan(0.6); expect(frames / 60).toBeLessThan(1);
     expect(step(w, { ...still, jump: true }, 1 / 60, []).y).toBeGreaterThan(0);
   });
-  test('a jump keeps its direction: letting go or steering in the air changes nothing', () => {
-    let w = step(start(), { ...still, forward: 1, jump: true }, 1 / 60, []);
-    w = go(w, { right: 1 }, 0.5);
-    expect(w.y).toBeGreaterThan(0); expect(w.x).toBeCloseTo(0, 5); expect(w.z).toBeLessThan(-3);
+  test('no momentum: let go in the air and you stop sideways at once', () => {
+    let w = go(step(start(), { ...still, forward: 1, jump: true }, 1 / 60, []), { forward: 1 }, 0.2);
+    const z = w.z; w = go(w, {}, 0.2);
+    expect(w.y).toBeGreaterThan(0); expect(w.z).toBe(z);
+  });
+  test('you can change direction in the air', () => {
+    const w = go(step(start(), { ...still, forward: 1, jump: true }, 1 / 60, []), { right: 1 }, 0.3);
+    expect(w.y).toBeGreaterThan(0); expect(w.x).toBeCloseTo(2.1, 1);
   });
   test('you can turn in the air', () => {
     const w = go(step(start(), { ...still, jump: true }, 1 / 60, []), { turn: 1 }, 0.3);
