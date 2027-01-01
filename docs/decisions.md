@@ -75,6 +75,7 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-57 | The full game has a world you generate yourself with many sliders, as in Dwarf Fortress: mountains, time passed, civilizations, doom. Separate from scrying | Owner by voice, Jan 1: "You have like 40 different sliders" |
 | D-58 | Scrying finds shared, pre-made maps, perhaps 1,000. Anyone who finds one gets the same map, can copy it a few times and run it for a while, then it is lost again | Owner by voice, Jan 1: "everyone can go to the same map if they find it"; "then they get lost again" |
 | D-59 | Wealth has a use: it upgrades you or your hideout, which grows from a small stone hut into a giant castle | Owner by voice, Jan 1: "you start with a small little stone hut and then eventually it becomes a giant ... castle" |
+| D-60 | The player gets a real, well-defined face and a matching free model set. No black empty face, no tall hood | Owner, Jan 1: "find a face and general model set for the player thats free and well defined. the void face and too tall helmet are not working" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -122,7 +123,7 @@ Not game concepts. The owner asked Claude to pick.
 | --- | --- | --- |
 | T-01 (was P-02) | **Open.** Claude proposes Godot. The owner approved a small test (Jan 1: "Yeah, that sounds good"), now in `godot/`. He decides after playing it, best on a laptop with Intel built-in graphics | `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
-| T-03 | **Open.** Where characters come from. A: Mixamo, free, needs the owner's Adobe sign-in. B: Meshy, $20 a month, our own designs. C: store characters. Claude suggests A, then B. Mixamo and store files may not be handed out as raw files, so they cannot be committed to this public repo | Mixamo FAQ (helpx.adobe.com, community.adobe.com), Meshy pricing reviews, Dec 2026 |
+| T-03 | **Player: Claude picks Quaternius, free version, waiting for the files.** Universal Base Characters (male and female, real faces, one hairstyle each) and Modular Character Outfits - Fantasy (ranger and peasant). CC0, made for the same skeleton as our motions. The cloud workspace cannot reach itch.io, so the owner downloads two zips. The $20 outfit version adds wizard, knight, noble and more. Demons and other enemies are still open | quaternius.itch.io, read Jan 1 |
 
 ## Chosen by Claude on the owner's behalf
 
