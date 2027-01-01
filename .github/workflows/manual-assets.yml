@@ -1,0 +1,34 @@
+name: _manual:assets
+
+# Fetches free textures from ambientcg.com (CC0) into public/textures. Needs no secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      names: { description: "ambientCG names, separated by spaces", required: true, type: string }
+
+permissions: { contents: write }
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch and shrink
+        env: { NAMES: "${{ inputs.names }}" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick webp >/dev/null
+          mkdir -p public/textures
+          for n in $NAMES; do
+            [[ "$n" =~ ^[A-Za-z]+[0-9]+[A-Z]?$ ]] || { echo "skipping odd name"; continue; }
+            curl -fsSL --retry 3 -A "gamejam2027 asset fetch" -o "$RUNNER_TEMP/$n.zip" "https://ambientcg.com/get?file=${n}_1K-JPG.zip"
+            mkdir -p "$RUNNER_TEMP/$n" && unzip -qo "$RUNNER_TEMP/$n.zip" -d "$RUNNER_TEMP/$n"
+            cwebp -quiet -q 82 "$RUNNER_TEMP/$n/${n}_1K-JPG_Color.jpg" -o "public/textures/$n.webp"
+            convert "$RUNNER_TEMP/$n/${n}_1K-JPG_NormalGL.jpg" -resize 512x512 "$RUNNER_TEMP/n.png"
+            cwebp -quiet -q 80 "$RUNNER_TEMP/n.png" -o "public/textures/$n-normal.webp"
+          done
+          ls -la public/textures
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/textures && git commit -m "assets: textures from ambientCG (CC0)" && git push || echo "nothing new"
