@@ -1,5 +1,17 @@
 # Engine and format
 
+> **Reopened January 1, 2027.** The owner has not picked an engine. Tested that day:
+>
+> | | three.js | Godot 4.8 |
+> | --- | --- | --- |
+> | Renders in Claude's workspace | Yes, in seconds | Yes, in its simpler graphics mode, slower |
+> | Browser build | 7 MB | 21 MB, works from the official exporter |
+> | Windows build | Needs a wrapper | 47 MB, exported from Linux |
+> | Work to switch | None | Rebuild the menu, movement and rooms |
+>
+> Unity and Unreal were not tested: neither editor is set up here. Unreal Engine 5 has no browser export.
+> Deciding test (D-27): frames per second on the owner's Intel graphics.
+
 **Picked December 31, 2026 (T-01).** The owner asked Claude to choose.
 
 | Part | Choice |

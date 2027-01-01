@@ -13,10 +13,10 @@
 | Work | Issue | State |
 | --- | --- | --- |
 | Menu, test room, shared rooms, pipeline | MCD-235 | On `main`, tested |
-| scryer.gg page with email sign-up | MCD-242 | Moved to `scryergg/site`, shipped by `_auto:deploy-site` |
+| scryer.gg page with email sign-up | MCD-242 | **Live** at https://scryer.gg, game at `/play/`. Shipped from `scryergg` by `_auto:deploy-site`; run that again after each game change |
 | View, painted look, movement, levitation | MCD-243 | On `main` (D-11 to D-14). Waiting for the owner to play it |
 | **Engine** | none yet | **Open again.** Waiting for the owner to pick (T-01) |
-| His Jan 1 feature list | none yet | World grid, ground textures, varied grass, better character and animation, sharper close-up, character menu, spells, enemies, hideout menu with scrolls and random encounters, bag. Starts once the engine is picked |
+| The game itself | none yet | Approved as D-17 to D-31. Starts once the engine is picked. Suggested first slice: hideout, scrying table, one hilly place, enemies, loot, hoard |
 
 ### Where things are
 

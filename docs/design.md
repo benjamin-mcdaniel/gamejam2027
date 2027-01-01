@@ -1,4 +1,8 @@
-# Design note 1
+# Design note
+
+> **January 1 update.** The owner described the full shape of the game. The approved list is D-17 to D-31 in `decisions.md`; the loop is below.
+>
+> Castle hideout → scrying table → steer the search, or take the free portal → send an avatar → fight, find gold and magic weapons with a small bag → everything flows home and piles up where friends can see it → spend it on stronger portals, or keep a place as a scroll.
 
 Started January 1, 2027, 06:07 UTC, after the jam opened. It is a fresh note, written only from the owner's voice notes of December 31, 2026. It uses nothing from any earlier Scryer code, art or design document.
 

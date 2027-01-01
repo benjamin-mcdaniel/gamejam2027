@@ -32,6 +32,21 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-16 | The site and hosting live in `scryergg`. The game lives in `gamejam2027` | Owner, Jan 1: "scryergg will be the site and any hosting we need"; "the game goes in the gamejam2027 repo" |
 | D-13 | Movement works like World of Warcraft: same distances, jump and strafe | Owner, Jan 1: "wow style movements for jump strafe. same in game movement distance as wow". Run 7 and backward 4.5 yards a second (warcraft.wiki.gg, vanilla-wow.fandom.com). Jump height and turn speed still need the owner's feel check |
 | D-14 | The mount is levitation: it lifts you slightly off the ground and makes you 100% faster. Enough damage pulls you out of it | Owner, Jan 1: "mount is levitation that rases you up a bit off grounad and lets you go 100% faster but enough damage will pull you out of levitation" |
+| D-17 | The hideout is a castle you control, on a tall cliff on all sides. You can walk a little way outside it, and see villages, farms, mountains and other sights far off | Owner, Jan 1: "hideout is a castle you control ... its on a tall cliff on all sides but you can see vilages and farms and mountains" |
+| D-18 | When a friend joins your lobby, a tower like yours rises in the distance. When they go offline it crumbles and its mountain falls | Owner, Jan 1: "when a friend joins your lobby you see another tower pop up ... when they go offline they crumble and the mountain falls" |
+| D-19 | The scrying table is the centerpiece of the hideout. Looking for places looks like the menu's map screen | Owner, Jan 1: "you get a portal scrying table that is the main event thing in your hideout" |
+| D-20 | You spend magic to steer the search, for example toward plains or orcs. That needs a cooldown or things you found. The free portal is 99% low level and 1% random. Getting stronger lets you make stronger portals | Owner, Jan 1: "there needs to be a menu for like more magic to find plains, more magic to find orcs ... free map thats 99% low level and 1% random" |
+| D-21 | To keep a place, make it a scroll. A wall of scrolls opens with E and sorts by level, type and more | Owner, Jan 1: "if you want to keep it , make it a scroll. you have a big wall of scrolls you interact with by just pressing e" |
+| D-22 | Adventures give gold or magic weapons. Your bag is small while you are out, and empties or sells itself into the hideout | Owner, Jan 1: "you have limited inventory space on adventure. you auto sell / empty inventory into your hideout" |
+| D-23 | Your wealth piles up at set spots in the hideout, so visitors see it | Owner, Jan 1: "your shit auto shows up as mountains of stuff as you grow it" |
+| D-24 | You send avatars through the portal. Each starts from a base class and can be built into anything | Owner, Jan 1: "when you go into a protal you only send your avatars ... pick a few base classes and then can build them into antyhing you want like poe" |
+| D-25 | 60 levels, 2 skill points each. The skill tree is a real tree on a mountain: start at the trunk, then branch into melee, ranged, summoner and utility | Owner, Jan 1: "skill trees are 60 levels. each level you get 2 points. a skill tree actually looks like a tree on a mountain" |
+| D-26 | Weaknesses matter: an ice avatar will struggle on a mountain of fire demons | Owner, Jan 1: "if your an ice avatar and you go to a mountain with fire deamons most likeyly its very hard for you" |
+| D-27 | The world has hills and heights and feels expansive, like RuneScape. Small download, runs on Intel built-in graphics, still interesting to look at: Valheim and a bit more | Owner, Jan 1: "it cant be a flat plain. id prefer a expansive world like runescape and low game size playable by most machiens with intel built in gpu ... valheim +" |
+| D-28 | The world sits on a grid, with ground from a texture pack and grass that is thick in some places and thin in others | Owner, Jan 1: "the world needs a grid system ... textures need to be applied from a texture pack ... grass needs to be more dense in areas and less in others" |
+| D-29 | Real walk and run animation. Sharper, more detailed close up, painted blur far away | Owner, Jan 1: "the movements need to be more animated for walk and run ... a little less blur close up. far away blur is perfect" |
+| D-30 | Choose from attack and defense spells. Enemies wander the world | Owner, Jan 1: "pick from spells attack and defend spells. need some random enemies walking around" |
+| D-31 | After you create a character it loads by itself until you load another | Owner, Jan 1: "needs a chracter menu that auto loads after you create one until you laod a new one" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -43,16 +58,12 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | S-04 | Solo and multiplayer both matter | "i think single and multi player is important" |
 | S-06 | Maps are the heart of the economy | "maps are mainly it" |
 | S-10 | You can improve a map's odds, never guarantee the result | "I want to make it a better map. But I don't want to make it a guarantee" |
-| S-11 | Resources feed your home | "all of those need to be consumed to like manage your main home" |
-| S-12 | Status that others can see and want | "people can go see that someone else got it and go, oh, that's really cool" |
 | S-13 | Light story, more gameplay | "I think it's light story, more gameplay" |
 | S-14 | We own the map seeds | "the seeds for the maps ... are something that I probably would need to own" |
-| S-15 | Feel over graphics, and it runs on small machines | "i would pick features and feal over graphics"; "able to run on a small system" |
 | S-16 | No endless generated terrain | "dont want to have endless dirt" |
 | S-17 | A website with player stats and leaderboards | "I would love to have stats to where people can have like leaderboards" |
 | S-22 | A new player can, very rarely, find an elite map | "it's going to be very unlikely that they find one" |
 | S-23 | A map has a limited number of copies | "you can only make 5 total copies" (number still open) |
-| S-25 | Scrying narrows from an area to one map | "they get to pick one area to keep on scrying on, and eventually that creates a scroll" |
 | S-26 | Simple and thin, between WoW Forever and retail WoW | "keep this simple and thin"; "not like building a retail, but also not building a forever" |
 
 ## Proposed by Claude, not approved
@@ -89,12 +100,12 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | ID | Choice | Cost to change |
 | --- | --- | --- |
 | C-01 | Enter the jam through itch.io, not Spawn | Low |
-| C-02 | Cloudflare hosts the website and shared rooms | Medium |
+| C-02 | The site is its own small Cloudflare app inside `scryergg`, so the card site there is untouched | Low |
 | C-03 | No logins yet. Clerk and Neon come later, if the game needs accounts | Low |
 | C-04 | Up to 8 people in a room | Low |
 | C-05 | Levitation ends when you lose 25% of your health within about 5 seconds. You float 0.9 yards up, mount instantly and cannot jump while floating | Low |
 | C-06 | A and D strafe, arrows or the right mouse button turn, F levitates, R keeps you running | Low |
-| C-07 | World and characters are drawn by code. Nothing bought | Medium |
+| C-07 | Ground textures from ambientCG and motions from Quaternius, both free. Everything else drawn by code. Nothing bought | Medium |
 | C-08 | No separate test website | Low |
 | C-09 | No new features after January 21 | Low |
 | C-10 | The wording on the scryer.gg page | Low |
