@@ -25,7 +25,7 @@ func _ready() -> void:
 	var red := _mat(Color(0.42, 0.11, 0.10)); var dark := _mat(Color(0.33, 0.08, 0.08)); var gold := _mat(Color(0.80, 0.58, 0.24), 0.4)
 	# Places are measured on the body standing straight, then tied to a bone.
 	_put(bones, "spine.003", _lathe([[0.20, 1.04], [0.215, 1.2], [0.235, 1.36], [0.17, 1.47], [0.09, 1.52]], 12, 0.78), red)
-	_put(bones, "hips", _lathe([[0.315, 0.56], [0.265, 0.80], [0.205, 1.06]], 12, 0.82), red)
+	_put(bones, "hips", _lathe([[0.345, 0.50], [0.285, 0.78], [0.212, 1.06]], 16, 0.84, Vector3.ZERO, 0.72), red)
 	_put(bones, "hips", _lathe([[0.222, 1.0], [0.222, 1.07]], 12, 0.82), gold)
 	for s: float in [-1.0, 1.0]:
 		var l := ".L" if s > 0 else ".R"
@@ -89,11 +89,12 @@ func _put(sk: Skeleton3D, n: String, mesh: Mesh, mat: Material) -> void:
 func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	for v: Vector3 in [a, b, c]: st.add_vertex(v)
 
-func _lathe(rows: Array, sides: int, squash: float, off := Vector3.ZERO) -> ArrayMesh:
+func _lathe(rows: Array, sides: int, squash: float, off := Vector3.ZERO, open_front := 2.0) -> ArrayMesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(-1)
 	for r in rows.size() - 1:
 		for i in sides:
 			var a := TAU * i / sides; var b := TAU * (i + 1) / sides
+			if sin((a + b) / 2.0) > open_front: continue
 			var p := func(q: float, row: Array) -> Vector3: return Vector3(cos(q) * row[0], row[1], sin(q) * row[0] * squash) + off
 			var v := [p.call(a, rows[r]), p.call(b, rows[r]), p.call(a, rows[r + 1]), p.call(b, rows[r + 1])]
 			_tri(st, v[0], v[1], v[2]); _tri(st, v[1], v[3], v[2])
@@ -130,11 +131,14 @@ func play(n: String, speed := 1.0) -> void:
 
 ## fwd and side are the keys being held.
 var _aiming := 0.0
+static var turn_to_side := false   ## Strafing: false is a sidestep, true turns the whole body, as in the video.
+var fight := false
+var _cloth := Vector3(0.1, 0, 0)
 var _dip := 0.0          ## Knees after a landing: a soft spring.
 var _dip_speed := 0.0
 
 ## Touching down this hard, in yards a second.
-func land(hard: float) -> void: if hard > 1.5: _dip_speed = minf(hard, 15.0) * 1.05
+func land(hard: float) -> void: if hard > 1.5: _dip_speed = minf(hard, 15.0) * 1.2
 func sink() -> float: return pose.dip
 func swing() -> void: pose.swing = 0.01; _aiming = 0.6
 func cast() -> void: pose.cast = 1.0; _aiming = 0.5
@@ -142,11 +146,12 @@ func cast() -> void: pose.cast = 1.0; _aiming = 0.5
 func show_as(w: Walker, fwd: float, side: float, dt: float, channel := false, fallen := false, view := Vector2.ZERO) -> void:
 	pose.cast = maxf(0.0, pose.cast - dt * 4.5); pose.channel = move_toward(pose.channel, 1.0 if channel else 0.0, dt * 5.0); pose.fallen = fallen; _aiming = 0.3 if channel else maxf(0.0, _aiming - dt)
 	position = w.pos; var t := Time.get_ticks_msec() * 0.001
-	_dip_speed += (-190.0 * _dip - 19.0 * _dip_speed) * minf(dt, 0.03); _dip = clampf(_dip + _dip_speed * minf(dt, 0.03), 0.0, 0.40); pose.dip = _dip
+	_dip_speed += (-190.0 * _dip - 19.0 * _dip_speed) * minf(dt, 0.03); _dip = clampf(_dip + _dip_speed * minf(dt, 0.03), 0.0, 0.40); pose.dip = _dip + pose.braced * 0.085 * (1.0 - pose.speed)
 	if pose.swing > 0.0: pose.swing += dt / 0.42; if pose.swing >= 1.0: pose.swing = 0.0
 	# The head turns half way to where you look, as far as a neck goes. The eyes do the rest.
 	var to := Vector2(clampf(angle_difference(heading, w.facing + view.x) * 0.55, -0.9, 0.9), clampf(view.y * 0.45, -0.3, 0.45)); pose.look = pose.look.lerp(to, 1.0 - exp(-9.0 * dt))
-	var aside := side != 0.0 and fwd == 0.0 and not w.swimming; pose.side = lerpf(pose.side, signf(side) if aside and w.grounded and not w.mounted else 0.0, 1.0 - exp(-12.0 * dt)); pose.air = move_toward(pose.air, 0.0 if w.grounded or w.mounted or w.swimming else 1.0, dt * 7.0)
+	pose.wide = lerpf(pose.wide, clampf((6.5 - w.rise) / 6.0, 0.0, 1.0) if pose.air > 0.0 or _dip > 0.06 else 0.0, 1.0 - exp(-14.0 * dt)); pose.braced = move_toward(pose.braced, 1.0 if fight else 0.0, dt * 3.0)
+	var aside := side != 0.0 and fwd == 0.0 and not w.swimming and not turn_to_side; pose.side = lerpf(pose.side, signf(side) if aside and w.grounded and not w.mounted else 0.0, 1.0 - exp(-12.0 * dt)); pose.air = move_toward(pose.air, 0.0 if w.mounted or w.swimming or w.grounded and _dip < 0.10 else 1.0, dt * (7.0 if not w.grounded else 5.0))
 	var moving := fwd != 0.0 or side != 0.0; var floating := w.mounted or w.gliding; var ease_ := 1.0 - exp(-(3.2 if floating else 11.0) * dt)
 	if fallen: pass
 	elif _aiming > 0.0: heading = lerp_angle(heading, w.facing, 1.0 - exp(-16.0 * dt)); _view = w.facing   # Casting turns you to your target.
@@ -161,7 +166,7 @@ func show_as(w: Walker, fwd: float, side: float, dt: float, channel := false, fa
 	var drift := w.vel.rotated(heading) / (Walker.RUN * 2.0); _lean = _lean.lerp(drift if floating else Vector2.ZERO, 1.0 - exp(-2.6 * dt))
 	pose.lift = move_toward(pose.lift, 1.0 if floating else 0.0, dt * 3.5); pose.speed = lerpf(pose.speed, 1.0 if moving else 0.0, 1.0 - exp(-(2.6 if floating else 7.0) * dt)); pose.stow = 1.0 if w.swimming else 0.0
 	body.rotation = Vector3(pose.lift * (-_lean.y * 0.17 + sin(t * 1.3) * 0.025), PI + heading, pose.lift * (_lean.x * 0.17 + sin(t * 0.9) * 0.025))
-	body.position.y = pose.lift * sin(t * 2.1) * 0.10 - _dip
+	body.position.y = pose.lift * sin(t * 2.1) * 0.10 - (pose.dip if not fallen else 0.0)
 	_halo.set_shader_parameter("strength", pose.lift); halo.visible = pose.lift > 0.01; halo.position.y = body.position.y * 0.6 - 0.16; halo.scale = Vector3.ONE * (0.5 + 0.5 * pose.lift)
 	for i in motes.size():
 		var k := fmod(t * (0.35 + i * 0.03) + i * 0.37, 1.0); var a := i * 2.4 + t * 0.8; motes[i].visible = pose.lift > 0.5; motes[i].position = Vector3(cos(a) * (0.75 - k * 0.25), -0.15 + k * 1.3, sin(a) * (0.75 - k * 0.25)); motes[i].scale = Vector3.ONE * maxf(0.01, sin(k * PI))
@@ -172,4 +177,7 @@ func show_as(w: Walker, fwd: float, side: float, dt: float, channel := false, fa
 	elif aside: play("Jog_Fwd", 1.35)
 	elif moving: play("Walk" if fwd < 0.0 else "Sprint", -2.3 if fwd < 0.0 else 1.12 * (0.5 + 0.5 * w.land.pace(w.pos.x, w.pos.z)))
 	else: play("Idle")
-	_cape.set_shader_parameter("wind", lerpf(_cape.get_shader_parameter("wind") if _cape.get_shader_parameter("wind") != null else 0.0, 1.0 if moving else 0.35 * pose.lift + 0.12, 1.0 - exp(-6.0 * dt)))
+	# The cape: to the calves, out behind you when you run, swinging with every step, blown up when you fall.
+	var step_ := player.current_animation_position / maxf(0.1, player.current_animation_length) * TAU; var run := pose.speed * (0.0 if fallen else 1.0); var falling := clampf(-w.rise / 8.0, 0.0, 1.0) * pose.air
+	var to_ := Vector3(0.10 + run * (0.52 + 0.20 * sin(step_ * 2.0)) + pose.dip * 0.5, run * 0.34 * sin(step_ + 0.6) * (1.0 - pose.lift), falling * 0.85 + (0.3 if _dip_speed > 1.0 else 0.0))
+	_cloth = _cloth.lerp(to_, 1.0 - exp(-9.0 * dt)); _cape.set_shader_parameter("lean", pose.lean); _cape.set_shader_parameter("trail", _cloth.x); _cape.set_shader_parameter("sway", _cloth.y); _cape.set_shader_parameter("lift", _cloth.z)

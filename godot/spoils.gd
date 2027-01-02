@@ -1,0 +1,46 @@
+class_name Spoils
+extends Node3D
+## What falls when raiders do: gold that flies to you and things that wait in a beam of light.
+
+signal gold(n: int)
+const MOST := 400
+var land: Land
+var items: Array[Dictionary] = []        ## at, item, node.
+var rng := RandomNumberGenerator.new()
+var _coins: Array[Dictionary] = []       ## at, up, n, t, mine.
+var _mm := MultiMesh.new()
+
+func setup(l: Land) -> void:
+	land = l; rng.randomize(); var c := CylinderMesh.new(); c.top_radius = 0.13; c.bottom_radius = 0.13; c.height = 0.045; c.radial_segments = 8; c.rings = 0
+	_mm.transform_format = MultiMesh.TRANSFORM_3D; _mm.mesh = c; _mm.instance_count = MOST; _mm.visible_instance_count = 0; var n := MultiMeshInstance3D.new(); n.multimesh = _mm; n.custom_aabb = AABB(Vector3(-400, -50, -400), Vector3(800, 300, 800)); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := StandardMaterial3D.new(); m.albedo_color = Color(1.0, 0.78, 0.30); m.metallic = 0.3; m.roughness = 0.35; m.emission_enabled = true; m.emission = Color(0.9, 0.55, 0.12); m.emission_energy_multiplier = 0.55; n.material_override = m; add_child(n)
+
+## Somebody fell here. luck is in percent.
+func fall(where: Vector3, luck: float) -> void:
+	if rng.randf() < 0.45: scatter(where, rng.randi_range(1, 6) * (1.0 + luck / 100.0))
+	if rng.randf() < 0.045: drop(where, Loot.roll(rng))
+
+func scatter(where: Vector3, n: float) -> void:
+	var left := maxi(1, roundi(n)); var pile := mini(9, ceili(left / 3.0))
+	for i in pile: if _coins.size() < MOST: _coins.append({"at": where + Vector3.UP, "up": Vector3(rng.randfn() * 2.2, rng.randf_range(4, 7), rng.randfn() * 2.2), "n": left / pile + int(i < left % pile), "t": 0.0, "mine": false})
+
+func drop(where: Vector3, item: String) -> void:
+	var p := Vector3(where.x, maxf(land.surface(where.x, where.z), Land.WATER), where.z); var n := Node3D.new(); n.position = p; add_child(n); var c: Color = Loot.COLOR[Loot.rarity(item)]; var tall := 1.6 + Loot.rarity(item) * 1.3
+	var beam := MeshInstance3D.new(); var q := CylinderMesh.new(); q.top_radius = 0.05; q.bottom_radius = 0.16; q.height = tall; q.radial_segments = 8; q.cap_top = false; q.cap_bottom = false; beam.mesh = q; beam.position.y = tall / 2; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_color = Color(c.r, c.g, c.b, 0.5); m.cull_mode = BaseMaterial3D.CULL_DISABLED; beam.material_override = m; beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(beam)
+	var g := Gear.make(Loot.kind(item)); g.position.y = 0.75; g.scale = Vector3.ONE * (1.7 if Loot.kind(item) in ["ring", "charm"] else 0.9); g.rotation.z = 0.5; n.add_child(g); items.append({"at": p, "item": item, "node": n})
+
+func take(d: Dictionary) -> void: items.erase(d); d.node.queue_free()
+
+func step(you: Vector3, dt: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	for d in items: (d.node.get_child(1) as Node3D).rotation.y = t * 1.6; (d.node.get_child(1) as Node3D).position.y = 0.8 + sin(t * 2.0) * 0.08
+	for k in range(_coins.size() - 1, -1, -1):
+		var c := _coins[k]; c.t += dt; var to: Vector3 = you + Vector3.UP * 1.0 - c.at
+		if c.mine or c.t > 0.7 and to.length() < 9.0:
+			c.mine = true; c.at += to.normalized() * minf(to.length(), (9.0 + c.t * 9.0) * dt)
+			if to.length() < 0.8: gold.emit(c.n); _coins.remove_at(k); continue
+		else:
+			c.up.y -= 20.0 * dt; c.at += c.up * dt; var low := maxf(land.rough(c.at.x, c.at.z), Land.WATER) + 0.06
+			if c.at.y < low: c.at.y = low; c.up = Vector3(c.up.x * 0.4, -c.up.y * 0.35 if c.up.y < -1.5 else 0.0, c.up.z * 0.4)
+	_mm.visible_instance_count = _coins.size()
+	for k in _coins.size(): _mm.set_instance_transform(k, Transform3D(Basis.from_euler(Vector3(PI / 2 if _coins[k].mine else 0.15, t * 5.0 + k, 0)), _coins[k].at))

@@ -67,17 +67,28 @@ for dx in (-.02, .02):
     for i in range(4): tri(R, bl[i], bl[(i + 1) % 4], e, IRON, o)
 print('triangles', len(faces))
 # Record.
-clips = [('run', 'Sprint_Loop', 16), ('idle', 'Sword_Idle', 16), ('strike', 'Sword_Attack', 22), ('flung', 'Jump_Loop', 8), ('walk', 'Walk_Loop', 20)]
+clips = [('run', 'Sprint_Loop', 16), ('idle', 'Sword_Idle', 16), ('strike', 'Sword_Attack', 22), ('flung', 'Jump_Loop', 8), ('walk', 'Walk_Loop', 20), ('sit', 'Sitting_Idle_Loop', 14), ('work', 'Fixing_Kneeling', 26), ('talk', 'Idle_Talking_Loop', 22), ('dance', 'Dance_Loop', 16), ('side', 'Jog_Fwd_Loop', 14)]
+def aim(bone, child, way):
+    p = rig.pose.bones[bone]; c = rig.pose.bones[child]; now = (c.matrix.translation - p.matrix.translation).normalized(); m = p.matrix.copy(); t = m.translation.copy(); m = now.rotation_difference(way.normalized()).to_matrix().to_4x4() @ m; m.translation = t; p.matrix = m; bpy.context.view_layer.update()
+def sidestep():
+    '''The forward swing of each leg turned to the side, the body still facing ahead. Blender: x side, -y ahead, z up.'''
+    for s, k in (('L', 1), ('R', -1)):
+        th, sh, ft = (rig.pose.bones[f'DEF-{n}.{s}'] for n in ('thigh', 'shin', 'foot')); a, kn, f = (x.matrix.translation.copy() for x in (th, sh, ft)); keep = ft.matrix.to_3x3().copy()
+        goal = Vector((k * .10 + (-(f.y - a.y) - .10) * .62, a.y + .02 - k * .07, f.z)); l1, l2 = (kn - a).length, (f - kn).length; to = goal - a; d = min(to.length, l1 + l2 - .005); to.normalize(); al = (l1 * l1 - l2 * l2 + d * d) / (2 * d); o = math.sqrt(max(0, l1 * l1 - al * al)); pole = Vector((k * .15, -1, 0)); pole = (pole - to * pole.dot(to)).normalized(); mid = a + to * al + pole * o
+        aim(th.name, sh.name, mid - a); aim(sh.name, ft.name, goal - rig.pose.bones[sh.name].matrix.translation)
+
 scene = bpy.context.scene; rest = {b.name: b.bone.matrix_local.copy() for b in rig.pose.bones}; out = bytearray(); info = []; row = 0
 if not rig.animation_data: rig.animation_data_create()
 for t in rig.animation_data.nla_tracks: t.mute = True
 for name, act, n in clips:
-    a = bpy.data.actions[act]; rig.animation_data.action = a
+    a = bpy.data.actions.get(act) or bpy.data.actions.get(act.replace('_Loop', '')) or bpy.data.actions[act + '_Loop']; rig.animation_data.action = a
     try: rig.animation_data.action_slot = a.slots[0]
     except Exception as e: print('slot', e)
     f0, f1 = a.frame_range
     for f in range(n):
-        t = f0 + (f1 - f0) * f / n; scene.frame_set(int(t), subframe=t - int(t)); dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg); me = ev.to_mesh(); mw = body.matrix_world
+        t = f0 + (f1 - f0) * f / n; scene.frame_set(int(t), subframe=t - int(t))
+        if name == 'side': sidestep()
+        dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg); me = ev.to_mesh(); mw = body.matrix_world
         move = {b: rig.pose.bones[b].matrix @ rest[b].inverted() for b in {r[1] for fc in faces for r in fc[0] if r[0] == 'g'}}
         for fc in faces:
             for r in fc[0]:

@@ -9,6 +9,7 @@ var rng := RandomNumberGenerator.new()
 var things: Array[Dictionary] = []    ## kind, shape, at, turn (x, y, z), size (x, y, z) and tint.
 var flowers: Array[Dictionary] = []
 var groves: Array[Vector3] = []       ## x, z, radius.
+var dens: Array[Dictionary] = []      ## Raider camps: at, turn, fires, seats, work, tents, chest. Seats and work are [place, where they look].
 var trail: Array[Vector2] = []        ## Worn path from the camp to the water, if the water is near.
 var lands := 0                        ## What kind of country this is, from the seed.
 const LANDS := ["Mixed forest", "Red plains", "Pine hills"]
@@ -19,10 +20,11 @@ var camp_turn := 0.0
 func _init(l: Land) -> void:
 	land = l; rng.seed = hash(land._big.seed) + 11
 	lands = posmod(hash(land._big.seed * 7 + 3), 3); _where.seed = land._big.seed + 41; _where.frequency = 0.0085; _where.fractal_octaves = 2
-	_camp(); _path(); _outcrops(); _groves(); _brambles(); _loose(); _driftwood(); _flowers()
+	_camp(); _path(); _dens(); _outcrops(); _groves(); _brambles(); _loose(); _driftwood(); _flowers()
 
 func _open(x: float, z: float, r: float, low := 1.4, steep := 0.80) -> bool:
 	if Vector2(x, z).length() < 13.0 + r or Vector2(x, z).distance_to(camp) < 15.0 + r: return false
+	for d in dens: if Vector2(x, z).distance_to(d.at) < 12.0 + r: return false
 	for p in trail: if p.distance_to(Vector2(x, z)) < 2.6 + r or p == trail[-1] and p.distance_to(Vector2(x, z)) < 7.0 + r: return false
 	var h := land.height(x, z)
 	if h < low or land.edge_at(x, z) > 224.0 or land.normal(x, z).y < steep: return false
@@ -66,9 +68,30 @@ func _path() -> void:
 	var n := ceili(camp.distance_to(best) / 3.0); var side := (best - camp).normalized().orthogonal(); var bend := rng.randf_range(-5, 5)
 	for i in n + 1: var t := float(i) / n; trail.append(camp.lerp(best, t) + side * (sin(t * PI) * bend + sin(t * 9.0) * 0.8))
 
+## Raider camps on fairly flat, dry ground, spread over the valley. Tents and logs around one or two fires, loot to dig in.
+func _dens() -> void:
+	var r := RandomNumberGenerator.new(); r.seed = land._big.seed * 3 + 77
+	for i in 900:
+		if dens.size() >= 12: break
+		var p := Vector2(r.randf_range(-178, 178), r.randf_range(-178, 178)); var h := land.height(p.x, p.y)
+		if h < 2.0 or h > 34.0 or p.length() < 46.0 or p.distance_to(camp) < 44.0 or land.edge_at(p.x, p.y) > 168.0 or dens.any(func(d: Dictionary) -> bool: return d.at.distance_to(p) < 47.0): continue
+		var steep := 0.0
+		for k in 8: var q := p + Vector2.from_angle(k * TAU / 8) * 8.0; steep = maxf(steep, absf(land.height(q.x, q.y) - h)); if land.height(q.x, q.y) < 1.2: steep = 99.0
+		if steep > 2.6 + i * 0.004: continue
+		if trail.any(func(t: Vector2) -> bool: return t.distance_to(p) < 14.0): continue
+		var turn := r.randf() * TAU; var d := {"at": p, "turn": turn, "fires": [], "seats": [], "work": [], "tents": [], "chest": Vector2.ZERO, "size": r.randi_range(0, 2)}; var here := func(a: float, far: float) -> Vector2: return p + Vector2.from_angle(a + turn) * far
+		for f in 1 if d.size == 0 else 2:
+			var at: Vector2 = p if d.size == 0 else here.call(f * PI, 4.6); d.fires.append(at)
+			for k in 5: var a := turn + k * TAU / 5 + 0.3; var s := at + Vector2.from_angle(a) * 2.15; d.seats.append([s, at])
+		for k in 2 + int(d.size): var a: float = 1.1 + k * (PI / (1.0 + d.size)) * 1.7; d.tents.append([here.call(a, 9.2), p])
+		for k in 3: var s: Vector2 = here.call(-0.9 + k * 0.28, 8.2); d.work.append([s, here.call(-0.62, 10.0)])
+		d.chest = here.call(-0.62, 10.0); for t: Array in d.tents: land.add_solid(t[0].x, t[0].y, 1.6)
+		land.add_solid(d.chest.x, d.chest.y, 1.0); dens.append(d)
+
 ## 0 for grass, 1 for bare earth: the camp, its path and the bank where it ends.
 func worn(x: float, z: float) -> float:
 	var p := Vector2(x, z); var d := p.distance_to(camp); var w := smoothstep(12.5, 6.5, d + land._small.get_noise_2d(x * 3.0, z * 3.0) * 7.0)
+	for e in dens: var k := p.distance_to(e.at); if k < 15.0: w = maxf(w, 0.9 * smoothstep(11.5, 5.0, k + land._small.get_noise_2d(x * 3.0, z * 3.0) * 8.0))
 	if d > 84.0 or trail.is_empty(): return w
 	for i in trail.size() - 1: var q := Geometry2D.get_closest_point_to_segment(p, trail[i], trail[i + 1]); w = maxf(w, smoothstep(2.5, 0.9, p.distance_to(q)))
 	return maxf(w, smoothstep(6.0, 2.5, p.distance_to(trail[-1])) * 0.9)

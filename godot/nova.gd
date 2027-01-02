@@ -3,6 +3,7 @@ extends Node3D
 ## The huge channeled spell. Hold to grow it where you look, let go and it falls from the sky.
 
 const MOST := 34.0
+var more := 1.0              ## Size from what you wear.
 var power := 0.0             ## Grows from 0 to 1 over about two seconds.
 var _age := -1.0
 var _reach := 0.0
@@ -21,7 +22,7 @@ func _ready() -> void:
 	# The light always stays on, very faint. Switching lights on makes the graphics card stop and prepare.
 	_light.light_color = Color(0.45, 0.95, 1.0); _light.omni_range = 34; _light.light_energy = 0.01; add_child(_light)
 
-func radius() -> float: return 7.0 + (MOST - 7.0) * power
+func radius() -> float: return (7.0 + (MOST - 7.0) * power) * more
 func show_all(at: Vector3) -> void: position = at; for m: MeshInstance3D in [_ring, _dome, _beam]: m.show(); _light.light_energy = 1.0
 func rest() -> void: for m: MeshInstance3D in [_ring, _dome, _beam]: m.hide(); _light.light_energy = 0.01; power = 0.0; _age = -1.0
 

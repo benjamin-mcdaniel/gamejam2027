@@ -14,10 +14,12 @@ const HIT := 3.5              ## What one blow costs you.
 const HIT_EVERY := 1.05
 const CROWDED := 6            ## At most this many can reach you at once.
 const SETTLE := 0.3          ## Seconds before they may change their mind again, so they never flicker.
-const PER_SECOND: Array[float] = [1.56, 0.56, 0.95, 1.25, 0.75]   ## Rounds of each motion in a second.
+const PER_SECOND: Array[float] = [1.56, 0.56, 0.95, 1.25, 0.75, 0.55, 0.22, 0.36, 1.0, 1.35]   ## Rounds of each motion in a second.
 const NOTICE := 27.0
 const FORGET := 78.0
-enum { RUN, IDLE, STRIKE, FLUNG, WALK }
+enum { RUN, IDLE, STRIKE, FLUNG, WALK, SIT, WORK, TALK, DANCE, SIDE }
+## What they do at home. The rest wander about, each on his own.
+enum { WANDER, SEAT, DIG, CHAT, PARTY, GUARD, PATROL }
 var land: Land
 var flow: Flow
 var count := 0
@@ -30,11 +32,15 @@ var fling := PackedVector3Array()
 var health := PackedFloat32Array()
 var rest := PackedFloat32Array()     ## Seconds until the next blow.
 var flash := PackedFloat32Array()
+var cold := PackedFloat32Array()     ## Seconds of frost left: half speed.
 var go := PackedVector2Array()       ## How they really move: follows vel without jumps.
 var was := PackedByteArray()         ## The motion before this one, to blend from.
 var blend := PackedFloat32Array()    ## 0 just changed, 1 settled.
 var cycle := PackedFloat32Array()    ## Where they are in their motion. Runs as fast as their feet do.
 var band := PackedInt32Array()       ## Which band they belong to, or -1 for those who always hunt you.
+var job := PackedByteArray()
+var spot_ := PackedVector2Array()    ## Where that is done.
+var eye := PackedVector2Array()      ## What they look at meanwhile.
 var place := PackedInt32Array()      ## Their spot in the band.
 var bands: Array[Dictionary] = []
 var blows := 0                       ## Blows that landed on you in this step.
@@ -61,19 +67,28 @@ func add(n: int, around: Vector3) -> void:
 			var a := rng.randf() * TAU; var d := rng.randf_range(38, 90); var x := around.x + cos(a) * d; var z := around.z + sin(a) * d
 			if flow.is_open(x, z) and flow.reaches(x, z): put(Vector3(x, land.rough(x, z), z)); break
 
-## Bands that live in the valley. They stroll near home, notice you, chase you, and give up when you get away.
+## A band for every raider camp. They sit, dig in the loot, talk, stand guard, walk rounds and wander, until they notice you.
 func settle(plan: Layout) -> void:
 	flow.follow(Vector3.ZERO, true); var r := RandomNumberGenerator.new(); r.seed = plan.rng.seed + 99
-	for i in 600:
-		if bands.size() >= 12: break
-		var p := Vector2.from_angle(r.randf() * TAU) * r.randf_range(62, 185)
-		if p.distance_to(plan.camp) < 40.0 or not flow.is_open(p.x, p.y) or not flow.reaches(p.x, p.y) or bands.any(func(b: Dictionary) -> bool: return b.home.distance_to(p) < 46.0): continue
-		bands.append({"home": p, "at": p, "goal": p, "wait": r.randf_range(0, 6), "angry": false, "lost": 0.0})
-		for k in r.randi_range(22, 48):
-			var q := p + spot(k); if not flow.is_open(q.x, q.y): q = p
-			put(Vector3(q.x, land.rough(q.x, q.y), q.y), bands.size() - 1, k)
+	for d: Dictionary in plan.dens:
+		if not flow.reaches(d.at.x, d.at.y) and not flow.reaches(d.at.x + 3.0, d.at.y): continue
+		var b := {"home": d.at, "at": d.at, "goal": d.at, "angry": false, "lost": 0.0, "wait": 1.0, "round": r.randf() * TAU}; bands.append(b); var g := bands.size() - 1
+		for s: Array in d.seats: if r.randf() < 0.75: _hire(g, SEAT, s[0], s[1], r)
+		for s: Array in d.work: _hire(g, DIG, s[0], s[1], r)
+		for k in 1 + r.randi() % 3: var p := _near(d.at, r, 4.0, 11.0); var o := Vector2.from_angle(r.randf() * TAU) * 0.8; _hire(g, CHAT, p + o, p, r); _hire(g, CHAT, p - o, p, r)
+		if r.randf() < 0.45: for k in 3: var f: Vector2 = d.fires[-1]; _hire(g, PARTY, f + Vector2.from_angle(k * 2.1 + 1.0) * 3.5, f, r)
+		for k in 3 + d.size: var a: float = k * TAU / (3 + d.size) + r.randf(); var p: Vector2 = d.at + Vector2.from_angle(a) * r.randf_range(13, 16); _hire(g, GUARD, p, p + Vector2.from_angle(a) * 9.0, r)
+		for k in 5: _hire(g, PATROL, d.at, d.at, r)
+		for k in r.randi_range(8, 15): var p := _near(d.at, r, 3.0, 14.0); _hire(g, WANDER, p, p, r)
 
-func spot(k: int) -> Vector2: return Vector2.from_angle(k * 2.4) * sqrt(k + 0.5) * 1.75
+func _near(mid: Vector2, r: RandomNumberGenerator, low: float, high: float) -> Vector2:
+	for i in 14: var p := mid + Vector2.from_angle(r.randf() * TAU) * r.randf_range(low, high); if flow.is_open(p.x, p.y) and flow.reaches(p.x, p.y): return p
+	return mid
+
+func _hire(g: int, what: int, where: Vector2, looks: Vector2, r: RandomNumberGenerator) -> void:
+	if not flow.is_open(where.x, where.y): where = _near(bands[g].home, r, 2.0, 9.0); what = WANDER
+	put(Vector3(where.x, land.rough(where.x, where.y), where.y), g, bands[g].get("n", 0)); bands[g].n = bands[g].get("n", 0) + 1; var i := count - 1; job[i] = what; spot_[i] = where; eye[i] = looks; rest[i] = r.randf_range(0, 7); face[i] = atan2(looks.x - where.x, looks.y - where.y) if looks != where else r.randf() * TAU; doing[i] = IDLE
+
 func calm() -> void: for b in bands: b.angry = false; b.lost = 0.0
 func wake(i: int) -> void: if band[i] >= 0: bands[band[i]].angry = true; bands[band[i]].lost = 0.0
 
@@ -87,21 +102,17 @@ func _bands(you: Vector3, dt: float) -> void:
 			b.lost = b.lost + dt if far > FORGET else 0.0
 			if b.lost > 4.0: b.angry = false
 		if b.angry: continue
-		b.wait -= dt
-		if b.wait < 0.0:
-			var to: Vector2 = b.goal - b.at
-			if to.length() > 0.5: b.at += to.normalized() * 1.5 * dt
-			else:
-				b.wait = rng.randf_range(4, 11); var g: Vector2 = b.home + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(4, 13); if flow.is_open(g.x, g.y): b.goal = g
+		# The patrol walks its round.
+		b.round += dt * 1.9 / 27.0; b.at = b.home + Vector2(cos(b.round), sin(b.round)) * (27.0 + 7.0 * sin(b.round * 3.0))
 
 func put(p: Vector3, group := -1, k := 0) -> void:
-	health.append(HEALTH); rest.append(rng.randf() * 0.6); flash.append(0.0); band.append(group); place.append(k)
-	at.append(p); vel.append(Vector2.ZERO); face.append(rng.randf() * TAU); doing.append(RUN); fling.append(Vector3.ZERO); count += 1; go.append(Vector2.ZERO); was.append(IDLE); blend.append(1.0); cycle.append(rng.randf()); _hold.append(0.0)
+	health.append(HEALTH); rest.append(rng.randf() * 0.6); flash.append(0.0); cold.append(0.0); band.append(group); place.append(k)
+	at.append(p); vel.append(Vector2.ZERO); face.append(rng.randf() * TAU); doing.append(RUN); fling.append(Vector3.ZERO); count += 1; go.append(Vector2.ZERO); was.append(IDLE); job.append(WANDER); spot_.append(Vector2(p.x, p.z)); eye.append(Vector2(p.x, p.z)); blend.append(1.0); cycle.append(rng.randf()); _hold.append(0.0)
 
 func clear() -> void:
 	count = 0; beaten = 0
-	bands.clear(); health = PackedFloat32Array(); rest = PackedFloat32Array(); flash = PackedFloat32Array(); band = PackedInt32Array(); place = PackedInt32Array()
-	at = PackedVector3Array(); vel = PackedVector2Array(); face = PackedFloat32Array(); doing = PackedByteArray(); go = PackedVector2Array(); was = PackedByteArray(); blend = PackedFloat32Array(); cycle = PackedFloat32Array(); _hold = PackedFloat32Array(); fling = PackedVector3Array(); multimesh.visible_instance_count = 0
+	bands.clear(); health = PackedFloat32Array(); rest = PackedFloat32Array(); flash = PackedFloat32Array(); cold = PackedFloat32Array(); band = PackedInt32Array(); place = PackedInt32Array()
+	at = PackedVector3Array(); vel = PackedVector2Array(); face = PackedFloat32Array(); doing = PackedByteArray(); go = PackedVector2Array(); was = PackedByteArray(); job = PackedByteArray(); spot_ = PackedVector2Array(); eye = PackedVector2Array(); blend = PackedFloat32Array(); cycle = PackedFloat32Array(); _hold = PackedFloat32Array(); fling = PackedVector3Array(); multimesh.visible_instance_count = 0
 
 func _slot(x: float, z: float) -> int: return clampi(int((x + GN * G / 2) / G), 1, GN - 2) * GN + clampi(int((z + GN * G / 2) / G), 1, GN - 2)
 
@@ -123,17 +134,19 @@ func step(you: Vector3, dt: float) -> void:
 			if doing[i] == STRIKE and hunting:
 				rest[i] -= dt
 				if rest[i] < 0.0: rest[i] = HIT_EVERY; if absf(p.y - you.y) < 2.5 and blows < CROWDED: blows += 1; cries.append(["strike", p])
-			var v := go[i].lerp(vel[i], 1.0 - exp(-(8.0 if doing[i] == RUN or doing[i] == WALK else 60.0) * dt)); go[i] = v; p.x += v.x * dt; p.z += v.y * dt; p.y = lerpf(p.y, maxf(land.rough(p.x, p.z), Land.WATER - 1.0), minf(1.0, 14.0 * dt))
+			var v := go[i].lerp(vel[i], 1.0 - exp(-(8.0 if doing[i] == RUN or doing[i] == WALK else 60.0) * dt)); go[i] = v
+			if cold[i] > 0.0: cold[i] -= dt; v *= 0.45
+			p.x += v.x * dt; p.z += v.y * dt; p.y = lerpf(p.y, maxf(land.rough(p.x, p.z), Land.WATER - 1.0), minf(1.0, 14.0 * dt))
 			# They look where they run, and at you once they stand.
-			var look := atan2(v.x, v.y) if (doing[i] == RUN or doing[i] == WALK) and v.length_squared() > 0.4 else face[i] if not _hunts(i) else atan2(you.x - p.x, you.z - p.z); face[i] = lerp_angle(face[i], look, minf(1.0, 9.0 * dt))
+			var look := atan2(v.x, v.y) if (doing[i] == RUN or doing[i] == WALK) and v.length_squared() > 0.4 else (face[i] if (eye[i] - Vector2(p.x, p.z)).length_squared() < 0.2 else atan2(eye[i].x - p.x, eye[i].y - p.z)) if not _hunts(i) else atan2(you.x - p.x, you.z - p.z); face[i] = lerp_angle(face[i], look, minf(1.0, 9.0 * dt))
 		at[i] = p
 		var c := cos(face[i]); var s := sin(face[i]); var k := i * 16; var vary := fmod(i * 0.618, 1.0); var big := 1.0 + vary * 0.22
 		_data[k] = c * big; _data[k + 1] = 0; _data[k + 2] = s * big; _data[k + 3] = p.x
 		_data[k + 4] = 0; _data[k + 5] = big; _data[k + 6] = 0; _data[k + 7] = p.y
 		_data[k + 8] = -s * big; _data[k + 9] = 0; _data[k + 10] = c * big; _data[k + 11] = p.z
 		var m := doing[i]; var pace := v_len(i); blend[i] = minf(1.0, blend[i] + dt * 5.5); _hold[i] -= dt
-		cycle[i] = fmod(cycle[i] + dt * PER_SECOND[m] * (clampf(pace / SPEED, 0.45, 1.25) if m == RUN else clampf(pace / 1.8, 0.5, 1.5) if m == WALK else 0.93 + vary * 0.14), 64.0)
-		_data[k + 12] = m + 8 * was[i] + minf(blend[i], 0.99) ; _data[k + 13] = vary; _data[k + 14] = flash[i]; flash[i] = maxf(0.0, flash[i] - dt * 6.0); _data[k + 15] = cycle[i]
+		cycle[i] = fposmod(cycle[i] + dt * PER_SECOND[m] * (clampf(pace / SPEED, 0.45, 1.25) if m == RUN else clampf(pace / 1.8, 0.5, 1.5) if m == WALK else (1.0 if i % 2 else -1.0) * clampf(pace / 2.4, 0.6, 1.3) if m == SIDE else 0.93 + vary * 0.14), 64.0)
+		_data[k + 12] = m + 16 * was[i] + minf(blend[i], 0.99) ; _data[k + 13] = vary; _data[k + 14] = flash[i] if cold[i] <= 0.0 or flash[i] > 0.1 else -1.0; flash[i] = maxf(0.0, flash[i] - dt * 6.0); _data[k + 15] = cycle[i]
 		i += 1
 	multimesh.buffer = _data; multimesh.visible_instance_count = count
 
@@ -164,6 +177,8 @@ func _think(i: int, you: Vector3) -> void:
 			j = _next[j]
 	if not _hunts(i): _stroll(i, p, push); return
 	if far < REACH: _now(i, STRIKE); vel[i] = push * 6.0 - to / maxf(far, 0.1) * maxf(0.0, 1.5 - far) * 3.0; return
+	# Waiting behind others: every few seconds a couple of steps to the side, looking for a gap.
+	if blocked and far < 7.5 and far > REACH + 0.3 and fmod(_tick * 0.0167 + i * 1.7, 6.0) < 0.9: _now(i, SIDE); var aside := to.orthogonal() / far * (1.0 if i % 2 else -1.0); vel[i] = (aside + push * 1.5).limit_length(1.0) * 2.4 if flow.is_open(p.x + aside.x, p.y + aside.y) else push * 8.0; return
 	if blocked and far < 30.0: _now(i, STRIKE if far < REACH + 0.9 else IDLE); vel[i] = push * 8.0; return
 	var dir := to / far if far < 9.0 else flow.at(p.x, p.y)
 	if dir == Vector2.ZERO: dir = to / maxf(far, 0.1) if flow.is_open(p.x, p.y) else Vector2.ZERO
@@ -179,12 +194,19 @@ func _hunts(i: int) -> bool: return hunting and (band[i] < 0 or bands[band[i]].a
 
 func _stroll(i: int, p: Vector2, push: Vector2) -> void:
 	if band[i] < 0: _now(i, IDLE); vel[i] = push * 2.0; return
-	var goal: Vector2 = bands[band[i]].at + spot(place[i]); var to := goal - p; var d := to.length()
-	# The whole band walks at one pace. Catching up or falling behind changes it a little, never on and off.
-	var moving: bool = bands[band[i]].wait < 0.0 and (bands[band[i]].goal - bands[band[i]].at).length() > 0.5
-	if d < (0.5 if moving else 1.6 if doing[i] == IDLE else 0.7) or (d < 4.0 and not flow.is_open(goal.x, goal.y)): _now(i, IDLE); vel[i] = push * 2.0; return
-	# Going home: take the open neighbor that lies closest to it.
+	var goal := spot_[i]; var moving := false
+	if job[i] == PATROL: goal = bands[band[i]].at + Vector2.from_angle(place[i] * 1.3) * 1.9; moving = true; eye[i] = goal
+	var to := goal - p; var d := to.length()
+	if d < (0.5 if moving else 1.3 if doing[i] not in [WALK, RUN] else 0.45) or (d < 4.0 and not flow.is_open(goal.x, goal.y)):
+		_now(i, [IDLE, SIT, WORK, TALK, DANCE, IDLE, IDLE][job[i]] if job[i] != WANDER else WORK if place[i] % 4 == 1 else IDLE); vel[i] = push * (2.0 if job[i] in [WANDER, PATROL, GUARD] else 0.0)
+		if job[i] == WANDER:
+			rest[i] -= 0.05
+			if rest[i] < 0.0:
+				rest[i] = rng.randf_range(3, 11); var g := (bands[band[i]].home as Vector2) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(3, 15)
+				if flow.is_open(g.x, g.y): spot_[i] = g; eye[i] = g + Vector2.from_angle(rng.randf() * TAU) * 4.0
+		return
 	var dir := to / d
+	# Going home: take the open neighbor that lies closest to it.
 	if d > 5.0 and not flow.is_open(p.x + dir.x * 2.5, p.y + dir.y * 2.5):
 		var best := INF
 		for k in 8:
@@ -230,9 +252,9 @@ func blast(center: Vector3, radius: float) -> void:
 
 func _remove(i: int) -> void:
 	count -= 1
-	health[i] = health[count]; rest[i] = rest[count]; flash[i] = flash[count]; band[i] = band[count]; place[i] = place[count]
+	health[i] = health[count]; rest[i] = rest[count]; flash[i] = flash[count]; cold[i] = cold[count]; band[i] = band[count]; place[i] = place[count]
 	at[i] = at[count]; vel[i] = vel[count]; face[i] = face[count]; doing[i] = doing[count]; fling[i] = fling[count]
-	go[i] = go[count]; was[i] = was[count]; blend[i] = blend[count]; cycle[i] = cycle[count]; _hold[i] = _hold[count]
-	go.resize(count); was.resize(count); blend.resize(count); cycle.resize(count); _hold.resize(count)
-	health.resize(count); rest.resize(count); flash.resize(count); band.resize(count); place.resize(count)
+	go[i] = go[count]; was[i] = was[count]; job[i] = job[count]; spot_[i] = spot_[count]; eye[i] = eye[count]; blend[i] = blend[count]; cycle[i] = cycle[count]; _hold[i] = _hold[count]
+	go.resize(count); was.resize(count); job.resize(count); spot_.resize(count); eye.resize(count); blend.resize(count); cycle.resize(count); _hold.resize(count)
+	health.resize(count); rest.resize(count); flash.resize(count); cold.resize(count); band.resize(count); place.resize(count)
 	at.resize(count); vel.resize(count); face.resize(count); doing.resize(count); fling.resize(count)

@@ -7,6 +7,7 @@ const LOOKS := [["grass", "Grass", ["ours", "free pack", "free pack, wild"]], ["
 static var look := {"grass": 1, "flower": 1, "bush": 1, "rock": 1, "floor": 1, "ground": 1}                  ## Which look is showing, kept when you change valleys.
 var _sets := {}                        ## Name and number: the node that holds that look.
 var sky: SkyLife
+var dens: Array[Camp] = []
 var _into: Node3D = self
 
 var land: Land
@@ -20,7 +21,8 @@ var _models: Array[Array] = []      ## Every model with its material, for the lo
 func build(l: Land) -> void:
 	land = l; land.corners(); layout = Layout.new(l); rng.seed = 11
 	sky = SkyLife.new(land); sky.trees(layout); add_child(sky)
-	_sky(); await _pause(0.15); _ground(); await _pause(0.35); _water(); _stuff(); await _pause(0.65); _grass(); await _pause(0.9); camp = Camp.new(land, layout); add_child(camp); _floor(); await _pause(1.0)
+	_sky(); await _pause(0.15); _ground(); await _pause(0.35); _water(); _stuff(); await _pause(0.65); _grass(); await _pause(0.9); camp = Camp.new(land, layout); add_child(camp); _floor()
+	for d in layout.dens: var n := Camp.new(land, layout, d); add_child(n); dens.append(n); await _pause(1.0)
 	_sets["camp0"] = camp.plain; _sets["camp1"] = camp.kit
 
 func _pause(k: float) -> void: at_step.emit(k); if is_inside_tree(): await get_tree().process_frame

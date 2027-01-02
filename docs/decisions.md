@@ -97,6 +97,8 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-79 | The mountain edge slows you from further out, and only on the way up | Owner by voice, Jan 1: "Going the right way shouldn't be slowed" |
 | D-80 | Raiders live in camps and do things: sit, work, loot, wander. They sidestep too. Never one big pack | Owner by voice, Jan 1: "doing something organically" |
 | D-81 | Far more loot. A refined bag and menus in the spirit of Bagnon, with borders, and text when you hover | Owner by voice, Jan 1: "way more loot"; "my hover over an item should tell me what it does" |
+| D-82 | The cape falls toward the feet when you move | Owner, Jan 1: "cape needs to fall towards the feet more when they move" |
+| D-83 | Movement feel follows the owner's video: tucked jump with wide arms, deep short landing, cape that swings with the stride, braced stance in a fight. Rebuilt by hand, nothing taken from the other game | Owner, Jan 1, sent a 56-second video |
 
 ## Stated by the owner, waiting for a yes
 
@@ -147,6 +149,8 @@ Not game concepts. The owner asked Claude to pick.
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
 | T-04 | **Decided: B** (D-71). |  |
 | T-05 | **Open.** Side-by-side looks for grass, flowers, bushes, rocks, forest floor, ground and camp. Keys 1 to 7 swap them in the test build. Claude suggests the free pack for all except the camp, and B for the ground | Owner, Jan 1: "can you give me some more a /b tests?" |
+| T-06 | **Open.** What is code and what is a texture: `art-rule.md` | Owner by voice, Jan 1 |
+| T-07 | **Open.** Strafing: A sidestep, body forward (D-73, in the game). B the whole body turns to the side, as in the owner's video. Key 8 swaps them | The voice notes and the video differ |
 | T-03 | **Player: Claude picks Quaternius, free version, waiting for the files.** Universal Base Characters (male and female, real faces, one hairstyle each) and Modular Character Outfits - Fantasy (ranger and peasant). CC0, made for the same skeleton as our motions. The cloud workspace cannot reach itch.io, so the owner downloads two zips. The $20 outfit version adds wizard, knight, noble and more. Demons and other enemies are still open | quaternius.itch.io, read Jan 1 |
 
 ## Chosen by Claude on the owner's behalf
@@ -185,6 +189,10 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | C-29 | A loading screen that shows everything once and looks around the whole valley first | Low |
 | C-30 | Levitating costs 5 mana a second and needs 10 to start | Low |
 | C-31 | The free-pack looks are on by default, except the camp. Claude read "B is good" that way | Low |
+| C-32 | Seven kinds of things, five rarities, nine bonuses. Each step of rarity adds one bonus. Numbers are first guesses | Low |
+| C-33 | Raiders drop gold almost half the time and a thing 1 time in 22. Each camp has a chest with three better ones | Low |
+| C-34 | Ember missiles burst, frost missiles slow, a shield takes a third of each blow, a slash costs 3 mana | Low |
+| C-35 | 12 raider camps a valley, 25 to 45 raiders each, doing seven different things. The whole camp comes when it notices you | Low |
 | C-11 | The engine test also holds up to 3,000 simple raiders and one channeled spell, because D-44 makes crowds the hardest thing to draw. Both are stand-ins | Low |
 
 ## Rejected

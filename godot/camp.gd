@@ -18,7 +18,8 @@ const RED := Color(0.50, 0.17, 0.14)
 const STRAW := Color(0.74, 0.60, 0.30)
 const IRON := Color(0.42, 0.42, 0.45)
 
-func _init(l: Land, plan: Layout) -> void:
+func _init(l: Land, plan: Layout, den := {}) -> void:
+	if not den.is_empty(): _den(l, den); return
 	land = l; position = Vector3(plan.camp.x, 0, plan.camp.y); rotation.y = plan.camp_turn
 	_mat.shader = load("res://plant.gdshader"); add_child(plain); add_child(kit); _to = plain
 	_tent(Vector3(-5.2, 0, -2.5), 0.9, RED); _tent(Vector3(-1.2, 0, -6.2), 0.1, CLOTH); _to = self; _stable(Vector3(6.6, 0, -3.2), -0.75)
@@ -68,6 +69,19 @@ func _lived_in(plan: Layout) -> void:
 			rows.append(ring)
 		for i in 8: for k in 5: _quad(rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1], Vector3(rows[i][k].x, 0, 0), PALE.darkened(0.12) if k % 2 else WOOD)
 		_s._limb(Vector3(-1.95, 0.30, 0), Vector3(0, 0.64, 0), 0.035, 0.035, WOOD, 4); _s._limb(Vector3(0, 0.64, 0), Vector3(1.95, 0.30, 0), 0.035, 0.035, WOOD, 4), 1.1)
+
+## A raider camp: fires with logs to sit on, tents, a pile of stolen things with a chest, a rack and a banner.
+func _den(l: Land, d: Dictionary) -> void:
+	land = l; position = Vector3(d.at.x, 0, d.at.y); _mat.shader = load("res://plant.gdshader"); var here := func(q: Vector2) -> Vector3: return Vector3(q.x - d.at.x, 0, q.y - d.at.y)
+	for f: Vector2 in d.fires: _fire(here.call(f))
+	for s: Array in d.seats: var way: Vector2 = s[1] - s[0]; _part(here.call(s[0]), atan2(way.x, way.y), func() -> void: _s._limb(Vector3(-0.55, 0.23, -0.05), Vector3(0.55, 0.23, -0.05), 0.24, 0.22, WOOD, 7); _ends(0.55, 0.23, 0.22))
+	for k in d.tents.size(): var t: Array = d.tents[k]; var way: Vector2 = t[1] - t[0]; _tent(here.call(t[0]), atan2(way.x, way.y), [RED, CLOTH.darkened(0.25), Color(0.34, 0.28, 0.22)][k % 3])
+	var pile: Vector3 = here.call(d.chest); _part(pile, d.turn, func() -> void:
+		_crate(Vector3(-0.9, 0, 0.3), 0.85); _crate(Vector3(0.5, 0, 0.75), 0.7); _barrel(Vector3(0.95, 0, -0.35))
+		for k in 5: var a := k * 1.3; _s._limb(Vector3(cos(a) * 1.35, 0.02, sin(a) * 1.35), Vector3(cos(a) * 1.35, 0.36, sin(a) * 1.35), 0.26, 0.10, CLOTH.darkened(0.1 * (k % 3)), 6, true)
+		for k in 12: var a := k * 2.4; _box(Vector3(cos(a) * (0.5 + k * 0.1), 0.03, sin(a) * (0.5 + k * 0.1)), Vector3(0.05, 0.02, 0.05), Color(0.86, 0.66, 0.26), Vector3(0, a, 0.2)))
+	_part(pile + Vector3(0, 0, -0.1), d.turn + 0.4, _chest); uses.append({"at": Vector3(d.chest.x, l.height(d.chest.x, d.chest.y), d.chest.y), "text": "Open the raiders' chest", "gives": [], "chest": true, "taken": false, "reach": 3.6})
+	var side := Vector2.from_angle(d.turn + 2.6); _part(here.call(d.at + side * 7.5), d.turn, _rack); _part(here.call(d.at + side * 10.5), d.turn, _banner); _part(here.call(d.at - side.orthogonal() * 10.5), d.turn + 0.6, _banner)
 
 func _show_gear() -> void:
 	var n := Node3D.new(); n.position = _floor(Vector3(-5.0, 0, 1.6)); n.rotation.y = -1.2; add_child(n); var a := Gear.make("sword"); a.position = Vector3(-0.35, 0.75, 0.10); a.rotation.z = PI; n.add_child(a); var b := Gear.make("shield"); b.position = Vector3(0.38, 0.85, 0.12); n.add_child(b); uses[-1].show = n

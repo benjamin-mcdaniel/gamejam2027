@@ -1,42 +1,78 @@
 class_name BagView
 extends PanelContainer
-## The bag window: two hands and 24 slots. Click something to hold it or put it away.
+## The bag: what you wear on the left, 24 slots on the right, gold below. Point at something to read about it, click to use it.
 
+signal used
 var bag: Bag
+var me: Fighter
 var _icons := {}
-var _hands: Array[Button] = []
+var _worn := {}
 var _slots: Array[Button] = []
-var _text := Label.new()
-const INK := Color(0.16, 0.12, 0.09)
+var _count := Style.text("", 17, Style.SOFT)
+var _gold := Style.text("", 20, Color(0.98, 0.80, 0.36), "alegreya-bold")
+var _sums := Style.text("", 16, Style.SOFT)
+var _find := LineEdit.new()
+var _tip := PanelContainer.new()
+var _tips := VBoxContainer.new()
+const PLACES := {"main": "Main hand", "off": "Off hand", "ring": "Finger", "charm": "Neck"}
 
-func setup(b: Bag) -> void:
-	bag = b; hide(); add_theme_stylebox_override("panel", _box(Color(0.90, 0.84, 0.70), 22, Color(0.36, 0.25, 0.16), 4)); set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT); grow_horizontal = Control.GROW_DIRECTION_BEGIN; grow_vertical = Control.GROW_DIRECTION_BOTH; position.x -= 60
-	for item: String in Bag.ITEMS: _icons[item] = _icon(item)
-	var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 12); add_child(col); var title := _label("Bag", 30); col.add_child(title); var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 12); col.add_child(row)
-	for i in 2:
-		var box := VBoxContainer.new(); var s := _slot(104); box.add_child(s); var l := _label(["Main hand", "Off hand"][i], 17); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(l); row.add_child(box); _hands.append(s); s.pressed.connect(func() -> void: bag.put_away(i == 0)); s.mouse_entered.connect(func() -> void: _tell(bag.main if i == 0 else bag.off, "Click to put it away"))
-	_text = _label("Click something to hold it", 18); _text.custom_minimum_size = Vector2(200, 0); _text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; row.add_child(_text)
-	var grid := GridContainer.new(); grid.columns = 6; grid.add_theme_constant_override("h_separation", 6); grid.add_theme_constant_override("v_separation", 6); col.add_child(grid)
-	for i in Bag.SIZE: var s := _slot(70); grid.add_child(s); _slots.append(s); s.pressed.connect(func() -> void: bag.use(i)); s.mouse_entered.connect(func() -> void: _tell(bag.slots[i], "Click to hold it"))
-	bag.changed.connect(_fill); _fill()
+func setup(b: Bag, f: Fighter) -> void:
+	bag = b; me = f; hide(); Style.window(self, 22); set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT); grow_horizontal = Control.GROW_DIRECTION_BEGIN; grow_vertical = Control.GROW_DIRECTION_BOTH; position.x -= 60
+	for k: String in Loot.KINDS: _icons[k] = _icon(k)
+	var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 10); add_child(col)
+	var top := HBoxContainer.new(); top.add_theme_constant_override("separation", 14); col.add_child(top); top.add_child(Style.title("Bag")); _count.size_flags_vertical = Control.SIZE_SHRINK_CENTER; top.add_child(_count)
+	var gap := Control.new(); gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(gap)
+	_find.placeholder_text = "Search"; _find.custom_minimum_size = Vector2(150, 0); _find.add_theme_font_override("font", Style.font("alegreya")); _find.add_theme_font_size_override("font_size", 17); _find.add_theme_stylebox_override("normal", Style.box(Style.SLOT, 7, Style.DIM, 1)); _find.add_theme_stylebox_override("focus", Style.box(Style.SLOT, 7, Style.GOLD, 1)); _find.text_changed.connect(func(_t: String) -> void: _fill()); top.add_child(_find)
+	var tidy := Style.button("Sort"); tidy.pressed.connect(func() -> void: bag.sort(); used.emit()); top.add_child(tidy); col.add_child(Style.rule())
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 22); col.add_child(row); var left := VBoxContainer.new(); left.add_theme_constant_override("separation", 8); row.add_child(left)
+	for w: String in PLACES:
+		var line := HBoxContainer.new(); line.add_theme_constant_override("separation", 10); left.add_child(line); var s := _slot(66); line.add_child(s); var l := Style.text(PLACES[w], 16, Style.SOFT); l.custom_minimum_size = Vector2(150, 0); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.size_flags_vertical = Control.SIZE_SHRINK_CENTER; line.add_child(l); _worn[w] = [s, l]
+		s.pressed.connect(func() -> void: if bag.put_away(w): used.emit(); _hide_tip()); s.mouse_entered.connect(func() -> void: _show_tip(bag.get(w), s, "Click to put it away")); s.mouse_exited.connect(_hide_tip)
+	var grid := GridContainer.new(); grid.columns = 6; grid.add_theme_constant_override("h_separation", 5); grid.add_theme_constant_override("v_separation", 5); row.add_child(grid)
+	for i in Bag.SIZE: var s := _slot(66); grid.add_child(s); _slots.append(s); s.pressed.connect(func() -> void: if bag.use(i): used.emit(); _hide_tip()); s.mouse_entered.connect(func() -> void: _show_tip(bag.slots[i], s, "Click to use it")); s.mouse_exited.connect(_hide_tip)
+	col.add_child(Style.rule()); var low := HBoxContainer.new(); low.add_theme_constant_override("separation", 14); col.add_child(low); low.add_child(_gold); _sums.size_flags_horizontal = Control.SIZE_EXPAND_FILL; _sums.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _sums.size_flags_vertical = Control.SIZE_SHRINK_CENTER; low.add_child(_sums)
+	var melt := Style.button("Turn worn things into gold"); melt.pressed.connect(func() -> void: bag.melt(); used.emit()); low.add_child(melt)
+	Style.window(_tip, 14); _tip.top_level = true; _tip.mouse_filter = Control.MOUSE_FILTER_IGNORE; _tip.hide(); _tips.add_theme_constant_override("separation", 2); _tip.add_child(_tips); add_child(_tip); bag.changed.connect(_fill); visibility_changed.connect(_hide_tip); _fill()
 
-func _tell(item: String, what: String) -> void: _text.text = "" if item == "" else "%s\n%s\n%s" % [Bag.ITEMS[item].name, Bag.ITEMS[item].note, what]
+func _hide_tip() -> void: _tip.hide()
+
+## Name, what it does, its numbers, and the difference to what you wear now.
+func _show_tip(item: String, by: Control, hint: String) -> void:
+	for c in _tips.get_children(): _tips.remove_child(c); c.queue_free()
+	if item == "": _tip.hide(); return
+	var add := func(t: String, size_: int, c: Color, f := "alegreya") -> void:
+		var l := Style.text(t, size_, c, f); l.custom_minimum_size.x = 290; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _tips.add_child(l)
+	var k := Loot.kind(item); var rare := Loot.rarity(item); add.call(Loot.title(item), 22, Loot.COLOR[rare], "grenze"); add.call("%s   %s" % [Loot.RARITY[rare], Loot.KINDS[k].slot], 15, Style.SOFT)
+	if Loot.KINDS[k].does != "": add.call(Loot.KINDS[k].does, 17, Style.TEXT)
+	for t in Loot.lines(item): add.call(t, 17, Color(0.55, 0.88, 0.50))
+	if not item in bag.worn():
+		var place := "ring" if k == "ring" else "charm" if k == "charm" else "off" if k == "shield" else "main"; var now: String = bag.get(place)
+		if now != "":
+			_tips.add_child(Style.rule()); add.call("Instead of " + Loot.title(now), 15, Style.SOFT); var a := Loot.stats(item); var b := Loot.stats(now); var all := a.duplicate(); all.merge(b)
+			for s: String in all: var d: int = a.get(s, 0) - b.get(s, 0); if d != 0: add.call((Loot.STATS[s][0] as String).replace("+%d", "%+d") % d, 16, Color(0.55, 0.88, 0.50) if d > 0 else Color(0.95, 0.45, 0.38))
+	add.call("%d gold      %s" % [Loot.worth(item), hint], 15, Style.SOFT); _tip.reset_size(); _tip.show()
+	await get_tree().process_frame
+	_tip.reset_size(); var r := by.get_global_rect(); _tip.global_position = Vector2(get_global_rect().position.x - _tip.size.x - 10, clampf(r.position.y - 20, 8, get_viewport_rect().size.y - _tip.size.y - 8))
+
+func _paint(b: Button, item: String, dim := false) -> void:
+	var c: Color = Style.DIM if item == "" else Loot.COLOR[Loot.rarity(item)]; b.icon = null if item == "" else _icons[Loot.kind(item)]; b.modulate.a = 0.25 if dim else 1.0
+	b.add_theme_stylebox_override("normal", Style.box(Style.SLOT.lerp(c, 0.0 if item == "" else 0.10), 5, c.darkened(0.15), 1 if item == "" else 2)); b.add_theme_stylebox_override("hover", Style.box(Style.SLOT.lerp(c, 0.25), 5, c.lightened(0.25), 2))
 
 func _fill() -> void:
-	for i in Bag.SIZE: _slots[i].icon = _icons.get(bag.slots[i])
-	_hands[0].icon = _icons.get(bag.main); _hands[1].icon = _icons.get(bag.off); _hands[1].modulate = Color(1, 1, 1, 0.4) if bag.main != "" and Bag.ITEMS[bag.main].hands == "both" else Color.WHITE
-
-func _label(t: String, size_: int) -> Label: var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", size_); l.add_theme_color_override("font_color", INK); return l
-
-func _box(c: Color, pad: int, edge: Color, wide: int) -> StyleBoxFlat: var s := StyleBoxFlat.new(); s.bg_color = c; s.set_content_margin_all(pad); s.border_color = edge; s.set_border_width_all(wide); return s
+	var t := _find.text.to_lower().strip_edges()
+	for i in Bag.SIZE: var it := bag.slots[i]; _paint(_slots[i], it, t != "" and not (it != "" and (Loot.title(it) + " " + Loot.RARITY[Loot.rarity(it)] + " " + " ".join(Loot.lines(it))).to_lower().contains(t)))
+	for w: String in PLACES:
+		var it: String = bag.get(w); _paint(_worn[w][0], it, w == "off" and bag.main != "" and Bag.hands_for(bag.main) == "both"); _worn[w][1].text = PLACES[w] if it == "" else Loot.title(it); _worn[w][1].add_theme_color_override("font_color", Style.SOFT if it == "" else Loot.COLOR[Loot.rarity(it)])
+	_count.text = "%d of %d free" % [bag.room(), Bag.SIZE]; _gold.text = "%d gold" % bag.gold; var s := Loot.sum(bag.worn()); var parts := []
+	for k: String in s: parts.append((Loot.STATS[k][0] as String) % s[k])
+	_sums.text = "" if parts.is_empty() else "%d bonuses worn" % parts.size(); _sums.tooltip_text = "\n".join(parts)
 
 func _slot(k: int) -> Button:
-	var b := Button.new(); b.custom_minimum_size = Vector2(k, k); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_stylebox_override("normal", _box(Color(0.78, 0.69, 0.53), 5, Color(0.55, 0.43, 0.29), 2)); b.add_theme_stylebox_override("hover", _box(Color(0.86, 0.77, 0.58), 5, Color(0.55, 0.18, 0.14), 3)); b.add_theme_stylebox_override("pressed", _box(Color(0.70, 0.60, 0.44), 5, Color(0.55, 0.18, 0.14), 3)); return b
+	var b := Button.new(); b.custom_minimum_size = Vector2(k, k); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.focus_mode = Control.FOCUS_NONE; b.add_theme_stylebox_override("pressed", Style.box(Style.DARK, 5, Style.GOLD, 2)); return b
 
 func _icon(item: String) -> Texture2D:
 	var v := SubViewport.new(); v.size = Vector2i(128, 128); v.transparent_bg = true; v.own_world_3d = true; v.render_target_update_mode = SubViewport.UPDATE_ONCE; add_child(v)
-	var n := Gear.make(item); v.add_child(n); var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; v.add_child(cam); cam.position = Vector3(0, 0, 3); cam.size = {"staff": 1.7, "sword": 1.05, "shield": 0.8}.get(item, 0.45)
+	var n := Gear.make(item); v.add_child(n); var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; v.add_child(cam); cam.position = Vector3(0, 0, 3); cam.size = {"staff": 1.7, "sword": 1.05, "shield": 0.8, "ring": 0.34, "charm": 0.42}.get(item, 0.45)
 	if item in ["staff", "sword"]: n.rotation.z = -0.75; n.position = Vector3(-0.12, -0.12, 0) if item == "staff" else Vector3(-0.2, -0.2, 0)
 	elif item == "shield": n.rotation.y = 0.3
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-35, 30, 0); sun.light_energy = 1.5; v.add_child(sun); var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color = Color(0.7, 0.7, 0.8); e.environment.ambient_light_energy = 0.7; v.add_child(e); return v.get_texture()

@@ -38,7 +38,7 @@ Every open idea is an issue in Linear, under the milestones `Jam version` and `A
 
 ### Godot test
 
-`land.gd` ground, `layout.gd` where things stand, `walker.gd` movement and `bag.gd` items are rules without graphics. `flow.gd` and `crowd.gd` steer the raiders. `fighter.gd` is health and mana, `bolts.gd` the missiles, `bars.gd` the bars. To change the raider: `python3 tools/bake_raider.py .` (needs `bpy`), then `godot --headless --path godot -s pack_raider.gd`. `tools/make_head.py` and `pack_head.gd` make the mage's head, `tools/make_sounds.py` every sound, `sounds.gd` plays them. `pack_nature.gd` turns the free nature pack into `nature/`, `kit.gd` loads it. `shape.gd` builds rocks and bushes, `hero_pose.gd` adjusts the free motions. Pictures: run with `-- shots=FOLDER only=meadow,camp clean`.
+`land.gd` ground, `layout.gd` where things stand, `walker.gd` movement and `bag.gd` items are rules without graphics. `flow.gd` and `crowd.gd` steer the raiders, `layout.gd` places their camps. `loot.gd` is every item, `spoils.gd` what falls, `waves.gd` sword slashes, `style.gd` the look of windows. `fighter.gd` is health and mana, `bolts.gd` the missiles, `bars.gd` the bars. To change the raider: `python3 tools/bake_raider.py .` (needs `bpy`), then `godot --headless --path godot -s pack_raider.gd`. `tools/make_head.py` and `pack_head.gd` make the mage's head, `tools/make_sounds.py` every sound, `sounds.gd` plays them. `pack_nature.gd` turns the free nature pack into `nature/`, `kit.gd` loads it. `shape.gd` builds rocks and bushes, `hero_pose.gd` adjusts the free motions. Pictures: run with `-- shots=FOLDER only=meadow,camp clean`.
 
 ### Starting a new session
 

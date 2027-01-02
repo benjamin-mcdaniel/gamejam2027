@@ -12,6 +12,8 @@ var goal := PackedVector3Array()
 var left := PackedFloat32Array()    ## Seconds it still has.
 var spark := PackedByteArray()
 var tint := PackedColorArray()
+var damage := Fighter.BOLT_DAMAGE
+var kind := "staff"                 ## Ember bursts, frost slows.
 var landed := PackedVector3Array()  ## Where they hit, for the sound.
 var rng := RandomNumberGenerator.new()
 
@@ -55,7 +57,7 @@ func step(dt: float) -> void:
 			elif p.distance_to(want) < 2.0: goal[i] = p + dir[i] * 30.0; want = goal[i]
 			dir[i] = dir[i].lerp((want - p).normalized(), minf(1.0, dt * (15.0 if who >= 0 else 5.0))).normalized(); p += dir[i] * SPEED * dt
 			who = crowd.nearest(p, 1.5)
-			if who >= 0: crowd.hurt(who, Fighter.BOLT_DAMAGE, dir[i]); landed.append(p); burst(p, tint[i]); gone = true
+			if who >= 0: _strike(who, p, dir[i]); landed.append(p); burst(p, tint[i]); gone = true
 			elif p.y < maxf(land.rough(p.x, p.z), Land.WATER) + 0.05: burst(p, tint[i]); gone = true
 			else:
 				for s: Vector3 in land.solids_near(p.x, p.z): if Vector2(p.x - s.x, p.z - s.y).length() < s.z * 0.8 and p.y < land.rough(s.x, s.y) + maxf(s.z, 6.0): gone = true
@@ -66,6 +68,12 @@ func step(dt: float) -> void:
 	for k in at.size():
 		var z := dir[k]; var x := z.cross(Vector3.UP if absf(z.y) < 0.95 else Vector3.RIGHT).normalized(); var size := 0.35 if spark[k] == 1 else 1.0
 		multimesh.set_instance_transform(k, Transform3D(Basis(x, z.cross(x), z).scaled_local(Vector3.ONE * size), at[k])); multimesh.set_instance_custom_data(k, tint[k])
+
+func _strike(who: int, p: Vector3, d: Vector3) -> void:
+	if kind == "ember":
+		for i in crowd.count: if i != who and crowd.doing[i] != Crowd.FLUNG and crowd.at[i].distance_squared_to(crowd.at[who]) < 4.4: crowd.hurt(i, damage * 0.35, d)
+	if kind == "frost": crowd.cold[who] = 3.5
+	crowd.hurt(who, damage, d)
 
 func _drop(i: int) -> void:
 	var z := at.size() - 1; at[i] = at[z]; dir[i] = dir[z]; goal[i] = goal[z]; left[i] = left[z]; spark[i] = spark[z]; tint[i] = tint[z]

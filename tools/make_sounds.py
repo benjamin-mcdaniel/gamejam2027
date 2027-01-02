@@ -60,7 +60,7 @@ def notes(seq, s, d=.9):
     for a, f in seq: y = bell(f, s - a, d); k = int(a * R); m = min(len(y), len(x) - k); x[k:k + m] += y[:m]
     return x
 save('fall', room(notes([(0, 146.8), (.25, 138.6), (.6, 110)], 2.5) + sweep(70 * np.exp(-T(2.5)) + 30) * env(2.5, .01, .8), 2.5, .4), .7)
-save('rise', room(notes([(0, 293.7), (.12, 440), (.24, 587.3), (.4, 880)], 1.8), 2, .4), .5); save('take', room(notes([(0, 880), (.07, 1318)], .7, .3), .8, .25), .4); save('click', bell(900, .08, .02), .25)
+save('rise', room(notes([(0, 293.7), (.12, 440), (.24, 587.3), (.4, 880)], 1.8), 2, .4), .5); save('take', room(notes([(0, 880), (.07, 1318)], .7, .3), .8, .25), .4); save('coin', room(notes([(0, 2093), (.05, 2637)], .35, .12), .3, .15), .35); save('click', bell(900, .08, .02), .25)
 save('win', room(notes([(0, 293.7), (.0, 440), (.25, 370), (.5, 587.3), (.5, 880), (.9, 1174)], 3, 1.4), 2.5, .4), .6)
 # Music: two parts with the same length and key. The second fades in over the first when a fight starts.
 BPM = 72; BEAT = 60 / BPM; BARS = 16; L = BARS * 4 * BEAT; N = int(L * R); hz = lambda m: 440 * 2 ** ((m - 69) / 12)
