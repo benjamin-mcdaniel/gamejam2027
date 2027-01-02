@@ -141,7 +141,7 @@ func _think(i: int, you: Vector3) -> void:
 			j = _next[j]
 	if not _hunts(i): _stroll(i, p, push); return
 	if far < REACH: doing[i] = STRIKE; vel[i] = push * 6.0 - to / maxf(far, 0.1) * maxf(0.0, 1.5 - far) * 3.0; return
-	if blocked and far < 30.0: doing[i] = STRIKE if far < REACH + 0.9 else IDLE; vel[i] = push * 7.0; return
+	if blocked and far < 30.0: doing[i] = STRIKE if far < REACH + 0.9 else IDLE; vel[i] = push * 8.0; return
 	var dir := to / far if far < 9.0 else flow.at(p.x, p.y)
 	if dir == Vector2.ZERO: dir = to / maxf(far, 0.1) if flow.is_open(p.x, p.y) else Vector2.ZERO
 	doing[i] = RUN

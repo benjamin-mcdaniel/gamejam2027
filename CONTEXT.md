@@ -15,7 +15,7 @@
 | Menu, test room, shared rooms, pipeline | MCD-235 | On `main`, tested |
 | scryer.gg page with email sign-up | MCD-242 | **Live** at https://scryer.gg. Sign-up page only; the game is a download (D-32). Shipped from `scryergg` by `_auto:deploy-site` |
 | View, painted look, movement, levitation | MCD-243 | On `main` (D-11 to D-14). Waiting for the owner to play it |
-| **Engine** | MCD-244 | Godot test built in `godot/`: hills, lake, movement, camp, bag, raiders, an aimed spell, numbered valleys. Third round of owner feedback built (D-61 to D-70). First combat built: health, mana, magic missile, bands of raiders, falling and standing up (C-18 to C-23). No clear yes on the engine itself yet (T-01). Then the three.js demo goes |
+| **Engine** | MCD-244 | Godot test built in `godot/`: hills, lake, movement, camp, bag, raiders, an aimed spell, numbered valleys. Third round of owner feedback built (D-61 to D-70). First combat built: health, mana, magic missile, bands of raiders, falling and standing up (C-18 to C-23). Free-pack trees are in (D-71), seven other things have looks to compare (T-05). No clear yes on the engine itself yet (T-01). Then the three.js demo goes |
 | The game itself | none yet | Approved as D-17 to D-70. **The jam version is D-42.** Starts once the engine is picked |
 
 ### Where things are
@@ -38,7 +38,7 @@ Every open idea is an issue in Linear, under the milestones `Jam version` and `A
 
 ### Godot test
 
-`land.gd` ground, `layout.gd` where things stand, `walker.gd` movement and `bag.gd` items are rules without graphics. `flow.gd` and `crowd.gd` steer the raiders. `fighter.gd` is health and mana, `bolts.gd` the missiles, `bars.gd` the bars. To change the raider: `python3 tools/bake_raider.py .` (needs `bpy`), then `godot --headless --path godot -s pack_raider.gd`. `shape.gd` builds trees and rocks, `hero_pose.gd` adjusts the free motions. Pictures: run with `-- shots=FOLDER only=meadow,camp clean`.
+`land.gd` ground, `layout.gd` where things stand, `walker.gd` movement and `bag.gd` items are rules without graphics. `flow.gd` and `crowd.gd` steer the raiders. `fighter.gd` is health and mana, `bolts.gd` the missiles, `bars.gd` the bars. To change the raider: `python3 tools/bake_raider.py .` (needs `bpy`), then `godot --headless --path godot -s pack_raider.gd`. `pack_nature.gd` turns the free nature pack into `nature/`, `kit.gd` loads it. `shape.gd` builds rocks and bushes, `hero_pose.gd` adjusts the free motions. Pictures: run with `-- shots=FOLDER only=meadow,camp clean`.
 
 ### Starting a new session
 

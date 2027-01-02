@@ -4,6 +4,9 @@ extends Node3D
 
 var land: Land
 var uses: Array[Dictionary] = []   ## at, text, gives, taken.
+var plain := Node3D.new()          ## Props made by code.
+var kit := Node3D.new()            ## The same props from a free pack.
+var _to: Node3D = self
 var _s := Shape.new()
 var _flames: Array[Node3D] = []
 var _light := OmniLight3D.new()
@@ -17,9 +20,9 @@ const IRON := Color(0.42, 0.42, 0.45)
 
 func _init(l: Land, plan: Layout) -> void:
 	land = l; position = Vector3(plan.camp.x, 0, plan.camp.y); rotation.y = plan.camp_turn
-	_mat.shader = load("res://plant.gdshader"); 
-	_tent(Vector3(-5.2, 0, -2.5), 0.9, RED); _tent(Vector3(-1.2, 0, -6.2), 0.1, CLOTH); _stable(Vector3(6.6, 0, -3.2), -0.75)
-	_fire(Vector3.ZERO)
+	_mat.shader = load("res://plant.gdshader"); add_child(plain); add_child(kit); _to = plain
+	_tent(Vector3(-5.2, 0, -2.5), 0.9, RED); _tent(Vector3(-1.2, 0, -6.2), 0.1, CLOTH); _to = self; _stable(Vector3(6.6, 0, -3.2), -0.75)
+	_fire(Vector3.ZERO); _to = plain
 	_part(Vector3(0.3, 0, 2.5), 1.45, func() -> void: _s._limb(Vector3(-1.2, 0.28, 0), Vector3(1.2, 0.28, 0), 0.28, 0.25, WOOD, 7); _ends(1.2, 0.28, 0.26), 0.9)
 	_part(Vector3(-2.5, 0, 0.8), 0.25, func() -> void: _s._limb(Vector3(-0.9, 0.26, 0), Vector3(0.9, 0.26, 0), 0.26, 0.23, WOOD, 7); _ends(0.9, 0.26, 0.24), 0.7)
 	_part(Vector3(3.0, 0, 4.9), 0.5, _cart, 1.3)
@@ -27,6 +30,9 @@ func _init(l: Land, plan: Layout) -> void:
 	_part(Vector3(3.1, 0, -5.4), 0.0, func() -> void: _barrel(Vector3.ZERO); _barrel(Vector3(0.75, 0, 0.35)), 0.9)
 	_part(Vector3(-5.0, 0, 1.6), -1.2, _rack, 0.7); _use(Vector3(-5.0, 0, 1.6), "Take the sword and shield", ["sword", "shield"]); _show_gear()
 	_part(Vector3(1.8, 0, -2.6), -0.4, _chest, 0.6); _use(Vector3(1.8, 0, -2.6), "Open the chest", ["ember", "frost"])
+	_to = self
+	for k: Array in [["tent", Vector3(-5.2, 0, -2.5), 0.9], ["tent", Vector3(-1.2, 0, -6.2), 0.1], ["logs", Vector3(0.3, 0, 2.5), 1.45], ["sack", Vector3(-2.5, 0, 0.8), 0.25], ["cart", Vector3(3.0, 0, 4.9), 2.0], ["crates", Vector3(-3.2, 0, 3.6), 0.4], ["barrels", Vector3(3.1, 0, -5.4), 0.0], ["barrel", Vector3(4.2, 0, -5.0), 0.0], ["rack", Vector3(-5.0, 0, 1.6), -1.2], ["chest", Vector3(1.8, 0, -2.6), -0.4]]:
+		var mi := MeshInstance3D.new(); mi.mesh = Kit.mesh(k[0]); mi.position = _floor(k[1]); mi.rotation.y = k[2]; kit.add_child(mi)
 	_part(Vector3(-7.6, 0, 5.2), 0.0, _banner, 0.3); _part(Vector3(7.8, 0, 5.4), 0.0, _banner, 0.3)
 	_light.light_color = Color(1, 0.58, 0.25); _light.omni_range = 8.5; _light.omni_attenuation = 1.4; add_child(_light); _light.position = _floor(Vector3.ZERO) + Vector3.UP * 1.2
 
@@ -39,7 +45,7 @@ func _use(p: Vector3, text: String, gives: Array) -> void:
 
 func _part(p: Vector3, turn: float, build: Callable, solid := 0.0) -> MeshInstance3D:
 	_s.st = SurfaceTool.new(); _s.st.begin(Mesh.PRIMITIVE_TRIANGLES); build.call()
-	var mi := MeshInstance3D.new(); mi.mesh = _s.st.commit(); mi.material_override = _mat; mi.position = _floor(p); mi.rotation.y = turn; add_child(mi)
+	var mi := MeshInstance3D.new(); mi.mesh = _s.st.commit(); mi.material_override = _mat; mi.position = _floor(p); mi.rotation.y = turn; _to.add_child(mi)
 	if solid > 0.0: var q := position + p.rotated(Vector3.UP, rotation.y); land.add_solid(q.x, q.z, solid)
 	return mi
 

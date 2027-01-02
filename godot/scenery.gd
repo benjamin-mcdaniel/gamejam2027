@@ -1,6 +1,12 @@
 class_name Scenery
 extends Node3D
-## Draws the valley: low-poly ground, water, trees, rocks and grass. All made by code.
+## Draws the valley. Ground, water and sky are made by code, trees are free Quaternius models.
+## Some things have two or three looks to compare. Keys 1 to 7 swap them while you play.
+
+const LOOKS := [["grass", "Grass", ["ours", "free pack", "free pack, wild"]], ["flower", "Flowers", ["ours", "free pack"]], ["bush", "Bushes", ["ours", "free pack"]], ["rock", "Rocks", ["ours", "free pack"]], ["floor", "Forest floor", ["bare", "ferns and mushrooms"]], ["ground", "Ground", ["flat color", "with grain"]], ["camp", "Camp", ["ours", "free pack"]]]
+static var look := {}                  ## Which look is showing, kept when you change valleys.
+var _sets := {}                        ## Name and number: the node that holds that look.
+var _into: Node3D = self
 
 var land: Land
 var layout: Layout
@@ -10,7 +16,16 @@ var rng := RandomNumberGenerator.new()
 func build(l: Land) -> void:
 	land = l; layout = Layout.new(l); rng.seed = 11
 	add_child(SkyLife.new(land))
-	_sky(); _ground(); _water(); _stuff(); _grass(); camp = Camp.new(land, layout); add_child(camp)
+	_sky(); _ground(); _water(); _stuff(); _grass(); camp = Camp.new(land, layout); add_child(camp); _floor()
+	_sets["camp0"] = camp.plain; _sets["camp1"] = camp.kit
+
+func _hold(name_: String, which: int) -> void:
+	var k := name_ + str(which)
+	if not _sets.has(k): _sets[k] = Node3D.new(); add_child(_sets[k])
+	_into = _sets[k]
+
+func show_look() -> void: for l: Array in LOOKS: for i in l[2].size(): if _sets.has(l[0] + str(i)): _sets[l[0] + str(i)].visible = i == look.get(l[0], 0)
+func swap(i: int) -> String: var l: Array = LOOKS[i]; look[l[0]] = (look.get(l[0], 0) + 1) % l[2].size(); show_look(); return "%s: %s, %s" % [l[1], "ABC"[look[l[0]]], l[2][look[l[0]]]]
 
 func _sky() -> void:
 	var mat := ProceduralSkyMaterial.new()
@@ -43,6 +58,7 @@ func ground_color(x: float, z: float, h: float, up: float) -> Color:
 
 func _ground() -> void:
 	var mat := StandardMaterial3D.new(); mat.vertex_color_use_as_albedo = true; mat.vertex_color_is_srgb = true; mat.roughness = 1.0; mat.metallic_specular = 0.1
+	var grain := ShaderMaterial.new(); grain.shader = load("res://ground.gdshader"); for t: String in ["turf", "dirt", "stone"]: grain.set_shader_parameter(t, load("res://nature/%s.webp" % t))
 	var size := 2.5; var per := 24; var chunks := int(Land.HALF * 2 / (size * per))
 	for cx in chunks:
 		for cz in chunks:
@@ -60,10 +76,11 @@ func _ground() -> void:
 						var nrm: Vector3 = (t[2] - t[0]).cross(t[1] - t[0]).normalized(); var m: Vector3 = (t[0] + t[1] + t[2]) / 3.0
 						var col := ground_color(m.x, m.z, m.y, nrm.y); var k := 0.94 + rng.randf() * 0.12
 						for v: Vector3 in t: st.set_normal(nrm); st.set_color(Color(col.r * k, col.g * k, col.b * k)); st.add_vertex(v)
-			_show(st.commit(), mat)
+			var piece := st.commit(); _hold("ground", 0); _show(piece, mat); _hold("ground", 1); _show(piece, grain)
+	_into = self
 
 func _show(mesh: Mesh, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.material_override = mat; add_child(mi); return mi
+	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.material_override = mat; _into.add_child(mi); return mi
 
 func _water() -> void:
 	var pm := PlaneMesh.new(); pm.size = Vector2(Land.HALF * 2, Land.HALF * 2); pm.subdivide_width = 200; pm.subdivide_depth = 200
@@ -87,7 +104,7 @@ func _many(mesh: Mesh, places: Array, mat: Material, near := 0.0, far := 0.0, sh
 		var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = mat; n.position = mid
 		n.visibility_range_begin = near; n.visibility_range_end = far
 		if not shadow: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(n)
+		_into.add_child(n)
 
 func _stuff() -> void:
 	var mat := ShaderMaterial.new(); mat.shader = load("res://plant.gdshader"); var stone := ShaderMaterial.new(); stone.shader = load("res://rock.gdshader"); var shape := Shape.new(); var groups := {}
@@ -97,14 +114,40 @@ func _stuff() -> void:
 		groups[k][0].append(Transform3D(Basis.from_euler(t.turn) * Basis.from_scale(t.size), t.at)); groups[k][1].append(Shape.tint(t.kind, t.tint, rng))
 	for k: String in groups:
 		var g: Array = groups[k]; var kind: String = g[2]
-		if Layout.KINDS.has(kind): _many(shape.make(kind, g[3], 1), g[0], mat, 0.0, 95.0, true, g[1], 36.0); _many(shape.make(kind, g[3], 0), g[0], mat, 95.0, 0.0, false, g[1], 36.0)
-		elif kind == "rock": _many(shape.make(kind, g[3]), g[0], stone, 0.0, 0.0, true, g[1])
-		elif kind == "bush": _many(shape.make(kind, g[3], 1), g[0], mat, 0.0, 45.0, true, g[1], 28.0); _many(shape.make(kind, g[3], 0), g[0], mat, 45.0, 210.0, false, g[1], 28.0)
+		if Layout.KINDS.has(kind):
+			var n := kind + str(g[3]); var sunk := []
+			for t: Transform3D in g[0]: sunk.append(t.translated(Vector3.DOWN * 0.35 * t.basis.y.length()))
+			_many(Kit.mesh(n, 0), sunk, null, 0.0, 48.0, true, g[1], 30.0); _many(Kit.mesh(n, 1), sunk, null, 48.0, 115.0, true, g[1], 30.0); _many(Kit.mesh(n, 2), sunk, null, 115.0, 0.0, false, g[1], 30.0)
+		elif kind == "rock":
+			_hold("rock", 0); _many(shape.make(kind, g[3]), g[0], stone, 0.0, 0.0, true, g[1]); _hold("rock", 1); var two := [[], []]
+			for t: Transform3D in g[0]: var r := t.basis.x.length(); two[1 if r > 2.4 else 0].append(Transform3D(Basis.from_euler(Vector3(sin(r * 50.0) * 0.18, r * 90.0, sin(r * 70.0) * 0.18)).scaled(Vector3.ONE * r * 1.05), t.origin + Vector3.DOWN * r * 0.15))
+			for b in 2: if not two[b].is_empty(): var n := "rock%d" % (g[3] % 4 if b == 0 else 4 + g[3] % 2); _many(Kit.mesh(n, 0), two[b], null, 0.0, 70.0 if b == 0 else 130.0); _many(Kit.mesh(n, 1), two[b], null, 70.0 if b == 0 else 130.0, 0.0, false)
+		elif kind == "bush":
+			_hold("bush", 0); _many(shape.make(kind, g[3], 1), g[0], mat, 0.0, 45.0, true, g[1], 28.0); _many(shape.make(kind, g[3], 0), g[0], mat, 45.0, 210.0, false, g[1], 28.0)
+			_hold("bush", 1); var big := []; for t: Transform3D in g[0]: big.append(Transform3D(t.basis * 1.3, t.origin))
+			_many(Kit.mesh("bush%d" % g[3], 0), big, null, 0.0, 42.0, true, g[1], 28.0); _many(Kit.mesh("bush%d" % g[3], 1), big, null, 42.0, 210.0, false, g[1], 28.0)
 		else: _many(shape.make(kind, g[3]), g[0], mat, 0.0, 140.0, true, g[1])
-	var spots := []; var tints := []
-	for f: Dictionary in layout.flowers: spots.append(Transform3D(Basis(Vector3.UP, f.turn).scaled(Vector3.ONE * f.size), f.at)); tints.append(Shape.tint("flower", f.tint, rng))
+		_into = self
+	var spots := []; var tints := []; var kinds := [[], [], [], [], []]
+	for f: Dictionary in layout.flowers: spots.append(Transform3D(Basis(Vector3.UP, f.turn).scaled(Vector3.ONE * f.size), f.at)); tints.append(Shape.tint("flower", f.tint, rng)); kinds[f.tint].append(spots[-1])
 	var fm := ShaderMaterial.new(); fm.shader = load("res://flower.gdshader")
-	_many(shape.make("flower", 0), spots, fm, 0.0, 80.0, false, tints, 24.0)
+	_hold("flower", 0); _many(shape.make("flower", 0), spots, fm, 0.0, 80.0, false, tints, 24.0); _hold("flower", 1)
+	for i in 5: if not kinds[i].is_empty(): _many(Kit.mesh("flower%d" % i, 0), kinds[i], null, 0.0, 36.0, false, [], 24.0); _many(Kit.mesh("flower%d" % i, 1), kinds[i], null, 36.0, 80.0, false, [], 24.0)
+	_into = self
+
+## Ferns, leafy plants, clover and mushrooms in the shade of the woods.
+func _floor() -> void:
+	var r := RandomNumberGenerator.new(); r.seed = 23; var spots := [[], [], [], [], [], [], [], []]
+	for g in layout.groves:
+		for k in int(g.z * 4.5):
+			var mid := Vector2(g.x, g.y) + Vector2.from_angle(r.randf() * TAU) * sqrt(r.randf()) * g.z * 1.1; var what: int = [0, 1, 2, 3, 4, 5, 6, 7][r.randi() % 8]
+			for n in r.randi_range(2, 6):
+				var p := mid + Vector2(r.randfn(), r.randfn()) * 1.6; var h := land.height(p.x, p.y); var free := h > 1.6 and land.normal(p.x, p.y).y > 0.78
+				for s: Vector3 in land.solids_near(p.x, p.y): if Vector2(s.x, s.y).distance_to(p) < s.z + 0.2: free = false
+				if free: spots[what].append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.7, 1.35)), Vector3(p.x, h - 0.03, p.y)))
+	_hold("floor", 1)
+	for i in 8: if not spots[i].is_empty(): _many(Kit.mesh("floor%d" % i), spots[i], null, 0.0, 62.0, i < 3, [], 24.0)
+	_into = self
 
 func _grass() -> void:
 	var mat := ShaderMaterial.new(); mat.shader = load("res://grass.gdshader")
@@ -122,4 +165,9 @@ func _grass() -> void:
 		if h < 1.5 or h > 40.0 or Vector2(x, z).distance_to(layout.camp) < 7.5 or land.normal(x, z).y < 0.8: continue
 		var k := rng.randf_range(0.6, 1.1) + 0.5 * smoothstep(0.1, 0.4, lush)
 		places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k, k)), Vector3(x, h - 0.04, z)))
-	_many(tuft, places, mat, 0.0, 78.0, false, [], 24.0)
+	_hold("grass", 0); _many(tuft, places, mat, 0.0, 78.0, false, [], 24.0)
+	for which in 2:
+		var sorts := [[], [], []]; _hold("grass", which + 1)
+		for i in places.size(): sorts[[0, 0, 1, 1, 2][i % 5]].append(places[i])
+		for i in 3: var n: String = [["grass0", "grass1", "grass2"], ["grass1", "wild0", "wild2"]][which][i]; var far: float = [30.0, 22.0][which]; _many(Kit.mesh(n, 0), sorts[i], null, 0.0, far, false, [], 24.0); _many(Kit.mesh(n, 1), sorts[i], null, far, 78.0, false, [], 24.0)
+	_into = self

@@ -86,6 +86,7 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-68 | Four or five rocks, resized, turned and sunk so none look the same. Rock barriers are irregular: a giant with small ones around it, a loose patch, or a cliff face | Owner by voice, Jan 1: "4 or 5 rocks. And then you can resize and re-angle them" |
 | D-69 | Every valley comes from a number, so the same one can be played again | Owner by voice, Jan 1: "some seed. That can regenerate basically the same world each time" |
 | D-70 | Thin, wispy clouds. Two or three kinds of birds at different heights that fly from place to place. Visible fish. Nothing in this world is a square. Replaces the blocky clouds in D-54 | Owner by voice, Jan 1: "flat, wispy"; "Nothing in this world should be a square" |
+| D-71 | Trees: the free Quaternius nature pack (option B in T-04) | Owner, Jan 1: "B for trees" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -124,6 +125,7 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | P-14 | Map values are in-game money only, with no cash trading | Claude's caution. The owner's dollar figures described CS:GO skins |
 | P-15 | Friends who enter an area together share one run. Separate runs each lower its value | Claude's answer to the open question about copies. Asked Dec 31, not answered yet |
 | P-16 | The map screen looks like ink on paper, unlike the painted world | Claude's idea from the style test in `art-options.md` |
+| P-17 | Every map gets a small made-up history: a realm, a ruler, a villain, a past event and a kind of magic that decide what you meet there. Made from a seed, no AI while playing. Options in `lore-options.md` | Owner, Jan 1: "we need probably a set generator for like magic systems and or history". How it works is Claude's proposal |
 
 ## Tooling choices
 
@@ -133,7 +135,8 @@ Not game concepts. The owner asked Claude to pick.
 | --- | --- | --- |
 | T-01 (was P-02) | **Open.** Claude proposes Godot. The owner approved a small test (Jan 1: "Yeah, that sounds good"), now in `godot/`. He decides after playing it, best on a laptop with Intel built-in graphics | `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
-| T-04 | **Open.** Tree style. A: ours, made by code (in the game now). B: Quaternius nature pack, free. C: EZ-Tree generator, free, realistic, about 20,000 triangles a tree. Or single special trees from an AI tool such as Meshy or Tripo. Claude suggests A for the woods | Comparison picture, Jan 1 |
+| T-04 | **Decided: B** (D-71). |  |
+| T-05 | **Open.** Side-by-side looks for grass, flowers, bushes, rocks, forest floor, ground and camp. Keys 1 to 7 swap them in the test build. Claude suggests the free pack for all except the camp, and B for the ground | Owner, Jan 1: "can you give me some more a /b tests?" |
 | T-03 | **Player: Claude picks Quaternius, free version, waiting for the files.** Universal Base Characters (male and female, real faces, one hairstyle each) and Modular Character Outfits - Fantasy (ranger and peasant). CC0, made for the same skeleton as our motions. The cloud workspace cannot reach itch.io, so the owner downloads two zips. The $20 outfit version adds wizard, knight, noble and more. Demons and other enemies are still open | quaternius.itch.io, read Jan 1 |
 
 ## Chosen by Claude on the owner's behalf
@@ -164,6 +167,8 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | C-21 | 12 bands of 22 to 48 raiders, about 400 a valley. They notice you at 27 yards and give up at 78 | Low |
 | C-22 | No blocking or dodging. Surrounded, you last about 5 seconds. Health returns after 5 seconds without a hit | Low |
 | C-23 | When you fall you stand up at the start of the valley. Beaten raiders stay beaten and nothing is lost | Low |
+| C-24 | Which tree model stands for which kind: pack pines, birches and common trees, twisted trees as red maples, TallThick as the giants | Low |
+| C-25 | Trees have three levels of detail, the far ones with a tenth of the leaves | Low |
 | C-11 | The engine test also holds up to 3,000 simple raiders and one channeled spell, because D-44 makes crowds the hardest thing to draw. Both are stand-ins | Low |
 
 ## Rejected

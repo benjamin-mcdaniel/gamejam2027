@@ -2,8 +2,8 @@ class_name Layout
 extends RefCounted
 ## Decides where everything in the valley stands, from the seed. No graphics, so tests can prove you can get around.
 
-## Trunk radius and room between trunks, in yards, after real woods.
-const KINDS := {"oak": [0.85, 9.5], "maple": [0.55, 7.0], "birch": [0.30, 4.2], "pine": [0.55, 5.5], "sequoia": [2.3, 13.0]}
+## Trunk radius and room between trunks, in yards, after the tree models.
+const KINDS := {"oak": [1.0, 9.5], "maple": [0.85, 8.0], "birch": [0.30, 4.6], "pine": [0.48, 5.8], "sequoia": [2.5, 14.0]}
 const COMMON := ["oak", "maple", "birch", "pine"]
 var land: Land
 var rng := RandomNumberGenerator.new()

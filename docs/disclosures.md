@@ -15,6 +15,9 @@ Updated with every commit that adds either. The jam entry form and Steam both as
 | --- | --- | --- |
 | Staff, sword and shield from Adventurers 1.0, Kay Lousberg (KayKit) | CC0 1.0 | `godot/gear`: items in hand in the engine test |
 | Raider body and motions, baked from the Universal Animation Library (Quaternius) with armor made by code | CC0 1.0 | `godot/raider`, made by `tools/bake_raider.py` |
+| Trees, and test looks for grass, flowers, bushes, rocks and forest plants: Stylized Nature MegaKit, Quaternius | CC0 1.0 | `godot/nature`, made by `godot/pack_nature.gd` |
+| Test looks for the camp: Medieval Hexagon and Dungeon Remastered, Kay Lousberg (KayKit) | CC0 1.0 | `godot/nature` |
+| Ground grain: Ground037, Ground067 and Rock030, ambientCG | CC0 1.0 | `godot/nature` |
 | Godot Engine 4.8 | MIT | The engine test |
 | Universal Animation Library (Standard), Quaternius | CC0 1.0 | `godot/model`: body and motions in the engine test |
 | three.js | MIT | 3D scenes |
@@ -23,4 +26,4 @@ Updated with every commit that adds either. The jam entry form and Steam both as
 | Ground, rock and bark textures, ambientCG | CC0 1.0 | `public/textures`, fetched from ambientcg.com on January 1. Not used yet |
 | Universal Animation Library (Standard), Quaternius | CC0 1.0 | `public/models/body.glb`: walk, run, jump, spell and other motions. Not used yet |
 
-Apart from the three items above, no art kits are in the build. No music or sounds yet.
+Apart from the items above, no art kits are in the build. No music or sounds yet.

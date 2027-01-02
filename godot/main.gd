@@ -14,6 +14,8 @@ var nova := Nova.new()
 var bolts := Bolts.new()
 var me := Fighter.new()
 var bars := Bars.new()
+var _told := ""       ## Which look you just swapped to.
+var _tell := 0.0
 var _charging := false
 var _seen := 0
 var _raiders := 0
@@ -50,7 +52,7 @@ func _warm_up() -> void:
 	for i in 4: crowd.put(ahead + Vector3(i, 0, 0)); crowd.doing[i] = i
 	hero.pose.lift = 1.0
 	for i in 10: nova.show_all(ahead); hero._halo.set_shader_parameter("strength", 1.0); hero.halo.show(); hero.hold(["staff", "sword", "ember"][i % 3], ["", "shield", "frost"][i % 3]); crowd.multimesh.visible_instance_count = 4; bolts.burst(ahead, Color.WHITE); crowd.step(walker.pos, 0.001); bolts.step(0.001); await get_tree().process_frame
-	crowd.clear(); nova.rest(); bolts.step(9.0); crowd.settle((get_child(0) as Scenery).layout); _raiders = crowd.count; hero.pose.lift = 0.0; hero.hold(bag.main, bag.off); cover.hide(); set_process(true)
+	crowd.clear(); nova.rest(); bolts.step(9.0); crowd.settle((get_child(0) as Scenery).layout); _raiders = crowd.count; hero.pose.lift = 0.0; hero.hold(bag.main, bag.off); (get_child(0) as Scenery).show_look(); cover.hide(); set_process(true)
 
 func _interface() -> void:
 	var ui := CanvasLayer.new(); add_child(ui)
@@ -65,7 +67,7 @@ func _interface() -> void:
 	for l: Label in [info, help, prompt]: l.add_theme_font_size_override("font_size", 18); l.add_theme_constant_override("outline_size", 6); l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	var box := VBoxContainer.new(); box.custom_minimum_size.x = 360; box.add_theme_constant_override("separation", 10); panel.add_child(box)
 	var title := Label.new(); title.text = "Settings"; title.add_theme_font_size_override("font_size", 28); box.add_child(title)
-	var keys := Label.new(); keys.text = "W S   run and step back\nA D   strafe\nMouse   turn. Hold the right button to only look\nLeft button   magic missile, hold to keep casting\nWheel   zoom\nSpace   jump, also while levitating\nF   levitate        R or middle mouse   keep running\nE   use        B or I   bag\nG   hold to charge the big spell where you look, let go to cast\nT   test: bring 500 more raiders"; box.add_child(keys)
+	var keys := Label.new(); keys.text = "W S   run and step back\nA D   strafe\nMouse   turn. Hold the right button to only look\nLeft button   magic missile, hold to keep casting\nWheel   zoom\nSpace   jump, also while levitating\nF   levitate        R or middle mouse   keep running\nE   use        B or I   bag\nG   hold to charge the big spell where you look, let go to cast\nT   test: bring 500 more raiders\n\nCompare looks: 1 grass   2 flowers   3 bushes   4 rocks\n5 forest floor   6 ground   7 camp"; box.add_child(keys)
 	var here := Label.new(); here.text = "Valley %d. The same number always makes the same valley." % valley; box.add_child(here)
 	var row := HBoxContainer.new(); box.add_child(row); var number := SpinBox.new(); number.min_value = 1; number.max_value = 999999; number.value = valley; row.add_child(number)
 	var go := Button.new(); go.text = "Open this valley"; go.pressed.connect(func() -> void: _travel(int(number.value))); row.add_child(go); var any := Button.new(); any.text = "Random"; any.pressed.connect(func() -> void: _travel(randi_range(1, 999999))); row.add_child(any)
@@ -88,6 +90,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_F: mount_pressed = true
 			KEY_T: var had := crowd.count; crowd.add(500, walker.pos); _raiders += crowd.count - had
 			KEY_R: auto_run = not auto_run
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7: _told = (get_child(0) as Scenery).swap(e.physical_keycode - KEY_1); _tell = 4.0
 			KEY_W, KEY_S, KEY_UP, KEY_DOWN: auto_run = false
 			KEY_E:
 				if me.dead(): _stand_up()
@@ -128,7 +131,7 @@ func _use() -> void:
 
 func _process(dt: float) -> void:
 	var on := func(k: Key) -> float: return 1.0 if Input.is_physical_key_pressed(k) and not _busy() and not me.dead() else 0.0
-	var u := _near(); prompt.text = "" if u.is_empty() or _busy() else "E   " + u.text
+	var u := _near(); _tell -= dt; prompt.text = _told if _tell > 0.0 else "" if u.is_empty() or _busy() else "E   " + u.text
 	var fwd: float = clampf(on.call(KEY_W) + on.call(KEY_UP) + float(auto_run), 0, 1) - maxf(on.call(KEY_S), on.call(KEY_DOWN))
 	var side: float = on.call(KEY_D) - on.call(KEY_A)
 	_fight(on.call(KEY_G) > 0, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, dt)
@@ -179,7 +182,7 @@ func advance(fwd: float, side: float, turn: float, jump: bool, dt: float) -> voi
 	for i in range(1, 25):
 		var p := head + out * distance * i / 24.0
 		var hit := p.y < maxf(land.surface(p.x, p.z), Land.WATER) + 0.35
-		for s: Vector3 in land.solids_near(p.x, p.z): if s.z > 0.6 and Vector2(p.x - s.x, p.z - s.y).length() < s.z * 0.9 and p.y < land.rough(s.x, s.y) + maxf(s.z * 1.1, 1.0) + (14.0 if s.z < 3.2 else 0.0): hit = true
+		for s: Vector3 in land.solids_near(p.x, p.z): if s.z > 0.35 and Vector2(p.x - s.x, p.z - s.y).length() < (s.z * 1.25 + 0.55 if s.z < 3.2 else s.z * 0.9) and p.y < land.rough(s.x, s.y) + maxf(s.z * 1.1, 1.0) + (14.0 if s.z < 3.2 else 0.0): hit = true
 		if hit: far = maxf(1.0, distance * (i - 1) / 24.0); break
 	camera.position = head + out * far
 	camera.look_at(head)
@@ -197,13 +200,14 @@ func _shots(folder: String) -> void:
 	var grove := plan.groves; var w1 := Vector3(grove[0].x, 0, grove[0].y); var g1 := w1
 	for t: Dictionary in plan.things: if t.kind == "sequoia": g1 = Vector3(t.at.x, 0, t.at.z); break
 	var list := [["meadow", Vector3(0, 0, 4), -0.6, 1, 0, 0.16, 6.0, 0, "staff", ""], ["close", Vector3(0, 0, 4), 2.3, 0, 0, 0.08, 2.9, 2.75, "staff", ""], ["sword", Vector3(0, 0, 4), 2.3, 0, 0, 0.08, 2.9, 2.75, "sword", "shield"], ["spells", Vector3(0, 0, 4), 2.3, 0, 0, 0.08, 2.9, 2.75, "ember", "frost"], ["levitate", Vector3(4, 0, 10), -0.8, 1, 0, 0.1, 4.2, 1.1, "staff", ""], ["hover", Vector3(0, 0, 4), 2.3, 0, 0, 0.12, 3.6, 2.5, "", ""], ["run", Vector3(0, 0, 4), -0.6, 1, 0, 0.08, 3.2, 1.6, "staff", ""], ["runsword", Vector3(0, 0, 4), -0.6, 1, 0, 0.08, 3.2, 2.5, "sword", "shield"],
-		["camp", c + Vector3(0, 0, 11).rotated(Vector3.UP, camp.rotation.y), camp.rotation.y, 0, 0, 0.3, 9.0, 0, "staff", ""], ["stable", c + Vector3(1, 0, 4).rotated(Vector3.UP, camp.rotation.y), camp.rotation.y - 0.8, 0, 0, 0.16, 5.0, 0, "staff", ""], ["bramble", b + Vector3(0, 0, 5), 0.0, 0, 0, 0.3, 6.0, 0, "staff", ""], ["beach", d + Vector3(3, 0, 3), face.call(d + Vector3(3, 0, 3), d), 0, 0, 0.35, 6.0, 0, "staff", ""], ["swim", Vector3(36, 0, -58), -0.5, 1, 0, 0.3, 5.0, 0, "staff", ""], ["hills", Vector3(-70, 0, 60), 2.4, 1, 0, 0.10, 8.0, 0, "staff", ""], ["sun", Vector3(20, 0, 30), 2.6, 1, 0, -0.12, 7.0, 0, "staff", ""], ["woods", w1 + Vector3(0, 0, grove[0].z * 0.6), 0.3, 1, 0, 0.0, 7.0, 0, "staff", ""], ["giants", g1 * 0.45, face.call(g1 * 0.45, g1), 0, 0, -0.12, 7.0, 0, "staff", ""], ["fish", pool + Vector3(0, 0, 2.5), 0.0, 0, 0, 1.0, 5.0, 0, "staff", ""], ["edge", Vector3(0, 0, -150), 0.0, 1, 0, 0.05, 8.0, 0, "staff", ""], ["over", Vector3(30, 0, 70), 0.3, 0, 0, 0.5, 20.0, 0, "staff", ""]]
+		["camp", c + Vector3(0, 0, 11).rotated(Vector3.UP, camp.rotation.y), camp.rotation.y, 0, 0, 0.3, 9.0, 0, "staff", ""], ["stable", c + Vector3(1, 0, 4).rotated(Vector3.UP, camp.rotation.y), camp.rotation.y - 0.8, 0, 0, 0.16, 5.0, 0, "staff", ""], ["bramble", b + Vector3(0, 0, 5), 0.0, 0, 0, 0.3, 6.0, 0, "staff", ""], ["beach", d + Vector3(3, 0, 3), face.call(d + Vector3(3, 0, 3), d), 0, 0, 0.35, 6.0, 0, "staff", ""], ["swim", Vector3(36, 0, -58), -0.5, 1, 0, 0.3, 5.0, 0, "staff", ""], ["hills", Vector3(-70, 0, 60), 2.4, 1, 0, 0.10, 8.0, 0, "staff", ""], ["sun", Vector3(20, 0, 30), 2.6, 1, 0, -0.12, 7.0, 0, "staff", ""], ["woods", w1 + Vector3(0, 0, grove[0].z * 0.6), 0.3, 1, 0, 0.0, 7.0, 0, "staff", ""], ["giants", g1 + Vector3(0, 0, 42), 0.0, 0, 0, -0.12, 7.0, 0, "staff", ""], ["fish", pool + Vector3(0, 0, 2.5), 0.0, 0, 0, 1.0, 5.0, 0, "staff", ""], ["edge", Vector3(0, 0, -150), 0.0, 1, 0, 0.05, 8.0, 0, "staff", ""], ["over", Vector3(30, 0, 70), 0.3, 0, 0, 0.5, 20.0, 0, "staff", ""]]
 	var only := ""
 	for a in OS.get_cmdline_user_args(): if a.begins_with("only="): only = a.substr(5)
 	for s: Array in list:
 		if only != "" and not (s[0] in only.split(",")): continue
 		var p: Vector3 = s[1]; walker.vel = Vector2.ZERO; walker.pos = Vector3(p.x, maxf(land.surface(p.x, p.z), -1.35), p.z); walker.facing = s[2]; hero.heading = s[2]; walker.mounted = s[0] in ["levitate", "hover", "hills"]; walker.grounded = true; walker.rise = 0.0; pitch = s[5]; distance = s[6]; bag.main = s[8]; bag.off = s[9]; bag.changed.emit(); lock_camera = false; yaw = s[7]
 		await _frames(50, s[3], s[4], false); await _save(folder, s[0])
+	if "looks" in only.split(","): await _looks(folder)
 	if only == "" or "bag" in only.split(","):
 		for i in ["sword", "shield", "ember", "frost"]: bag.add(i)
 		bag_view.show(); await _frames(4, 0, 0, false); await _save(folder, "bag"); bag_view.hide(); panel.show(); await _frames(4, 0, 0, false); await _save(folder, "menu"); panel.hide()
@@ -214,6 +218,7 @@ func _shots(folder: String) -> void:
 				var o: Vector2 = group.at + Vector2.from_angle(k * TAU / 24) * 28.0; var rough := 0.0
 				if not crowd.flow.is_open(o.x, o.y): continue
 				for q in 15: var l: Vector2 = o.lerp(group.at, q / 10.0); rough += absf(land.surface(l.x, l.y) - land.surface(o.x, o.y)) + (0.0 if crowd.flow.is_open(l.x, l.y) else 8.0)
+				for s: Vector3 in land.solids_near(o.x, o.y): if Vector2(s.x, s.y).distance_to(o) < 9.0: rough += 30.0
 				if rough < best: best = rough; stand = Vector3(o.x, 0, o.y); foe = group
 		walker.pos = Vector3(stand.x, land.surface(stand.x, stand.z), stand.z); walker.facing = atan2(stand.x - foe.at.x, stand.z - foe.at.y); yaw = 0.0; pitch = 0.2; distance = 7.0; await _frames(20, 0, 0, false); await _save(folder, "band")
 		foe.angry = true; await _frames(60, 0, 0, false, true); await _save(folder, "missile"); await _frames(50, 0, 0, true); await _save(folder, "channel"); await _frames(8, 0, 0, false); await _save(folder, "nuke")
@@ -222,6 +227,32 @@ func _shots(folder: String) -> void:
 		walker.mounted = false; walker.pos = Vector3(0, land.surface(0, 4), 4); walker.facing = -0.6; yaw = 0; pitch = 0.2; distance = 9; crowd.add(700, walker.pos)
 		await _frames(200, 0, 0, false); await _save(folder, "charge")
 	get_tree().quit()
+
+## The same view once for every look.
+func _looks(folder: String) -> void:
+	crowd.clear(); crowd.bands.clear(); var s: Scenery = get_child(0); var c := camp.position; var plan := s.layout; var woods := Vector3.INF; var rock := Vector3.INF; var bush := Vector3.INF; var bloom := Vector3.INF; var crowded := 0
+	# Open, sunny places, so the light is the same for everything.
+	var clear := func(p: Vector3, r: float) -> bool:
+		for t: Dictionary in plan.things: if Layout.KINDS.has(t.kind) and t.size.y > 0.4 and Vector2(t.at.x - p.x, t.at.z - p.z).length() < r: return false
+		return true
+	for t: Dictionary in plan.things:
+		if t.kind == "rock" and t.size.x > 2.6 and (t.at as Vector3).length() < rock.length() and clear.call(t.at, 15.0): rock = t.at
+		if t.kind == "birch" and t.size.y > 0.7 and (t.at as Vector3).length() < woods.length() and not clear.call(t.at + Vector3(0, 0, -7), 5.0): woods = t.at
+	for f: Array in [["bush", plan.things.filter(func(t: Dictionary) -> bool: return t.kind == "bush")], ["flower", plan.flowers]]:
+		crowded = 0
+		for i in range(0, f[1].size(), 9):
+			var n := 0
+			for o: Dictionary in f[1]: if (o.at as Vector3).distance_to(f[1][i].at) < 5.0: n += 1
+			if n > crowded and land.edge_at(f[1][i].at.x, f[1][i].at.z) < 150.0 and clear.call(f[1][i].at, 13.0 if f[0] == "flower" else 9.0):
+				crowded = n
+				if f[0] == "bush": bush = f[1][i].at
+				else: bloom = f[1][i].at
+	for v: Array in [["grass", Vector3(0, 0, 4), -0.6, 0.14, 4.5], ["flower", bloom + Vector3(0, 0, 2), 0.0, 0.34, 4.0], ["bush", bush + Vector3(3, 0, 6), 0.0, 0.2, 5.0], ["rock", rock - rock.normalized() * 8.5, atan2(-rock.x, -rock.z), 0.15, 5.0], ["floor", woods + Vector3(2.5, 0, 5), 0.2, 0.25, 5.0], ["ground", Vector3(-70, 0, 60), 2.4, 0.3, 7.0], ["camp", c + Vector3(0, 0, 10).rotated(Vector3.UP, camp.rotation.y), camp.rotation.y, 0.3, 7.0]]:
+		for l: Array in Scenery.LOOKS:
+			if l[0] != v[0]: continue
+			for i in l[2].size():
+				Scenery.look = {v[0]: i}; s.show_look(); walker.pos = Vector3(v[1].x, land.surface(v[1].x, v[1].z), v[1].z); walker.vel = Vector2.ZERO; walker.facing = v[2]; hero.heading = v[2]; yaw = 0.0; pitch = v[3]; distance = v[4]; await _frames(8, 0, 0, false); await _save(folder, v[0] + "_" + "abc"[i])
+	Scenery.look = {}; s.show_look()
 
 func _frames(n: int, fwd: float, side: float, channel: bool, missile := false) -> void:
 	for i in n:
