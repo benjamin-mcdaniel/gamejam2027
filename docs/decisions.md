@@ -87,6 +87,16 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-69 | Every valley comes from a number, so the same one can be played again | Owner by voice, Jan 1: "some seed. That can regenerate basically the same world each time" |
 | D-70 | Thin, wispy clouds. Two or three kinds of birds at different heights that fly from place to place. Visible fish. Nothing in this world is a square. Replaces the blocky clouds in D-54 | Owner by voice, Jan 1: "flat, wispy"; "Nothing in this world should be a square" |
 | D-71 | Trees: the free Quaternius nature pack (option B in T-04) | Owner, Jan 1: "B for trees" |
+| D-72 | No black face and no cone hood. Head turns half way to where you look | Owner by voice, Jan 1: "the face is just black with two eyes"; "halfway ... like it would be in real life" |
+| D-73 | Strafing is a real sidestep with the body facing forward. Landing bends the knees, also out of levitation | Owner by voice, Jan 1: "an actual sidestep"; "a little bit more of a bump" |
+| D-74 | Less glide when you stop. Levitation costs mana | Owner by voice, Jan 1: "gliding on ice"; "Levitation probably should take mana" |
+| D-75 | Missiles leave in a quick stream with a little randomness, not a fan. Holding builds up to about twelve and drains mana faster | Owner by voice, Jan 1: "rapid fire ... not a shotgun spread"; "up to like 9, 10, 12" |
+| D-76 | What you hold decides what you do. The sword swings, and its magic sends slashes out | Owner by voice, Jan 1: "a slash that goes out from the sword, maybe like a multi slash" |
+| D-77 | Camps look lived in: bare dirt, a path to nearby water, a fishing place. Fish you can see | Owner by voice, Jan 1 |
+| D-78 | Needle trees and leaf trees stay apart. Each valley is a kind of country from its seed: mixed forest, red plains or pine hills | Owner by voice, Jan 1: "a forest biome, and then this looks like a plains biome" |
+| D-79 | The mountain edge slows you from further out, and only on the way up | Owner by voice, Jan 1: "Going the right way shouldn't be slowed" |
+| D-80 | Raiders live in camps and do things: sit, work, loot, wander. They sidestep too. Never one big pack | Owner by voice, Jan 1: "doing something organically" |
+| D-81 | Far more loot. A refined bag and menus in the spirit of Bagnon, with borders, and text when you hover | Owner by voice, Jan 1: "way more loot"; "my hover over an item should tell me what it does" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -169,6 +179,12 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | C-23 | When you fall you stand up at the start of the valley. Beaten raiders stay beaten and nothing is lost | Low |
 | C-24 | Which tree model stands for which kind: pack pines, birches and common trees, twisted trees as red maples, TallThick as the giants | Low |
 | C-25 | Trees have three levels of detail, the far ones with a tenth of the leaves | Low |
+| C-26 | The mage: an old man with white hair, beard and a gold circlet. Free MakeHuman face, hair made by code. Replaces waiting for the Quaternius downloads | Medium |
+| C-27 | All sounds and both pieces of music are made by code, no recordings. Drums fade in when raiders chase you | Low |
+| C-28 | Trees, bushes, small rocks and camp things between you and the camera melt instead of pushing it. Only ground and huge rocks push it, smoothly | Low |
+| C-29 | A loading screen that shows everything once and looks around the whole valley first | Low |
+| C-30 | Levitating costs 5 mana a second and needs 10 to start | Low |
+| C-31 | The free-pack looks are on by default, except the camp. Claude read "B is good" that way | Low |
 | C-11 | The engine test also holds up to 3,000 simple raiders and one channeled spell, because D-44 makes crowds the hardest thing to draw. Both are stand-ins | Low |
 
 ## Rejected

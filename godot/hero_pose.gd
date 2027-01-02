@@ -6,6 +6,11 @@ var lift := 0.0        ## 0 on the ground, 1 levitating.
 var speed := 0.0       ## 0 still, 1 moving.
 var cast := 0.0        ## 1 right after a missile, then fades.
 var channel := 0.0     ## 1 while the big spell grows: staff or hands held high.
+var side := 0.0        ## Sidestep: -1 left, 1 right.
+var air := 0.0         ## 1 in a jump or fall.
+var dip := 0.0         ## How far the body sinks into the knees after a landing, in yards.
+var swing := 0.0       ## A sword swing, from 0 to 1. 0 is none.
+var look := Vector2.ZERO  ## Where the head turns: sideways and down.
 var fallen := false
 var stow := 0.0        ## 1 puts long gear on your back, for swimming.
 var main := ""
@@ -32,6 +37,14 @@ func _reach(s: String, goal: Vector3, elbow: Vector3, weight: float) -> void:
 	var mid := a + to * along + side * out
 	_aim("upper.arm." + s, "forearm." + s, mid - a, minf(1.0, weight * 1.3)); _aim("forearm." + s, "hand." + s, goal - sk.get_bone_global_pose(_b["forearm." + s]).origin, minf(1.0, weight * 1.3))
 
+## Bends a leg so the foot lands on a spot and stays flat.
+func _step(s: String, goal: Vector3, weight: float) -> void:
+	var sk := get_skeleton(); var a := sk.get_bone_global_pose(_b["thigh." + s]).origin; var b := sk.get_bone_global_pose(_b["shin." + s]).origin; var foot := sk.get_bone_global_pose(_b["foot." + s]); var c := foot.origin
+	goal = c.lerp(goal, weight); var l1 := a.distance_to(b); var l2 := b.distance_to(c); var to := goal - a; var d := clampf(to.length(), 0.1, l1 + l2 - 0.004); to = to.normalized()
+	var along := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d); var out := sqrt(maxf(0.0, l1 * l1 - along * along)); var knee := Vector3(0.15 if s == "L" else -0.15, 0, 1); var mid := a + to * along + (knee - to * knee.dot(to)).normalized() * out
+	_aim("thigh." + s, "shin." + s, mid - a, 1.0); _aim("shin." + s, "foot." + s, goal - sk.get_bone_global_pose(_b["shin." + s]).origin, 1.0)
+	var now := sk.get_bone_global_pose(_b["foot." + s]); now.basis = Basis(foot.basis.get_rotation_quaternion().slerp(sk.get_bone_global_rest(_b["foot." + s]).basis.get_rotation_quaternion(), absf(side) * 0.7)); sk.set_bone_global_pose(_b["foot." + s], now)
+
 ## Turns the fist so that what it holds points along dir.
 func _grip(s: String, dir: Vector3, weight: float) -> void:
 	var sk := get_skeleton(); var h := sk.get_bone_global_pose(_b["hand." + s]); var rest := sk.get_bone_global_rest(_b["hand." + s]).basis
@@ -51,10 +64,19 @@ func _process_modification_with_delta(_dt: float) -> void:
 	if fallen: lift = 0.0
 	if lift > 0.01:
 		for s: String in ["L", "R"]:
-			var k := 1.0 if s == "L" else -1.0; var wave := sin(t * 1.7 + (0.0 if s == "L" else 1.3)); var back := 0.16 + speed * 0.20 + (0.14 if s == "R" else 0.0)
+			var k := 1.0 if s == "L" else -1.0; var wave := sin(t * 1.7 + (0.0 if s == "L" else 1.3)); var back := 0.16 + dip * 2.2 + speed * 0.20 + (0.14 if s == "R" else 0.0)
 			_aim("thigh." + s, "shin." + s, Vector3(k * 0.07, -1, (0.10 if s == "R" else 0.0) - speed * 0.13 + wave * 0.05), lift); _aim("shin." + s, "foot." + s, Vector3(k * 0.02, -1, -back * 1.5 + wave * 0.09), lift); _aim("foot." + s, "toe." + s, Vector3(0, -1, 0.35 - speed * 0.25 + wave * 0.1), lift)
 		if off == "" : _reach("L", Vector3(0.50, 0.98 + sin(t * 1.7) * 0.03, 0.05 - speed * 0.20), Vector3(0.5, -0.3, -1), lift * 0.8)
 		if main == "": _reach("R", Vector3(-0.50, 0.98 + sin(t * 1.7 + 0.7) * 0.03, 0.05 - speed * 0.20), Vector3(-0.5, -0.3, -1), lift * 0.8)
+	if (absf(side) > 0.01 or dip > 0.004) and not fallen and lift < 0.5:
+		for s: String in ["L", "R"]:
+			var k := 1.0 if s == "L" else -1.0; var f := sk.get_bone_global_pose(_b["foot." + s]).origin; var hip := sk.get_bone_global_pose(_b["thigh." + s]).origin
+			# A sidestep: the swing that went forward now goes sideways, one foot passing in front of the other.
+			var aside := Vector3(k * 0.10 - side * (f.z - hip.z + 0.12) * 0.66, f.y, hip.z - 0.02 + k * 0.07)
+			_step(s, f.lerp(aside, absf(side)) + Vector3.UP * dip, 1.0)
+	if air > 0.01 and lift < 0.5 and not fallen:
+		if off == "": _reach("L", Vector3(0.40, 1.04, 0.20), Vector3(0.7, -0.5, -1), air * 0.9)
+		if main == "": _reach("R", Vector3(-0.40, 1.04, 0.20), Vector3(-0.7, -0.5, -1), air * 0.9)
 	var hands := 0.0 if fallen else 1.0 - stow; var sway := sk.get_bone_global_pose(_b["spine.003"]).origin - sk.get_bone_global_rest(_b["spine.003"]).origin; var on_back := sk.get_bone_global_pose(_b["spine.003"]) * sk.get_bone_global_rest(_b["spine.003"]).affine_inverse()
 	for s: String in ["R", "L"]:
 		var item := main if s == "R" else off; var k := -1.0 if s == "R" else 1.0; var node: Node3D = held.get("main" if s == "R" else "off")
@@ -65,6 +87,9 @@ func _process_modification_with_delta(_dt: float) -> void:
 				node.transform = Transform3D(_stand(dir, Vector3.BACK), _palm(s)); if stow > 0.5: node.transform = on_back * Transform3D(_stand(Vector3(0.45, 1, 0), Vector3.BACK), Vector3(0, 1.2, -0.24))
 			"sword":
 				var dir := Vector3(-0.42 - speed * 0.3, 0.75 - speed * 0.55, 0.62 - speed * 0.2); _reach(s, Vector3(-0.44, 0.98, 0.20).lerp(Vector3(-0.25, 1.30, 0.50), cast).lerp(Vector3(-0.3, 1.75, 0.2), channel) + sway, Vector3(-0.6, -0.6, -1), hands * (1.0 - speed * 0.45)); _grip(s, dir, hands)
+				if swing > 0.0:
+					var p := smoothstep(0.0, 1.0, swing); var w := sin(minf(1.0, swing * 1.3) * PI * 0.5) * smoothstep(1.0, 0.82, swing); var a := Vector3(-0.52, 1.72, -0.05); var b := Vector3(-0.15, 1.35, 0.95); var c := Vector3(0.34, 0.92, 0.38)
+					dir = dir.lerp(Vector3(-0.35, 0.9, -0.45).lerp(Vector3(0.1, 0.25, 1.0), minf(1.0, p * 2.0)).lerp(Vector3(0.95, -0.35, 0.25), maxf(0.0, p * 2.0 - 1.0)), w); _reach(s, a.lerp(b, p).lerp(b.lerp(c, p), p) + sway, Vector3(-0.8, -0.4, -0.6), w); _grip(s, dir, 1.0)
 				node.transform = Transform3D(_stand(dir, Vector3(0, 0, 1) if speed > 2.0 else Vector3(1, 0, 0)), _palm(s)); if stow > 0.5: node.transform = on_back * Transform3D(_stand(Vector3(0.5, -1, 0), Vector3.BACK), Vector3(-0.16, 1.48, -0.20))
 			"shield":
 				_reach(s, Vector3(0.25, 1.13, 0.30) + sway, Vector3(0.8, -0.7, -0.2), hands); _grip(s, Vector3(0, 1, 0.1), hands)
@@ -72,4 +97,4 @@ func _process_modification_with_delta(_dt: float) -> void:
 			_:
 				_reach(s, Vector3(k * 0.30, 1.08 + sin(t * 1.6 + k) * 0.015, 0.34).lerp(Vector3(k * 0.16, 1.36, 0.56), cast).lerp(Vector3(k * 0.34, 1.85, 0.18), channel) + sway, Vector3(k * 0.7, -1, -0.5), hands * (1.0 - speed * 0.25)); node.transform = Transform3D(Basis.IDENTITY, _palm(s) + Vector3(0, 0.20, 0.03)); node.visible = stow < 0.5; Gear.spin(node, t)
 	if hood:
-		var h := sk.get_bone_global_pose(_b.head); var turn := (h.basis * sk.get_bone_global_rest(_b.head).basis.inverse()).get_rotation_quaternion(); hood.transform = Transform3D(Basis(on_back.basis.get_rotation_quaternion().slerp(turn, 0.55)), h.origin)
+		var h := sk.get_bone_global_pose(_b.head); var turn := (h.basis * sk.get_bone_global_rest(_b.head).basis.inverse()).get_rotation_quaternion(); hood.transform = Transform3D(Basis(Vector3.UP, 0.0 if fallen else look.x) * Basis(Vector3.RIGHT, 0.0 if fallen else look.y) * Basis(on_back.basis.get_rotation_quaternion().slerp(turn, 0.55)), h.origin)

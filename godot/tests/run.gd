@@ -38,7 +38,7 @@ func _init() -> void:
 	go(w, 0, 0, 0.3); check(flat(a, w.pos) > 1.8, "letting go in mid-air still carries you"); var before := w.vel; go(w, 0, 1, 0.3); check(before.dot(w.vel) < before.length() * w.vel.length() * 0.8, "you can steer in mid-air")
 	go(w, 0, 0, 1.5); check(w.grounded and is_equal_approx(w.pos.y, land.surface(w.pos.x, w.pos.z)), "lands on the polygon you see")
 	w = Walker.new(land); w.step(0, 0, 0, false, true, 1.0 / 60); go(w, 1, 0, 2); a = w.pos; go(w, 1, 0, 0.5); check(w.mounted and absf(flat(a, w.pos) - run) < 0.8, "levitation is 100% faster")
-	a = w.pos; go(w, 0, 0, 0.5); check(flat(a, w.pos) > 4.0, "levitation drifts to a stop")
+	a = w.pos; go(w, 0, 0, 0.5); check(flat(a, w.pos) > 3.0 and w.vel.length() < 5.0, "levitation drifts to a stop, but not for long")
 	w = Walker.new(land, land.lake.x, land.lake.y); w.pos.y = 2.0; w.grounded = false; go(w, 0, 0, 2); check(w.swimming and absf(w.pos.y + Walker.SWIM_DEPTH) < 0.1, "floats in the lake")
 	go(w, 1, 0, 30); check(not w.swimming, "can swim to shore and walk out")
 	w = Walker.new(land); w.step(0, 0, 0, false, true, 1.0 / 60); go(w, 0, 0, 1); a = w.pos; w.step(0, 0, 0, true, false, 1.0 / 60); go(w, 0, 0, 0.4); check(w.pos.y > a.y + 1.2, "can jump while levitating"); go(w, 0, 0, 1.3); check(w.pos.y < a.y + 0.3, "and comes down in one arc")
@@ -64,12 +64,16 @@ func _init() -> void:
 		if bad != "": check(false, "seed %d stays in the world %s" % [s, bad])
 	check(true, "random walks finished on 40 seeds")
 	# Health, mana and spells (D-56).
-	var me := Fighter.new(); check(me.bolt() and me.mana == 96.0 and not me.bolt(), "a missile costs mana and needs a moment")
-	for i in 400: me.step(0.1); me.bolt()
-	me.mana = 3.0; me._wait = 0.0; check(not me.bolt() and not me.begin_big(), "no mana, no spell"); me.step(1.0); check(me.mana > 9.0, "mana comes back")
+	var me := Fighter.new(); check(me.bolt(true, 0.01) == 3 and me.mana < 97.0 and me.bolt(true, 0.01) == 0, "a round is three missiles, costs mana and needs a moment")
+	var most := 0; var quick := 0.0
+	for i in 300: me.step(1.0 / 60); most = maxi(most, me.bolt(true, 1.0 / 60)); if me.mana < 5.0 and quick == 0.0: quick = i / 60.0
+	check(most >= 10 and most <= 12 and quick > 2.0, "holding builds up to %d missiles and empties you in %.1f seconds" % [most, quick])
+	me = Fighter.new(); me.floating = true; for i in 50: me.step(0.1)
+	check(me.mana < 76.0, "levitating costs mana"); me.floating = false
+	me.mana = 3.0; me._wait = 0.0; me.mana = 1.0; check(me.bolt(true, 0.01) == 0 and not me.begin_big(), "no mana, no spell"); me.mana = 3.0; me.step(1.0); check(me.mana > 9.0, "mana comes back")
 	me.stand_up(); me.hit(40); for i in 40: me.step(0.1)
 	check(me.health == 60.0, "health does not come back in a fight"); for i in 40: me.step(0.1)
-	check(me.health > 75.0, "and does after a quiet moment"); me.hit(500); me.step(1); check(me.dead() and me.health == 0.0 and not me.bolt(), "you can die")
+	check(me.health > 75.0, "and does after a quiet moment"); me.hit(500); me.step(1); check(me.dead() and me.health == 0.0 and me.bolt(true, 0.1) == 0, "you can die")
 	me.stand_up(); me.begin_big(); var fed := 0.0; while me.feed_big(0.1): fed += 0.1
 	check(fed > 2.0, "a fresh mage can fully charge the big spell"); me.level = 60; check(me.most_mana() > 400.0 and me.mana_back() > 20.0, "levels give more mana and faster recovery")
 	# Bands (D-43, D-50, D-56).
@@ -91,10 +95,27 @@ func _init() -> void:
 	g.step(stand, 0.01); var victim := 0; g.hurt(victim, Fighter.BOLT_DAMAGE, Vector3.RIGHT); check(g.doing[victim] != Crowd.FLUNG, "one bolt is not enough"); g.hurt(victim, Fighter.BOLT_DAMAGE, Vector3.RIGHT); check(g.doing[victim] == Crowd.FLUNG, "two bolts beat a raider")
 	for i in 90: g.step(away, 1.0 / 30)
 	check(g.count == n0 - 1 and g.health.size() == g.count and g.band.size() == g.count, "the beaten one is gone, the lists still match")
-	g.calm(); g.hunting = false; var miss := Bolts.new(); miss.setup(home, g); g.step(stand, 0.03); var mark := g.at[0] + Vector3.UP * 1.1; var was_up := g.beaten
-	for i in 8: miss.cast(mark + Vector3(0, 5, 14), mark + Vector3(1.5, 0, 0), Color.WHITE)
-	for i in 90: miss.step(1.0 / 60); g.step(stand, 1.0 / 60)
-	check(g.beaten - was_up >= 6, "missiles bend to raiders and beat them (%d)" % (g.beaten - was_up)); miss.step(9.0); check(miss.at.is_empty(), "missiles do not stay forever"); miss.free(); g.free()
+	# Smooth walking: nobody steps back and forth, nobody flickers between motions.
+	g.hunting = true
+	for mode in 2:
+		var b2: Dictionary = g.bands[2]; var spot := Vector3(b2.at.x + [15, 90][mode], 0, b2.at.y); var flips := 0; var back := 0; var seen := 0; var stood := g.at.duplicate(); var did := g.doing.duplicate(); var moved := []; moved.resize(g.count); moved.fill(Vector2.ZERO)
+		for f in 400:
+			g.step(spot, 1.0 / 60)
+			for i in g.count:
+				var d := Vector2(g.at[i].x - stood[i].x, g.at[i].z - stood[i].z) * 60.0; stood[i] = g.at[i]; seen += 1
+				if g.doing[i] != did[i]: flips += 1; did[i] = g.doing[i]
+				if d.length() > 0.4 and moved[i].length() > 0.4 and d.dot(moved[i]) < 0.0: back += 1
+				moved[i] = d
+		check(back * 60.0 / seen < 0.02 and flips * 60.0 / seen < 1.0, "%s, raiders move smoothly (%.2f turn-backs, %.2f changes a second)" % [["Chasing", "Strolling"][mode], back * 60.0 / seen, flips * 60.0 / seen])
+	g.calm(); g.hunting = false; var miss := Bolts.new(); miss.setup(home, g); g.step(stand, 0.03); var who := 0; var most_near := 0
+	for i in range(0, g.count, 7):
+		var n := 0
+		for p in g.at: if p.distance_to(g.at[i]) < 4.0: n += 1
+		if n > most_near and home.solids_near(g.at[i].x, g.at[i].z).is_empty(): most_near = n; who = i
+	var mark := g.at[who] + Vector3.UP * 1.1; var was_up := g.beaten
+	for i in 8: miss.cast(3)
+	for i in 200: miss.leave(mark + Vector3(0, 13, 5), mark + Vector3(1.5, 0, 0), Color.WHITE, 1.0 / 60); miss.step(1.0 / 60); g.step(stand, 1.0 / 60)
+	check(miss.landed.size() >= 9 and g.beaten - was_up >= 3, "missiles bend to raiders (%d of 24 hit, %d beaten)" % [miss.landed.size(), g.beaten - was_up]); miss.step(9.0); check(miss.at.is_empty(), "missiles do not stay forever"); miss.free(); g.free()
 	# Raiders (D-44, D-65): reach you, face where they run, keep apart, stay off the mountains.
 	var full := Land.new(7); Layout.new(full); var c := Crowd.new(); c.setup(full); c.add(5000, Vector3.ZERO); check(c.count == Crowd.MOST, "the crowd has a limit"); c.clear(); c.add(600, Vector3.ZERO)
 	var sideways := 0; var moving := 0; var out := 0

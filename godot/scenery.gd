@@ -4,8 +4,9 @@ extends Node3D
 ## Some things have two or three looks to compare. Keys 1 to 7 swap them while you play.
 
 const LOOKS := [["grass", "Grass", ["ours", "free pack", "free pack, wild"]], ["flower", "Flowers", ["ours", "free pack"]], ["bush", "Bushes", ["ours", "free pack"]], ["rock", "Rocks", ["ours", "free pack"]], ["floor", "Forest floor", ["bare", "ferns and mushrooms"]], ["ground", "Ground", ["flat color", "with grain"]], ["camp", "Camp", ["ours", "free pack"]]]
-static var look := {}                  ## Which look is showing, kept when you change valleys.
+static var look := {"grass": 1, "flower": 1, "bush": 1, "rock": 1, "floor": 1, "ground": 1}                  ## Which look is showing, kept when you change valleys.
 var _sets := {}                        ## Name and number: the node that holds that look.
+var sky: SkyLife
 var _into: Node3D = self
 
 var land: Land
@@ -13,11 +14,24 @@ var layout: Layout
 var camp: Camp
 var rng := RandomNumberGenerator.new()
 
+signal at_step(part: float)         ## How much is built, from 0 to 1.
+var _models: Array[Array] = []      ## Every model with its material, for the loading screen.
+
 func build(l: Land) -> void:
-	land = l; layout = Layout.new(l); rng.seed = 11
-	add_child(SkyLife.new(land))
-	_sky(); _ground(); _water(); _stuff(); _grass(); camp = Camp.new(land, layout); add_child(camp); _floor()
+	land = l; land.corners(); layout = Layout.new(l); rng.seed = 11
+	sky = SkyLife.new(land); sky.trees(layout); add_child(sky)
+	_sky(); await _pause(0.15); _ground(); await _pause(0.35); _water(); _stuff(); await _pause(0.65); _grass(); await _pause(0.9); camp = Camp.new(land, layout); add_child(camp); _floor(); await _pause(1.0)
 	_sets["camp0"] = camp.plain; _sets["camp1"] = camp.kit
+
+func _pause(k: float) -> void: at_step.emit(k); if is_inside_tree(): await get_tree().process_frame
+
+## One of everything, small and side by side.
+func parade() -> Node3D:
+	var root := Node3D.new(); var n := ceili(sqrt(_models.size()))
+	for i in _models.size():
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = _models[i][0]; mm.instance_count = 1; var big: float = mm.mesh.get_aabb().get_longest_axis_size(); mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE / big), Vector3.ZERO)); mm.set_instance_custom_data(0, Color.WHITE)
+		var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = _models[i][1]; m.position = Vector3(i % n - n / 2.0, i / n - n / 2.0, 0) * 1.5; root.add_child(m)
+	return root
 
 func _hold(name_: String, which: int) -> void:
 	var k := name_ + str(which)
@@ -75,7 +89,8 @@ func _ground() -> void:
 					for t in ([[a, b, c], [a, c, d]] if (i + j) % 2 else [[a, b, d], [b, c, d]]):
 						var nrm: Vector3 = (t[2] - t[0]).cross(t[1] - t[0]).normalized(); var m: Vector3 = (t[0] + t[1] + t[2]) / 3.0
 						var col := ground_color(m.x, m.z, m.y, nrm.y); var k := 0.94 + rng.randf() * 0.12
-						for v: Vector3 in t: st.set_normal(nrm); st.set_color(Color(col.r * k, col.g * k, col.b * k)); st.add_vertex(v)
+						for v: Vector3 in t:
+							var c2 := Color(col.r * k, col.g * k, col.b * k).lerp(Color(0.42, 0.32, 0.215) * k, layout.worn(v.x, v.z) * 0.92); st.set_normal(nrm); st.set_color(Color(c2.r, c2.g, c2.b)); st.add_vertex(v)
 			var piece := st.commit(); _hold("ground", 0); _show(piece, mat); _hold("ground", 1); _show(piece, grain)
 	_into = self
 
@@ -89,7 +104,7 @@ func _water() -> void:
 
 ## Groups things by area, so the engine can skip what you cannot see.
 func _many(mesh: Mesh, places: Array, mat: Material, near := 0.0, far := 0.0, shadow := true, tints := [], cell := 50.0) -> void:
-	var groups := {}
+	_models.append([mesh, mat]); var groups := {}
 	for i in places.size():
 		var t: Transform3D = places[i]; var k := Vector2i(floori(t.origin.x / cell), floori(t.origin.z / cell))
 		if not groups.has(k): groups[k] = []
@@ -102,7 +117,7 @@ func _many(mesh: Mesh, places: Array, mat: Material, near := 0.0, far := 0.0, sh
 			var t: Transform3D = places[g[i]]; mm.set_instance_transform(i, Transform3D(t.basis, t.origin - mid))
 			if not tints.is_empty(): mm.set_instance_custom_data(i, tints[g[i]])
 		var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = mat; n.position = mid
-		n.visibility_range_begin = near; n.visibility_range_end = far
+		n.visibility_range_begin = near; n.visibility_range_end = far; n.visibility_range_begin_margin = 2.0 if near > 0.0 else 0.0; n.visibility_range_end_margin = 2.0 if far > 0.0 else 0.0
 		if not shadow: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_into.add_child(n)
 
@@ -162,7 +177,7 @@ func _grass() -> void:
 		var lush := land._small.get_noise_2d(x * 0.45 + 40, z * 0.45) + land._big.get_noise_2d(z * 2.0, x * 2.0) * 0.5
 		if rng.randf() > 0.035 + 0.9 * smoothstep(0.06, 0.34, lush): continue
 		var h := land.height(x, z)
-		if h < 1.5 or h > 40.0 or Vector2(x, z).distance_to(layout.camp) < 7.5 or land.normal(x, z).y < 0.8: continue
+		if h < 1.5 or h > 40.0 or layout.worn(x, z) > 0.25 + rng.randf() * 0.3 or land.normal(x, z).y < 0.8: continue
 		var k := rng.randf_range(0.6, 1.1) + 0.5 * smoothstep(0.1, 0.4, lush)
 		places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k, k)), Vector3(x, h - 0.04, z)))
 	_hold("grass", 0); _many(tuft, places, mat, 0.0, 78.0, false, [], 24.0)

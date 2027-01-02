@@ -15,7 +15,19 @@ var _ring := MeshInstance3D.new()
 ## wing length, low, high, speed, birds in a flock, flocks, beats, glide, color
 const BIRDS := [[0.45, 9.0, 26.0, 13.0, 11, 3, 15.0, 0.1, Color(0.34, 0.24, 0.17)], [0.95, 34.0, 62.0, 10.0, 6, 3, 6.0, 0.35, Color(0.06, 0.06, 0.08)], [2.3, 85.0, 150.0, 12.0, 1, 4, 2.4, 0.85, Color(0.30, 0.20, 0.13)]]
 
+var you := Vector3.ZERO               ## Fish like to jump where you can see them.
+var splash := Vector3.INF             ## Where one just fell back in, for the sound.
+var _tops := {}                       ## How high the woods are, by area.
+
 func _init(l: Land) -> void: land = l
+
+func trees(plan: Layout) -> void:
+	for t: Dictionary in plan.things:
+		if not Layout.KINDS.has(t.kind): continue
+		var top: float = t.at.y + t.size.y * {"oak": 24.0, "maple": 19.0, "birch": 17.0, "pine": 34.0, "sequoia": 74.0}[t.kind]; var c := Vector2i(floori(t.at.x / 10.0), floori(t.at.z / 10.0))
+		for a in range(-1, 2): for b in range(-1, 2): _tops[c + Vector2i(a, b)] = maxf(_tops.get(c + Vector2i(a, b), 0.0), top)
+
+func _clear(p: Vector3) -> float: return _tops.get(Vector2i(floori(p.x / 10.0), floori(p.z / 10.0)), 0.0)
 
 func _ready() -> void:
 	rng.seed = 3; var ball := SphereMesh.new(); ball.radius = 800; ball.height = 1600; ball.radial_segments = 32; ball.rings = 16; _dome.mesh = ball; _dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -74,7 +86,8 @@ func _process(dt: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	for f in _flocks:
 		var b: Array = BIRDS[f.kind]; if (f.at as Vector3).distance_to(f.goal) < 14.0: f.goal = _perch(f.kind)
-		_toward(f, b[3], 0.5 if f.kind == 2 else 0.9, dt); var low := land.rough(f.at.x, f.at.z) + (5.0 if f.kind == 0 else 16.0); if f.at.y < low: f.at.y = lerpf(f.at.y, low, minf(1.0, dt))
+		_toward(f, b[3], 0.5 if f.kind == 2 else 0.9, dt); var low := land.rough(f.at.x, f.at.z) + (5.0 if f.kind == 0 else 16.0); for s in 4: low = maxf(low, _clear(f.at + f.dir * s * 11.0) + 5.0)
+		if f.at.y < low: f.at.y = lerpf(f.at.y, low, minf(1.0, dt * 1.6))
 		var flat := Vector3(f.dir.x, f.dir.y * 0.4, f.dir.z).normalized(); var basis_ := Basis.looking_at(-flat); var bank: float = clampf(flat.cross((f.goal - f.at).normalized()).y * 1.2, -0.7, 0.7)
 		for i in b[4]: var o: Vector3 = f.off[i]; _mm[f.kind].set_instance_transform(f.first + i, Transform3D(basis_ * Basis(Vector3.BACK, -bank), f.at + basis_ * (o + Vector3(sin(t * 0.7 + i) * b[0], sin(t * 0.9 + i * 2.0) * b[0], 0))))
 	for k in _schools.size():
@@ -88,10 +101,15 @@ func _process(dt: float) -> void:
 func _jump(dt: float) -> void:
 	if _leap.t < 0.0:
 		_leap.wait -= dt
-		if _leap.wait < 0.0: var s: Dictionary = _schools[rng.randi() % 6]; _leap = {"t": 0.0, "wait": rng.randf_range(4, 9), "from": s.at, "dir": s.dir}; _ring.position = Vector3(s.at.x, 0.06, s.at.z); _ring.show()
+		if _leap.wait < 0.0:
+			var s: Dictionary = _schools[rng.randi() % 6]; var spot: Vector3 = s.at; var way: Vector3 = s.dir
+			for i in 40: # Near you, if there is water.
+				var p := Vector2(you.x, you.z) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(7, 34)
+				if land.height(p.x, p.y) < -0.9: spot = Vector3(p.x, 0, p.y); way = Vector3(rng.randfn(), 0, rng.randfn()).normalized(); break
+			_leap = {"t": 0.0, "wait": rng.randf_range(2.5, 6.0), "from": spot, "dir": way}; _ring.position = Vector3(spot.x, 0.06, spot.z); _ring.show()
 		else: _ring.hide()
 		return
-	_leap.t += dt; var t: float = _leap.t; var up := 4.6 * t - 4.9 * t * t; _jumper.visible = up > -0.3; _jumper.position = (_leap.from as Vector3) * Vector3(1, 0, 1) + _leap.dir * 1.8 * t + Vector3.UP * up; _jumper.basis = Basis.looking_at(-((_leap.dir as Vector3) * 1.8 + Vector3.UP * (4.6 - 9.8 * t))).scaled(Vector3.ONE * 2.0)
-	if t > 0.95 and t - dt <= 0.95: _ring.position = Vector3(_jumper.position.x, 0.06, _jumper.position.z)
+	_leap.t += dt; var t: float = _leap.t; var up := 4.6 * t - 4.9 * t * t; _jumper.visible = up > -0.3; _jumper.position = (_leap.from as Vector3) * Vector3(1, 0, 1) + _leap.dir * 1.8 * t + Vector3.UP * up; _jumper.basis = Basis.looking_at(-((_leap.dir as Vector3) * 1.8 + Vector3.UP * (4.6 - 9.8 * t))).scaled(Vector3.ONE * 2.6)
+	if t > 0.95 and t - dt <= 0.95: _ring.position = Vector3(_jumper.position.x, 0.06, _jumper.position.z); splash = _ring.position
 	var k := fmod(t, 0.95); _ring.scale = Vector3(0.2 + k * 1.6, 0.3, 0.2 + k * 1.6); (_ring.material_override as StandardMaterial3D).albedo_color.a = maxf(0.0, 0.7 - k * 0.75)
 	if t > 1.85: _leap.t = -1.0; _jumper.hide()

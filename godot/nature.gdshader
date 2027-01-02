@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap;
 // Free models by Quaternius. Leaf cards take the plant's own color, everything else its painted texture.
+#include "res://melt.gdshaderinc"
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform float leaf = 0.0;      // 1: the texture is only a cut-out.
 uniform float cut = 0.0;       // 1: see-through where the texture is empty.
@@ -17,9 +18,9 @@ void vertex() {
 	if (soft > 0.5) NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
-	// Trunks are see-through from inside, and leaves right at the camera melt away.
+	// Trunks are see-through from inside.
 	if (cut < 0.5 && !FRONT_FACING) discard;
-	if (-VERTEX.z < 2.4 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9, 78.2))) * 43758.5) > (-VERTEX.z - 0.9) / 1.5) discard;
+	if (!IN_SHADOW_PASS && melted(VERTEX, VIEW_MATRIX, FRAGCOORD.xy)) discard;
 	vec4 t = texture(tex, UV);
 	if (cut > 0.5 && t.a < 0.42) discard;
 	ALBEDO = mix(t.rgb * wash, vec3(1.0), leaf) * tint * shade; ROUGHNESS = 1.0; SPECULAR = 0.04;

@@ -22,6 +22,7 @@ var rise := 0.0
 var mounted := false
 var swimming := false
 var grounded := true
+var landed := 0.0            ## How hard you touched down in the last step, in yards a second.
 var gliding := false         ## Caught by your magic during a long fall.
 
 func _init(l: Land, x := 0.0, z := 0.0) -> void:
@@ -30,7 +31,7 @@ func _init(l: Land, x := 0.0, z := 0.0) -> void:
 
 ## forward and right run from -1 to 1.
 func step(forward: float, right: float, turn: float, jump: bool, mount: bool, dt: float) -> void:
-	facing -= turn * TURN * dt
+	facing -= turn * TURN * dt; landed = 0.0
 	if mount: mounted = not mounted; gliding = false
 	var wish := Vector2.ZERO; var size := Vector2(forward, right).length()
 	if size > 0.0:
@@ -41,9 +42,9 @@ func step(forward: float, right: float, turn: float, jump: bool, mount: bool, dt
 		wish = Vector2(-sin(facing) * forward + cos(facing) * right, -cos(facing) * forward - sin(facing) * right) / size * speed
 	# On foot you start at once and stop almost at once. In the air and levitating you drift.
 	var grip := 30.0 if wish != Vector2.ZERO else 20.0
-	if mounted: grip = 3.4 if wish != Vector2.ZERO else 1.7
+	if mounted: grip = 5.2 if wish != Vector2.ZERO else 3.4
 	elif swimming: grip = 7.0
-	elif not grounded: grip = 5.0 if wish != Vector2.ZERO else 1.4
+	elif not grounded: grip = 5.5 if wish != Vector2.ZERO else 2.2
 	vel = vel.lerp(wish, 1.0 - exp(-grip * dt))
 	if wish == Vector2.ZERO and vel.length() < 0.15: vel = Vector2.ZERO
 	var go := Vector3(vel.x, 0, vel.y) * dt
@@ -66,7 +67,7 @@ func step(forward: float, right: float, turn: float, jump: bool, mount: bool, dt
 		if rise > 0.0 or pos.y > rest + 0.05:
 			# One arc: up like any jump, then a soft sink. It is not flying.
 			rise = maxf(rise - (16.0 if rise > 0.0 else 11.0) * dt, -GLIDE); pos.y += rise * dt; grounded = pos.y < rest + 0.25 and rise <= 0.0
-			if pos.y <= rest and rise < 0.0: rise = -rise * 0.28 if rise < -2.0 else 0.0; grounded = true
+			if pos.y <= rest and rise < 0.0: landed = maxf(landed, -rise); rise = -rise * 0.28 if rise < -2.0 else 0.0; grounded = true
 		else: pos.y = lerpf(pos.y, rest, 1.0 - exp(-5.0 * dt)); rise = 0.0; grounded = true
 		pos.y = maxf(pos.y, floor_ + 0.35)   # Uphill you stay tied to the ground.
 		return
@@ -90,6 +91,7 @@ func step(forward: float, right: float, turn: float, jump: bool, mount: bool, dt
 		grounded = true
 		pos.y = maxf(pos.y, ground)
 	elif pos.y <= ground:
+		if not grounded: landed = maxf(landed, -rise)
 		pos.y = ground; rise = 0.0; grounded = true
 	elif ground < float_at and grounded and pos.y > float_at: grounded = false
 	if grounded: gliding = false
@@ -98,7 +100,10 @@ func _walk(go: Vector3) -> bool:
 	if Vector2(go.x, go.z).length() < 0.00001: return false
 	# The mountainside slows you down, then stops you (D-48).
 	var edge := land.edge_at(pos.x, pos.z)
-	if edge > Land.SOFT and land.edge_at(pos.x + go.x, pos.z + go.z) > edge: go *= 1.0 - smoothstep(Land.SOFT, Land.LIMIT, edge)
+	if edge > Land.SOFT:
+		# Only the part that climbs is slowed. Along the slope and back down you keep your speed.
+		var out := Vector2(land.edge_at(pos.x + 1.0, pos.z) - land.edge_at(pos.x - 1.0, pos.z), land.edge_at(pos.x, pos.z + 1.0) - land.edge_at(pos.x, pos.z - 1.0)).normalized(); var up := Vector2(go.x, go.z).dot(out)
+		if up > 0.0: var less := up * smoothstep(Land.SOFT, Land.LIMIT, edge); go.x -= out.x * less; go.z -= out.y * less
 	var length := Vector2(go.x, go.z).length()
 	if length < 0.00001: return false
 	var next := land.surface(pos.x + go.x, pos.z + go.z); var here := land.surface(pos.x, pos.z)

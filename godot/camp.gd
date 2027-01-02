@@ -34,7 +34,40 @@ func _init(l: Land, plan: Layout) -> void:
 	for k: Array in [["tent", Vector3(-5.2, 0, -2.5), 0.9], ["tent", Vector3(-1.2, 0, -6.2), 0.1], ["logs", Vector3(0.3, 0, 2.5), 1.45], ["sack", Vector3(-2.5, 0, 0.8), 0.25], ["cart", Vector3(3.0, 0, 4.9), 2.0], ["crates", Vector3(-3.2, 0, 3.6), 0.4], ["barrels", Vector3(3.1, 0, -5.4), 0.0], ["barrel", Vector3(4.2, 0, -5.0), 0.0], ["rack", Vector3(-5.0, 0, 1.6), -1.2], ["chest", Vector3(1.8, 0, -2.6), -0.4]]:
 		var mi := MeshInstance3D.new(); mi.mesh = Kit.mesh(k[0]); mi.position = _floor(k[1]); mi.rotation.y = k[2]; kit.add_child(mi)
 	_part(Vector3(-7.6, 0, 5.2), 0.0, _banner, 0.3); _part(Vector3(7.8, 0, 5.4), 0.0, _banner, 0.3)
+	_to = self; _lived_in(plan)
 	_light.light_color = Color(1, 0.58, 0.25); _light.omni_range = 8.5; _light.omni_attenuation = 1.4; add_child(_light); _light.position = _floor(Vector3.ZERO) + Vector3.UP * 1.2
+
+## Chips, stumps, firewood and ash where people worked, and a fishing place where the path meets the water.
+func _lived_in(plan: Layout) -> void:
+	var r := RandomNumberGenerator.new(); r.seed = 9
+	for i in 46:
+		var a := r.randf() * TAU; var d := r.randf_range(1.5, 10.5); var p := Vector3(cos(a) * d, 0, sin(a) * d); var pale := PALE.lerp(WOOD, r.randf())
+		_part(p, r.randf() * TAU, func() -> void: for k in 4: _box(Vector3(r.randfn() * 0.35, 0.02, r.randfn() * 0.35), Vector3(r.randf_range(0.03, 0.11), 0.015, 0.025), pale, Vector3(0, r.randf() * TAU, r.randfn() * 0.2)))
+	_part(Vector3(4.6, 0, 1.2), 0.3, func() -> void:
+		_s._limb(Vector3(0, -0.2, 0), Vector3(0, 0.55, 0), 0.38, 0.33, WOOD, 9); _s._limb(Vector3(0, 0.55, 0), Vector3(0, 0.56, 0), 0.33, 0.0, PALE, 9); _s._limb(Vector3(0.05, 0.50, 0), Vector3(0.50, 1.15, 0.1), 0.025, 0.025, PALE, 5); _box(Vector3(0.05, 0.60, 0), Vector3(0.05, 0.13, 0.03), IRON, Vector3(0, 0, -0.6))
+		for k in 9: _s._limb(Vector3(-0.9 - (k % 3) * 0.24 - (k / 3) * 0.12, 0.13 + (k / 3) * 0.21, -0.45), Vector3(-0.9 - (k % 3) * 0.24 - (k / 3) * 0.12, 0.13 + (k / 3) * 0.21, 0.45), 0.115, 0.11, WOOD if k % 2 else PALE.darkened(0.15), 6), 0.9)
+	for p: Vector3 in [Vector3(7.5, 0, 2.6), Vector3(-7.2, 0, -0.6)]: _part(p, 0.5, func() -> void: _s._limb(Vector3(0, -0.2, 0), Vector3(0, 0.35, 0), 0.34, 0.28, WOOD, 8); _s._limb(Vector3(0, 0.35, 0), Vector3(0, 0.36, 0), 0.28, 0.0, PALE, 8), 0.35)
+	if plan.trail.is_empty(): return
+	var end: Vector2 = plan.trail[-1]; var along: Vector2 = (end - plan.trail[-2]).normalized(); var home := Vector2(position.x, position.z)
+	var here := func(fwd: float, aside: float) -> Vector3: var q: Vector2 = end + along * fwd + along.orthogonal() * aside - home; return Vector3(q.x, 0, q.y).rotated(Vector3.UP, -rotation.y)
+	var turn := atan2(along.x, along.y) - rotation.y   # Turned this way, +z looks at the water.
+	_part(here.call(-1.6, 0.4), turn, func() -> void: _s._limb(Vector3(-0.9, 0.24, 0), Vector3(0.9, 0.24, 0), 0.25, 0.22, WOOD, 7); _ends(0.9, 0.24, 0.23), 0.5)
+	_part(here.call(-0.3, -0.6), turn, func() -> void: # Rod on a forked stick, line in the water.
+		_s._limb(Vector3(0, -0.3, 0), Vector3(0, 0.62, 0), 0.035, 0.03, WOOD, 5); _s._limb(Vector3(0, 0.6, 0), Vector3(0.1, 0.78, 0), 0.025, 0.02, WOOD, 4); _s._limb(Vector3(0, 0.6, 0), Vector3(-0.1, 0.78, 0), 0.025, 0.02, WOOD, 4)
+		_s._limb(Vector3(0, 0.05, -1.0), Vector3(0, 1.25, 1.1), 0.032, 0.02, PALE, 5); _s._limb(Vector3(0, 1.25, 1.1), Vector3(0, 1.75, 2.5), 0.02, 0.008, PALE, 5); _s._limb(Vector3(0, 1.75, 2.5), Vector3(0, -1.2, 3.6), 0.006, 0.006, Color(0.85, 0.85, 0.8), 3))
+	_part(here.call(-1.5, -1.0), 0.0, func() -> void: _s._limb(Vector3.ZERO, Vector3(0, 0.36, 0), 0.17, 0.22, PALE, 8); _s._limb(Vector3(0, 0.30, 0), Vector3(0, 0.31, 0), 0.20, 0.0, Color(0.30, 0.45, 0.50), 8); _s._limb(Vector3(0, 0.16, 0), Vector3(0, 0.20, 0), 0.205, 0.21, IRON, 8))
+	_part(here.call(-3.6, 2.6), turn + 0.5, func() -> void: # Fish drying on a rack.
+		for s: float in [-1.0, 1.0]: _s._limb(Vector3(s * 0.95, -0.3, -0.3), Vector3(s * 0.95, 1.5, 0.05), 0.045, 0.035, WOOD, 5); _s._limb(Vector3(s * 0.95, -0.3, 0.3), Vector3(s * 0.95, 1.5, -0.05), 0.045, 0.035, WOOD, 5)
+		_s._limb(Vector3(-1.15, 1.38, 0), Vector3(1.15, 1.38, 0), 0.035, 0.035, PALE, 5)
+		for k in 6: var x := -0.75 + k * 0.3; var c := Color(0.62, 0.66, 0.66) if k % 2 else Color(0.66, 0.52, 0.42); _s._limb(Vector3(x, 1.36, 0), Vector3(x, 1.22, 0), 0.008, 0.008, PALE, 3); _s._limb(Vector3(x, 1.24, 0), Vector3(x, 1.05, 0), 0.02, 0.075, c, 5); _s._limb(Vector3(x, 1.05, 0), Vector3(x, 0.74, 0), 0.075, 0.015, c, 5); _s._limb(Vector3(x, 0.76, 0), Vector3(x, 0.66, 0), 0.01, 0.07, c.darkened(0.2), 4), 0.6)
+	_part(here.call(-2.2, -3.6), turn + 1.9, func() -> void: # A rowing boat, upside down.
+		var rows := []
+		for i in 9:
+			var x := -1.9 + i * 0.475; var w := 0.72 * sqrt(maxf(0.0, 1.0 - pow(absf(x) / 1.98, 2.6))) + 0.02; var ring := []
+			for k in 6: var a := PI * k / 5; ring.append(Vector3(x, 0.03 + sin(a) * (0.30 + w * 0.42), cos(a) * w))
+			rows.append(ring)
+		for i in 8: for k in 5: _quad(rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1], Vector3(rows[i][k].x, 0, 0), PALE.darkened(0.12) if k % 2 else WOOD)
+		_s._limb(Vector3(-1.95, 0.30, 0), Vector3(0, 0.64, 0), 0.035, 0.035, WOOD, 4); _s._limb(Vector3(0, 0.64, 0), Vector3(1.95, 0.30, 0), 0.035, 0.035, WOOD, 4), 1.1)
 
 func _show_gear() -> void:
 	var n := Node3D.new(); n.position = _floor(Vector3(-5.0, 0, 1.6)); n.rotation.y = -1.2; add_child(n); var a := Gear.make("sword"); a.position = Vector3(-0.35, 0.75, 0.10); a.rotation.z = PI; n.add_child(a); var b := Gear.make("shield"); b.position = Vector3(0.38, 0.85, 0.12); n.add_child(b); uses[-1].show = n

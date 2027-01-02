@@ -4,21 +4,26 @@ extends RefCounted
 
 ## Trunk radius and room between trunks, in yards, after the tree models.
 const KINDS := {"oak": [1.0, 9.5], "maple": [0.85, 8.0], "birch": [0.30, 4.6], "pine": [0.48, 5.8], "sequoia": [2.5, 14.0]}
-const COMMON := ["oak", "maple", "birch", "pine"]
 var land: Land
 var rng := RandomNumberGenerator.new()
 var things: Array[Dictionary] = []    ## kind, shape, at, turn (x, y, z), size (x, y, z) and tint.
 var flowers: Array[Dictionary] = []
 var groves: Array[Vector3] = []       ## x, z, radius.
+var trail: Array[Vector2] = []        ## Worn path from the camp to the water, if the water is near.
+var lands := 0                        ## What kind of country this is, from the seed.
+const LANDS := ["Mixed forest", "Red plains", "Pine hills"]
+var _where := FastNoiseLite.new()
 var camp := Vector2.ZERO
 var camp_turn := 0.0
 
 func _init(l: Land) -> void:
 	land = l; rng.seed = hash(land._big.seed) + 11
-	_camp(); _outcrops(); _groves(); _brambles(); _loose(); _driftwood(); _flowers()
+	lands = posmod(hash(land._big.seed * 7 + 3), 3); _where.seed = land._big.seed + 41; _where.frequency = 0.0085; _where.fractal_octaves = 2
+	_camp(); _path(); _outcrops(); _groves(); _brambles(); _loose(); _driftwood(); _flowers()
 
 func _open(x: float, z: float, r: float, low := 1.4, steep := 0.80) -> bool:
 	if Vector2(x, z).length() < 13.0 + r or Vector2(x, z).distance_to(camp) < 15.0 + r: return false
+	for p in trail: if p.distance_to(Vector2(x, z)) < 2.6 + r or p == trail[-1] and p.distance_to(Vector2(x, z)) < 7.0 + r: return false
 	var h := land.height(x, z)
 	if h < low or land.edge_at(x, z) > 224.0 or land.normal(x, z).y < steep: return false
 	for s: Vector3 in land.solids_near(x, z): if Vector2(s.x - x, s.y - z).length() < s.z + r: return false
@@ -39,6 +44,34 @@ func _camp() -> void:
 		for k in 8: var q := p + Vector2.from_angle(k * TAU / 8) * 9.0; rough += absf(land.height(q.x, q.y) - h)
 		if rough < best: best = rough; camp = p
 	camp_turn = atan2(-camp.x, -camp.y)   # Opens toward where you start.
+
+## Needle trees and leaf trees keep to their own parts of the valley. Needles like it high.
+func kind_at(x: float, z: float) -> String:
+	var cold: float = _where.get_noise_2d(x, z) + (land.height(x, z) - 15.0) / 34.0 + [0.0, -0.35, 0.38][lands]
+	if cold > 0.06: return "pine"
+	var n := _where.get_noise_2d(z + 500.0, x - 300.0)
+	if lands == 1: return "maple" if n > -0.14 else "birch"
+	return "oak" if n > 0.10 else "birch" if n > -0.10 else "maple"
+
+## The way people walked to the water.
+func _path() -> void:
+	var best := Vector2.INF
+	for k in 48:
+		for d in range(14, 76, 2):
+			var p := camp + Vector2.from_angle(k * TAU / 48) * d
+			if land.height(p.x, p.y) < 0.9:
+				if best == Vector2.INF or d < best.distance_to(camp): best = p
+				break
+	if best == Vector2.INF: return
+	var n := ceili(camp.distance_to(best) / 3.0); var side := (best - camp).normalized().orthogonal(); var bend := rng.randf_range(-5, 5)
+	for i in n + 1: var t := float(i) / n; trail.append(camp.lerp(best, t) + side * (sin(t * PI) * bend + sin(t * 9.0) * 0.8))
+
+## 0 for grass, 1 for bare earth: the camp, its path and the bank where it ends.
+func worn(x: float, z: float) -> float:
+	var p := Vector2(x, z); var d := p.distance_to(camp); var w := smoothstep(12.5, 6.5, d + land._small.get_noise_2d(x * 3.0, z * 3.0) * 7.0)
+	if d > 84.0 or trail.is_empty(): return w
+	for i in trail.size() - 1: var q := Geometry2D.get_closest_point_to_segment(p, trail[i], trail[i + 1]); w = maxf(w, smoothstep(2.5, 0.9, p.distance_to(q)))
+	return maxf(w, smoothstep(6.0, 2.5, p.distance_to(trail[-1])) * 0.9)
 
 ## Five rocks, used at any size and any angle, and always partly buried, so no two look the same.
 func _rock(x: float, z: float, r: float, bury := 0.35) -> bool:
@@ -77,15 +110,18 @@ func _bush(x: float, z: float) -> void:
 
 func _bushes(mid: Vector2, n: int, wide: float) -> void: for k in n: var p := _around(mid, wide); _bush(p.x, p.y)
 
+## A stranger in the woods still belongs there: needles among needles, leaves among leaves.
+func _kin(kind: String) -> String: return "pine" if kind in ["pine", "sequoia"] else ["oak", "maple", "birch"][rng.randi() % 3]
+
 ## Woods: many of one kind close together, a few strangers, young trees, bushes and stones between them.
 func _groves() -> void:
 	var giants := 0
 	for i in 200:
-		if groves.size() >= 27: break
+		if groves.size() >= [27, 13, 27][lands]: break
 		var mid := Vector2(rng.randf_range(-205, 205), rng.randf_range(-205, 205)); var h := land.height(mid.x, mid.y)
 		if h < 2.5 or mid.length() < 34.0 or mid.distance_to(camp) < 32.0 or land.edge_at(mid.x, mid.y) > 205.0: continue
-		var kind: String = "pine" if h > 17.0 else COMMON[rng.randi() % 4]
-		if giants < 2 and i > 3 and mid.length() > 75.0: kind = "sequoia"
+		var kind := kind_at(mid.x, mid.y)
+		if giants < 2 and i > 3 and mid.length() > 75.0 and kind == "pine": kind = "sequoia"
 		var room: float = KINDS[kind][1]; var want := rng.randi_range(15, 24) if kind != "sequoia" else rng.randi_range(7, 10); var wide := room * sqrt(want) * 0.62; var clash := false
 		for g in groves: if Vector2(g.x, g.y).distance_to(mid) < (g.z + wide) * 0.85: clash = true
 		if clash: continue
@@ -96,8 +132,8 @@ func _groves() -> void:
 		if got < 6: continue
 		if kind == "sequoia": giants += 1
 		groves.append(Vector3(mid.x, mid.y, wide))
-		for k in rng.randi_range(2, 3): var p := _around(mid, wide * 1.1); _tree(p.x, p.y, COMMON[rng.randi() % 4], rng.randf_range(0.7, 1.0))
-		for k in rng.randi_range(8, 16): var p := _around(mid, wide * 1.25); _tree(p.x, p.y, kind if kind != "sequoia" and rng.randf() < 0.7 else COMMON[rng.randi() % 4], rng.randf_range(0.16, 0.42))
+		for k in rng.randi_range(2, 3): var p := _around(mid, wide * 1.1); _tree(p.x, p.y, _kin(kind), rng.randf_range(0.7, 1.0))
+		for k in rng.randi_range(8, 16): var p := _around(mid, wide * 1.25); _tree(p.x, p.y, kind if kind != "sequoia" and rng.randf() < 0.7 else _kin(kind), rng.randf_range(0.16, 0.42))
 		for k in rng.randi_range(5, 8): _bushes(_around(mid, wide * 1.2), rng.randi_range(6, 14), rng.randf_range(2.5, 5.5))
 		for k in rng.randi_range(4, 9): var p := _around(mid, wide * 1.2); _rock(p.x, p.y, rng.randf_range(0.3, 1.5))
 
@@ -110,7 +146,7 @@ func _brambles() -> void:
 		for k in int(wide * wide * 0.55): var p := _around(mid, wide); if _open(p.x, p.y, 0.6): _bramble(p.x, p.y, rng.randf_range(1.2, 1.9))
 
 func _loose() -> void:
-	for i in 46: _tree(rng.randf_range(-205, 205), rng.randf_range(-205, 205), COMMON[rng.randi() % 4], rng.randf_range(0.5, 1.25))
+	for i in 46: var q := Vector2(rng.randf_range(-205, 205), rng.randf_range(-205, 205)); _tree(q.x, q.y, kind_at(q.x, q.y), rng.randf_range(0.5, 1.25))
 	for i in 34: var mid := Vector2(rng.randf_range(-195, 195), rng.randf_range(-195, 195)); _bushes(mid, rng.randi_range(5, 16), rng.randf_range(2.5, 6)); for k in rng.randi_range(0, 4): var p := _around(mid, 6); _rock(p.x, p.y, rng.randf_range(0.3, 1.2))
 	for i in 130: _rock(rng.randf_range(-205, 205), rng.randf_range(-205, 205), rng.randf_range(0.25, 1.6) if i % 9 else rng.randf_range(2.0, 3.6))
 
@@ -120,11 +156,11 @@ func _driftwood() -> void:
 		if h > 0.05 and h < 1.0 and land.normal(x, z).y > 0.85 and rng.randf() < 0.75: _put("drift", rng.randi() % 3, x, z, Vector3.ONE * rng.randf_range(0.6, 1.9), 0, 0.03)
 
 func _flowers() -> void:
-	for i in 95:
+	for i in [95, 150, 70][lands]:
 		var mid := Vector2(rng.randf_range(-170, 170), rng.randf_range(-170, 170)) if i > 8 else Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(5, 40); var wide := rng.randf_range(2.5, 9); var tint := rng.randi() % 5
 		for k in int(wide * wide * 1.1):
 			var p := _around(mid, wide); var h := land.height(p.x, p.y)
-			if h < 1.7 or h > 38.0 or land.normal(p.x, p.y).y < 0.84 or p.distance_to(camp) < 8.0: continue
+			if h < 1.7 or h > 38.0 or land.normal(p.x, p.y).y < 0.84 or worn(p.x, p.y) > 0.3: continue
 			flowers.append({"at": Vector3(p.x, h, p.y), "turn": rng.randf() * TAU, "size": rng.randf_range(0.7, 1.3), "tint": tint if rng.randf() < 0.88 else rng.randi() % 5})
 
 ## The share of walkable ground you can reach on foot from the start. Zero if the camp is cut off.
