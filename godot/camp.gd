@@ -19,6 +19,7 @@ const STRAW := Color(0.74, 0.60, 0.30)
 const IRON := Color(0.42, 0.42, 0.45)
 
 func _init(l: Land, plan: Layout, den := {}) -> void:
+	if den.has("empty"): land = l; return
 	if not den.is_empty(): _den(l, den); return
 	land = l; position = Vector3(plan.camp.x, 0, plan.camp.y); rotation.y = plan.camp_turn
 	_mat.shader = load("res://plant.gdshader"); add_child(plain); _to = plain

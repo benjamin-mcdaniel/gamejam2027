@@ -4,6 +4,8 @@ extends RefCounted
 
 const SIZE := 24
 signal changed
+static var hoard := {"gold": 0, "dust": 0, "gem": 0, "wood": 0}   ## What lies in your hideout.
+const FILE := "user://scryer.json"
 var slots: Array[String] = []
 var main := ""
 var off := ""
@@ -43,6 +45,21 @@ func refine_all(most := 1) -> int:
 	var n := 0
 	for i in SIZE: if slots[i] != "" and "|" in slots[i] and Loot.rarity(slots[i]) <= most: refine(i); n += 1
 	return n
+
+## Moves gold and materials home. Returns how much went.
+func put_home() -> int:
+	var n := gold; hoard.gold += gold; gold = 0
+	for k: String in stuff: n += stuff[k]; hoard[k] = hoard.get(k, 0) + stuff[k]; stuff[k] = 0
+	changed.emit(); return n
+
+func save() -> void: var f := FileAccess.open(FILE, FileAccess.WRITE); if f: f.store_string(JSON.stringify({"slots": slots, "main": main, "off": off, "ring": ring, "charm": charm, "gold": gold, "stuff": stuff, "food": food, "hoard": hoard, "spells": Fighter.slots}))
+func restore() -> bool:
+	if not FileAccess.file_exists(FILE): return false
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE)); if not d is Dictionary or not d.has("slots") or d.slots.size() != SIZE: return false
+	slots.assign(d.slots); for k: String in ["main", "off", "ring", "charm"]: set(k, d[k])
+	gold = int(d.gold); for p: Array in [[stuff, d.stuff], [food, d.food], [hoard, d.hoard]]: for k: String in p[1]: p[0][k] = int(p[1][k])
+	for i in 5: Fighter.slots[i] = clampi(int(d.spells[i]), 0, Fighter.SPELLS.size() - 1)
+	changed.emit(); return true
 
 func store(what: String, n := 1) -> void: stuff[what] = stuff.get(what, 0) + n; changed.emit()
 

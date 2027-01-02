@@ -22,7 +22,7 @@ func setup(l: Land, c: Crowd, b: Bolts) -> void:
 	_dark.mesh = ball; var dm := ShaderMaterial.new(); dm.shader = load("res://hole.gdshader"); _dark.material_override = dm; _dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _dark.hide(); add_child(_dark)
 
 ## Opens in the sky over a place and swallows raiders and trees.
-func black_hole(at: Vector3) -> void: hole = {"at": at + Vector3.UP * 15.0, "low": at, "t": 0.0, "next": 0.5}; _dark.position = hole.at; heard.append(["void", at + Vector3.UP * 4.0, 1.5])
+func black_hole(at: Vector3) -> void: hole = {"at": Vector3(at.x, minf(at.y + 15.0, land.ceiling(at.x, at.z) - 3.5), at.z), "low": at, "t": 0.0, "next": 0.5}; _dark.position = hole.at; heard.append(["void", at + Vector3.UP * 4.0, 1.5])
 
 ## Jumps from one raider to the next.
 func lightning(from: Vector3, to: Vector3, damage: float) -> int:

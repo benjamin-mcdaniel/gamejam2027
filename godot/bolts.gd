@@ -75,7 +75,7 @@ func step(dt: float) -> void:
 			who = crowd.nearest(p, 1.5)
 			if who >= 0: _strike(who, p, dir[i]); landed.append(p); burst(p, tint[i]); gone = true
 			elif game.x >= 0 and prey.at_(game).distance_to(p) < 1.1: prey.shoot(game); landed.append(p); burst(p, tint[i]); gone = true
-			elif p.y < land.rough(p.x, p.z) + 0.05: burst(p, tint[i]); gone = true
+			elif p.y < land.rough(p.x, p.z) + 0.05 or land.kind == "cave" and p.y > land.ceiling(p.x, p.z): burst(p, tint[i]); gone = true
 			else:
 				for s: Vector3 in land.solids_near(p.x, p.z): if Vector2(p.x - s.x, p.z - s.y).length() < s.z * 0.8 and p.y < land.rough(s.x, s.y) + maxf(s.z, 6.0): gone = true
 				if hit_thing.is_valid() and hit_thing.call(p, damage, gone): gone = true

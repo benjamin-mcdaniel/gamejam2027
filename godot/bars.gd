@@ -5,6 +5,7 @@ extends Control
 var me: Fighter
 var total := 0
 var beaten := 0
+var who := "orcs"
 var big := 0.0        ## How far the big spell is charged.
 var _red := 0.0
 var _last := 100.0
@@ -25,7 +26,7 @@ func _process(dt: float) -> void:
 	if me == null: return
 	if me.health < _last - 0.01: _red = minf(1.0, _red + (_last - me.health) * 0.06)
 	_last = me.health; _red = maxf(0.0, _red - dt * 1.6); _dry = maxf(0.0, _dry - dt * 2.5); _show_health = move_toward(_show_health, me.health, dt * 60.0)
-	_count.text = "%d of %d raiders beaten" % [beaten, total] if total > 0 and beaten > 0 else ""; queue_redraw()
+	_count.text = "%d of %d %s beaten" % [beaten, total, who] if total > 0 and beaten > 0 else ""; queue_redraw()
 
 func _bar(y: float, part: float, ghost: float, c: Color, wide: float, high: float, gear: float, now: float, most: float, beside: String) -> void:
 	var x := size.x / 2 - wide / 2; var r := Rect2(x, y, wide, high); draw_rect(r.grow(3), Color(0.10, 0.07, 0.05, 0.85)); draw_rect(r, Color(0.17, 0.14, 0.13, 0.9))
@@ -59,8 +60,9 @@ func _spells() -> void:
 
 func _draw() -> void:
 	if me == null: return
+	if me.poison > 0.0 or me.slow > 0.0: draw_string_outline(Style.font("alegreya-bold"), Vector2(size.x / 2 + 160, size.y - 96), "  ".join((["Poisoned"] if me.poison > 0.0 else []) + (["Slowed"] if me.slow > 0.0 else [])), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0, 0, 0, 0.8)); draw_string(Style.font("alegreya-bold"), Vector2(size.x / 2 + 160, size.y - 96), "  ".join((["Poisoned"] if me.poison > 0.0 else []) + (["Slowed"] if me.slow > 0.0 else [])), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.75, 0.95, 0.45) if me.poison > 0.0 else Color(0.65, 0.85, 1.0))
 	_spells(); var wide := minf(420.0, size.x * 0.4)
-	_bar(size.y - 66, me.health / me.most_health(), _show_health / me.most_health(), Color(0.72, 0.16, 0.13), wide, 20, me.mods.get("health", 0) / me.most_health(), me.health, me.most_health(), "")
+	_bar(size.y - 66, me.health / me.most_health(), _show_health / me.most_health(), Color(0.72, 0.16, 0.13).lerp(Color(0.42, 0.62, 0.12), minf(1.0, me.poison)), wide, 20, me.mods.get("health", 0) / me.most_health(), me.health, me.most_health(), "")
 	_bar(size.y - 38, me.mana / me.most_mana(), 0.0, Color(0.20, 0.48, 0.82).lerp(Color(0.9, 0.9, 1.0), _dry), wide, 15, me.mods.get("mana", 0) / me.most_mana(), me.mana, me.most_mana(), "+%.1f a second" % me.mana_back() + (", %.1f from what you wear" % (me.mana_back() - me.mana_back() / (1.0 + me.mods.flow / 100.0)) if me.mods.get("flow", 0) > 0 else ""))
 	if big > 0.0: draw_arc(Vector2(size.x / 2, size.y * 0.40), 26, -PI / 2, -PI / 2 + TAU * big, 40, Color(1.0, 0.85, 0.5) if big >= 1.0 else Color(0.5, 0.95, 1.0), 4.0, true)
 	var edge := maxf(_red, 0.45 * clampf(1.0 - me.health / (me.most_health() * 0.35), 0, 1)) * 0.6

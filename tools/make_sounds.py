@@ -105,3 +105,4 @@ save('timber', x + band(noise(s), 90, 420) * np.linspace(0, 1, len(t)) ** 2 * .7
 s = 1.1; save('crash', band(noise(s), 60, 500) * env(s, .004, .16) * 1.5 + band(noise(s), 500, 4200) * (slow(s, 45) > .5) * env(s, .01, .17) * .8, .65)
 s = 4.6; t = T(s); save('void', sum(np.sin(2 * np.pi * f * t * (1 - t * .05) + i) for i, f in enumerate([41, 55, 61.7, 82.4, 110.5])) * np.minimum(1, t / .6) * np.minimum(1, (s - t) / .5) * .3 + band(noise(s), 90, 700) * (t / s) ** 1.5 * .9, .7)
 s = .5; save('zap', band(noise(s), 900, 7000) * (slow(s, 110) > .45) * env(s, .004, .09) + band(noise(s), 120, 600) * env(s, .003, .06) * .5, .45)
+s = .32; save('shoot', bell(140, s, .05) * .6 + band(noise(s), 700, 4200) * env(s, .012, .05) * .8, .5)

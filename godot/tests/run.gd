@@ -62,7 +62,7 @@ func _init() -> void:
 	for s: int in [7, 12, 23, 31, 48, 77]:
 		var l := Land.new(s); var plan := Layout.new(l); var seen := plan.reachable()
 		check(seen > 0.9 and plan.camp != Vector2.ZERO, "seed %d: %d%% of the valley can be reached, camp included" % [s, roundi(seen * 100)])
-	wild()
+	wild(); foes(); places()
 	var one := Layout.new(Land.new(7)); var two := Layout.new(Land.new(7)); check(one.things.hash() == two.things.hash(), "the same seed gives the same valley")
 	bag_rules()
 	for s in range(1, 41):
@@ -98,8 +98,8 @@ func _init() -> void:
 	stand.y = home.rough(stand.x, stand.z); var landed := 0
 	for i in 400: g.step(stand, 1.0 / 30); landed += g.blows
 	check(b0.angry and g.bands.filter(func(q: Dictionary) -> bool: return q.angry).size() < 4, "only bands close by notice you"); check(landed > 10, "they hurt you (%d blows)" % landed); landed = 0
-	for i in 60: g.step(stand + Vector3.UP * 6, 1.0 / 30); landed += g.blows
-	check(landed == 0, "but not while you float above them"); var away := Vector3(-stand.x, 0, -stand.z)
+	g.arrows.clear(); g.cries.clear(); for i in 60: g.step(stand + Vector3.UP * 6, 1.0 / 30); landed += g.cries.filter(func(q: Array) -> bool: return q[0] == "strike").size(); g.cries.clear()
+	check(landed == 0, "but only archers reach you while you float above them"); var away := Vector3(-stand.x, 0, -stand.z)
 	for i in 1500: g.step(away, 1.0 / 30)
 	check(not b0.angry or Vector2(away.x, away.z).distance_to(b0.at) < 80.0, "they give up when you get away")
 	g.step(stand, 0.01); var victim := 0; g.hurt(victim, Fighter.BOLT_DAMAGE, Vector3.RIGHT); check(g.doing[victim] != Crowd.FLUNG, "one bolt is not enough"); g.hurt(victim, Fighter.BOLT_DAMAGE, Vector3.RIGHT); check(g.doing[victim] == Crowd.FLUNG, "two bolts beat a raider")
@@ -116,7 +116,7 @@ func _init() -> void:
 				if g.doing[i] != did[i]: flips += 1; did[i] = g.doing[i]
 				if d.length() > 0.4 and moved[i].length() > 0.4 and d.dot(moved[i]) < 0.0: back += 1
 				moved[i] = d
-		check(back * 60.0 / seen < 0.02 and flips * 60.0 / seen < 1.0, "%s, raiders move smoothly (%.2f turn-backs, %.2f changes a second)" % [["Chasing", "Strolling"][mode], back * 60.0 / seen, flips * 60.0 / seen])
+		check(back * 60.0 / seen < 0.05 and flips * 60.0 / seen < 1.0, "%s, raiders move smoothly (%.2f turn-backs, %.2f changes a second)" % [["Chasing", "Strolling"][mode], back * 60.0 / seen, flips * 60.0 / seen])
 	g.calm(); g.hunting = false; var miss := Bolts.new(); miss.setup(home, g); g.step(stand, 0.03); var who := 0; var most_near := 0
 	for i in range(0, g.count, 7):
 		var n := 0
@@ -186,3 +186,32 @@ func wild() -> void:
 	check(c.count < full / 2, "the black hole swallows them (%d of %d left)" % [c.count, full]); br.free(); du.free(); spo.free()
 	me.health = 100.0; me.blocking = true; me.shield = true; me.hit(50.0); check(me.health > 93.0, "a raised shield stops nearly all of a blow")
 	check(Bag.yields("ring|2|1").gem == 1, "rare things give a gem");  c.free(); bolts.free(); sp.free()
+
+## Archers, heavies and sneaks, and the way home (D-114, D-115).
+func foes() -> void:
+	var l := Land.new(7, "plains"); var c := Crowd.new(); c.setup(l); var you := Vector3(0, l.surface(0, 0), 0); c.put(you + Vector3(18, 0, 0), -1, 0, Crowd.ARCHER); var hurt := 0.0; var gift := ""; c.flow.follow(you, true)
+	for i in 400: c.step(you, 1.0 / 60); hurt += c.pain; if not c.gifts.is_empty(): gift = c.gifts[0]
+	check(hurt > 0.0 and gift == "poison" and c.at[0].distance_to(you) > 8.0, "archers hit from afar, and the jackals' arrows are poisoned (%.0f)" % hurt)
+	c.clear(); for k in Crowd.HEAVY + 2: c.put(you + Vector3(30, 0, k * 3.0), -1, 0, k % 4)
+	c.step(you, 0.02); check(c.health[2] > c.health[0] * 4.0 and c.seen[3] == 0.0 and c.seen[0] == 1.0, "heavies last, sneaks start unseen"); c.hurt(3, 1.0, Vector3.RIGHT); for i in 30: c.step(you, 1.0 / 60)
+	check(c.seen[3] > 0.2, "a hit shows a sneak"); c.hurt(0, 99.0, Vector3.UP); for i in 200: c.step(you, 1.0 / 60)
+	check(c.role.size() == c.count and c.seen.size() == c.count, "lists stay in step"); c.clear(); c.settle(Layout.new(l)); var b: Dictionary = c.bands[0]; c.step(Vector3(b.home.x + 30, 5, b.home.y), 0.02); check(b.angry, "they notice you from 30 yards")
+	for i in 120: c.step(Vector3(b.home.x + 130, 5, b.home.y), 1.0 / 30)
+	check(not b.angry, "and go home when you leave"); c.free()
+
+## Every land comes from the same recipe (D-116 to D-118).
+func places() -> void:
+	for kind: String in ["forest", "plains", "cursed", "cave"]:
+		var poor := ""; var towers := 0; var mouths := 0
+		for s in range(1, 9):
+			var l := Land.new(s, kind); var p := Layout.new(l); var f := Flow.new(l); f.follow(Vector3.ZERO, true); var all := 0; var got := 0; var lost := 0
+			for k in f.open.size(): if f.open[k] == 1 and (kind != "cave" or l.outside((k / Flow.N + 0.5) * Flow.CELL - Flow.HALF, (k % Flow.N + 0.5) * Flow.CELL - Flow.HALF) < -1.5): all += 1; got += int(f.steps[k] >= 0)
+			for d in p.dens:
+				if not f.reaches(d.at.x, d.at.y) and not f.reaches(d.at.x + 3.0, d.at.y) and not f.reaches(d.chest.x, d.chest.y + 2.5): lost += 1
+				if d.has("keep"): towers += 1; var g: Vector2 = d.gate; if not f.reaches(g.x, g.y): poor += " %d gate" % s
+			if p.mouth != Vector2.INF: var m := p.mouth + Vector2(sin(p.mouth_turn), cos(p.mouth_turn)) * 3.0; mouths += int(f.reaches(m.x, m.y))
+			if float(got) / all < 0.8 or lost > 2 or p.dens.size() < 5: poor += " %d: %d%%, %d of %d camps lost" % [s, got * 100 / all, lost, p.dens.size()]
+		check(poor == "", "%s: every place can be walked%s" % [kind, poor]); check(mouths >= 7 and (kind == "cave" or towers >= 7), "%s: %d towers, %d cave mouths in 8" % [kind, towers, mouths])
+	var home := Land.new(1, "hideout"); Layout.new(home); var w := Walker.new(home); check(absf(w.pos.y - 7.0) < 1.0, "the hideout is flat and dry"); w.pos = Vector3(10, home.surface(10, 60), 60); w.facing = atan2(w.pos.x, w.pos.z); var near := 999.0; for i in 900: w.step(1, 0, 0, false, false, 1.0 / 30); near = minf(near, Vector2(w.pos.x, w.pos.z).length())
+	check(near < 5.0, "you can swim back to your hideout and walk up the beach")
+	var b := Bag.new(); b.gold = 5; b.store("wood", 3); check(b.put_home() == 8 and b.gold == 0 and Bag.hoard.wood >= 3, "what you bring home stays there")

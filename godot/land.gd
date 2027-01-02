@@ -17,6 +17,8 @@ const THORNS := 0.7                 ## Pace in brambles. Bushes are slower but d
 const REACH := 44.0
 const FORD := 46.0                  ## Yards between crossings.
 var lake := Vector2(38, -62)
+var rooms: Array[Vector3] = []      ## Caves: x, z and radius. The first is where you come in.
+var links: Array[Vector2i] = []     ## Caves: which rooms a passage joins.
 var relief := 26.0
 var _big := FastNoiseLite.new()
 var _small := FastNoiseLite.new()
@@ -26,7 +28,9 @@ var _cells := {}
 var _slow_cells := {}
 var _grid := PackedVector3Array() ## Corners of the polygons you see.
 
-func _init(world_seed: int) -> void:
+var kind := "forest"                ## Which recipe made this place (recipe.gd).
+func _init(world_seed: int, kind_ := "forest") -> void:
+	kind = kind_
 	for n: FastNoiseLite in [_big, _small]:
 		n.seed = world_seed
 		n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -36,27 +40,73 @@ func _init(world_seed: int) -> void:
 	_small.seed = world_seed + 1
 	if world_seed != 7: # Seed 7 is the first valley the owner liked. Keep it as it was.
 		var r := RandomNumberGenerator.new(); r.seed = world_seed; lake = Vector2.from_angle(r.randf() * TAU) * r.randf_range(62, 100); relief = r.randf_range(17, 36)
-	snow = [30.0, 36.0, 21.0][posmod(hash(world_seed * 7 + 3), 3)]; _dig()
+	snow = [30.0, 36.0, 21.0][posmod(hash(world_seed * 7 + 3), 3)]; relief *= Recipe.of(kind).relief
+	if kind == "cave": snow = 999.0; lake = Vector2(999, 999); _rooms(world_seed)
+	elif kind == "hideout": lake = Vector2.ZERO
+	else: _dig()
+
+## Rooms spread out and joined by passages: first the shortest way to reach them all, then two more, so there are loops.
+func _rooms(world_seed: int) -> void:
+	var r := RandomNumberGenerator.new(); r.seed = world_seed * 13 + 5; rooms.append(Vector3(0, 0, 13))
+	for i in 900:
+		if rooms.size() >= 10: break
+		var p := Vector3(r.randf_range(-145, 145), r.randf_range(-145, 145), r.randf_range(14, 23))
+		if not rooms.any(func(o: Vector3) -> bool: return Vector2(o.x - p.x, o.y - p.y).length() < o.z + p.z + 16.0): rooms.append(p)
+	var far := func(a: int, b: int) -> float: return Vector2(rooms[a].x - rooms[b].x, rooms[a].y - rooms[b].y).length()
+	var done := [0]; var all: Array = []
+	while done.size() < rooms.size():
+		var best := [1e9, 0, 0]
+		for a: int in done: for b in rooms.size(): if not done.has(b) and far.call(a, b) < best[0]: best = [far.call(a, b), a, b]
+		links.append(Vector2i(best[1], best[2])); done.append(best[2])
+	for a in rooms.size(): for b in range(a + 1, rooms.size()): if not links.has(Vector2i(a, b)) and not links.has(Vector2i(b, a)): all.append([far.call(a, b), Vector2i(a, b)])
+	all.sort(); for k in mini(2, all.size()): links.append(all[k][1])
+
+## Caves: how far outside the open space you are. Below zero is inside.
+func outside(x: float, z: float) -> float:
+	var d := 1e9; var p := Vector2(x, z)
+	for o in rooms: d = minf(d, p.distance_to(Vector2(o.x, o.y)) - o.z)
+	for l in links:
+		var a := rooms[l.x]; var b := rooms[l.y]; var q := Geometry2D.get_closest_point_to_segment(p + Vector2(_small.get_noise_2d(x * 0.7, z * 0.7), _small.get_noise_2d(z * 0.7, x * 0.7 + 90.0)) * 9.0, Vector2(a.x, a.y), Vector2(b.x, b.y)); d = minf(d, (p + Vector2(_small.get_noise_2d(x * 0.7, z * 0.7), _small.get_noise_2d(z * 0.7, x * 0.7 + 90.0)) * 9.0).distance_to(q) - 7.2)
+	return d + _small.get_noise_2d(x * 2.2, z * 2.2) * 2.6
+
+func _floor_of(x: float, z: float) -> float:
+	var h := 3.2 + _big.get_noise_2d(x * 1.5, z * 1.5) * 4.0 + _small.get_noise_2d(x, z) * 0.9
+	for k in range(3, rooms.size(), 4): h -= 6.5 * smoothstep(rooms[k].z * 0.62, rooms[k].z * 0.2, Vector2(x, z).distance_to(Vector2(rooms[k].x, rooms[k].y)))   # Some rooms hold a pool.
+	return h
+
+## Where the rock above you begins. Under the open sky that is very far.
+func ceiling(x: float, z: float) -> float:
+	if kind != "cave": return 999.0
+	var d := outside(x, z); return 5.5 + _big.get_noise_2d(x * 1.5, z * 1.5) * 4.0 + 12.0 * smoothstep(0.5, -12.0, d) + _small.get_noise_2d(x * 2.0, z * 2.0 + 300.0) * 2.5 - maxf(0.0, d) * 1.5
 
 func height(x: float, z: float) -> float:
+	if kind == "cave": return _floor_of(x, z) + minf(34.0, pow(maxf(0.0, outside(x, z) + 1.2), 1.5) * 2.4)
+	if kind == "hideout":
+		# A flat rock in a mountain lake: cliffs all around, a beach on one side.
+		var p := Vector2(x, z); var far := p.length() + _small.get_noise_2d(x, z) * 5.0; var wide := lerpf(8.0, 34.0, smoothstep(0.5, 0.95, p.normalized().dot(Vector2(0.3, 1).normalized())))
+		return lerpf(7.0 + _small.get_noise_2d(x, z) * 0.5, -6.5, smoothstep(22.0, 22.0 + wide, far)) + _rise(x, z)
 	var h := 7.0 + _big.get_noise_2d(x, z) * relief + _small.get_noise_2d(x, z) * 2.4
 	# A gentle meadow where you start.
 	h = lerpf(5.0 + _small.get_noise_2d(x, z) * 1.2, h, smoothstep(14.0, 60.0, Vector2(x, z).length()))
 	var d := (Vector2(x, z) - lake).length() + _small.get_noise_2d(z, x) * 14.0
 	h = lerpf(-7.5, h, smoothstep(16.0, 58.0, d))
-	# Mountains rise smoothly out of the grass on every side.
-	h += pow(maxf(0.0, edge_at(x, z) - 185.0) / 100.0, 1.4) * 70.0 * (1.0 + _small.get_noise_2d(x * 0.6, z * 0.6) * 0.35)
-	# Sharp ridges, gullies and ledges instead of smooth walls.
-	var high := edge_at(x, z) - 196.0
-	if high > 0.0:
-		var ridge := 1.0 - absf(_small.get_noise_2d(x * 0.55 + 700.0, z * 0.55)) * 3.2; h += (ridge * 20.0 + _small.get_noise_2d(x * 1.9, z * 1.9) * 7.0) * smoothstep(0.0, 42.0, high)
-		h = lerpf(h, roundf(h / 7.0) * 7.0 + _small.get_noise_2d(x * 2.0, z * 2.0) * 2.0, 0.45 * smoothstep(8.0, 40.0, high))
+	h += _rise(x, z)
 	# The river cuts its bed down to the water. Every so often it is shallow enough to walk through.
 	var r := river_at(x, z)
 	if r.x < REACH:
 		var half := 3.9 + 1.3 * sin(r.y * 0.045); var bed := lerpf(-1.9, -0.45, smoothstep(6.5, 3.0, absf(fmod(r.y, FORD) - FORD * 0.5)))
 		h = minf(h, lerpf(bed, h, lerpf(1.0, smoothstep(half * 0.5, half + 9.0 + maxf(0.0, h) * 1.25, r.x), smoothstep(0.0, 22.0, r.y))))
 		if r.y > 26.0 and d > 46.0: h = maxf(h, lerpf(-9.0, -0.55, smoothstep(6.5, 3.0, absf(fmod(r.y, FORD) - FORD * 0.5)) * smoothstep(19.0, 12.0, r.x)))
+	return h
+
+## Mountains rise smoothly out of the grass on every side.
+func _rise(x: float, z: float) -> float:
+	var h := pow(maxf(0.0, edge_at(x, z) - 185.0) / 100.0, 1.4) * 70.0 * (1.0 + _small.get_noise_2d(x * 0.6, z * 0.6) * 0.35)
+	# Sharp ridges, gullies and ledges instead of smooth walls.
+	var high := edge_at(x, z) - 196.0
+	if high > 0.0:
+		var ridge := 1.0 - absf(_small.get_noise_2d(x * 0.55 + 700.0, z * 0.55)) * 3.2; h += (ridge * 20.0 + _small.get_noise_2d(x * 1.9, z * 1.9) * 7.0) * smoothstep(0.0, 42.0, high)
+		h = lerpf(h, roundf(h / 7.0) * 7.0 + _small.get_noise_2d(x * 2.0, z * 2.0) * 2.0, 0.45 * smoothstep(8.0, 40.0, high))
 	return h
 
 ## How far the river is, and how far along it that is.

@@ -3,6 +3,7 @@ extends Node3D
 ## Thin streaks of cloud, three kinds of birds that travel from place to place, and fish in the lake.
 
 var land: Land
+var bare := false                     ## Underground: no clouds, birds or fish.
 var rng := RandomNumberGenerator.new()
 var _dome := MeshInstance3D.new()
 var _flocks: Array[Dictionary] = []
@@ -35,6 +36,7 @@ func trees(plan: Layout) -> void:
 func _clear(p: Vector3) -> float: return _tops.get(Vector2i(floori(p.x / 10.0), floori(p.z / 10.0)), 0.0)
 
 func _ready() -> void:
+	if bare: return
 	rng.seed = 3; var ball := SphereMesh.new(); ball.radius = 800; ball.height = 1600; ball.radial_segments = 32; ball.rings = 16; _dome.mesh = ball; _dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var noise := FastNoiseLite.new(); noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; noise.frequency = 0.012; noise.fractal_octaves = 5; noise.seed = 4; var pic := NoiseTexture2D.new(); pic.seamless = true; pic.width = 512; pic.height = 512; pic.noise = noise
 	var m := ShaderMaterial.new(); m.shader = load("res://cloud.gdshader"); m.set_shader_parameter("noise", pic); m.render_priority = -10; _dome.material_override = m; add_child(_dome)
@@ -87,6 +89,7 @@ func _toward(f: Dictionary, speed: float, turn: float, dt: float) -> void:
 	var want: Vector3 = (f.goal - f.at).normalized(); f.dir = (f.dir as Vector3).lerp(want, 1.0 - exp(-turn * dt)).normalized(); f.at += f.dir * speed * dt
 
 func _process(dt: float) -> void:
+	if bare: return
 	var cam := get_viewport().get_camera_3d(); if cam: _dome.position = Vector3(cam.global_position.x, 0, cam.global_position.z)
 	var t := Time.get_ticks_msec() * 0.001
 	for f in _flocks:

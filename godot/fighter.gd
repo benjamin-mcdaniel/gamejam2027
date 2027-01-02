@@ -36,6 +36,8 @@ var hurt_ago := 99.0
 var held := 0.0               ## 0 to 1: how far the missiles have built up.
 var floating := false
 var _wait := 0.0
+var poison := 0.0             ## Seconds left.
+var slow := 0.0
 var blocking := false         ## Right button. A shield stops nearly all of a blow, bare hands or a staff half of it.
 
 func most_health() -> float: return 100.0 + (level - 1) * 6.0 + mods.get("health", 0)
@@ -51,6 +53,8 @@ func step(dt: float) -> void:
 	for i in cool.size(): cool[i] = maxf(0.0, cool[i] - dt)
 	if floating: mana = maxf(0.0, mana - FLOAT * dt)
 	else: mana = minf(most_mana(), mana + mana_back() * dt)
+	slow = maxf(0.0, slow - dt)
+	if poison > 0.0: poison -= dt; health = maxf(1.0, health - 3.0 * dt); return   # Poison alone does not kill.
 	if hurt_ago > QUIET: health = minf(most_health(), health + most_health() * 0.08 * dt)
 
 ## Call every frame while the button is down or up. Returns how many missiles leave now.
@@ -87,5 +91,10 @@ func hit(blow: float) -> void:
 	if blow <= 0.0 or dead(): return
 	health = maxf(0.0, health - blow * ((0.12 if shield else 0.5) if blocking else 0.67 if shield else 1.0)); hurt_ago = 0.0
 
+func suffer(gift: String) -> void:
+	if blocking and shield: return
+	if gift == "poison": poison = 4.0
+	else: slow = 2.2
+
 func defeated(n: int) -> void: if not dead(): mana = minf(most_mana(), mana + n * KILL_MANA)
-func stand_up() -> void: health = most_health(); mana = most_mana(); hurt_ago = 99.0; _wait = 0.0; cool.fill(0.0)
+func stand_up() -> void: health = most_health(); mana = most_mana(); hurt_ago = 99.0; poison = 0.0; slow = 0.0; _wait = 0.0; cool.fill(0.0)

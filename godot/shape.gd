@@ -14,9 +14,9 @@ const TINTS := {
 	"bush": [Color(0.27, 0.38, 0.18), Color(0.36, 0.42, 0.17), Color(0.23, 0.33, 0.21), Color(0.50, 0.33, 0.17)],
 	"flower": [Color(0.94, 0.91, 0.84), Color(0.88, 0.40, 0.18), Color(0.52, 0.42, 0.82), Color(0.95, 0.78, 0.24), Color(0.84, 0.30, 0.42), Color(0.42, 0.58, 0.90), Color(0.93, 0.62, 0.68), Color(0.66, 0.16, 0.22)]}
 
-static func tint(kind: String, which: int, r: RandomNumberGenerator) -> Color:
+static func tint(kind: String, which: int, r: RandomNumberGenerator, other := {}) -> Color:
 	if not TINTS.has(kind): return Color(1, 1, 1, r.randf())
-	var c: Color = TINTS[kind][which]; var k := r.randf_range(0.93, 1.07)
+	var c: Color = other.get(kind, TINTS[kind])[which]; var k := r.randf_range(0.93, 1.07)
 	return Color(c.r * k, c.g * k, c.b * k, r.randf())
 
 ## detail 1 is for close by, 0 for far away.

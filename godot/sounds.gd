@@ -21,7 +21,7 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	for n: String in MANY: for i in MANY[n]: _clips[n + str(i)] = load("res://sound/%s%d.ogg" % [n, i])
-	for n: String in ["jump", "land", "boom", "hurt", "fall", "rise", "take", "coin", "click", "win", "fire", "burst", "frost", "blink", "munch", "pluck", "crack", "timber", "crash", "void", "zap"]: _clips[n] = load("res://sound/%s.ogg" % n)
+	for n: String in ["jump", "land", "boom", "hurt", "fall", "rise", "take", "coin", "click", "win", "fire", "burst", "frost", "blink", "munch", "pluck", "crack", "timber", "crash", "void", "zap", "shoot"]: _clips[n] = load("res://sound/%s.ogg" % n)
 	for n: String in ["wind", "water", "levitate", "charge", "march", "calm", "war"]:
 		var p := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://sound/%s_loop.ogg" % n); s.loop = true; p.stream = s; p.volume_db = -80.0; add_child(p); _loops[n] = [p, 0.0, 0.0]
 	for i in 14: var p := AudioStreamPlayer.new(); add_child(p); _free.append(p)

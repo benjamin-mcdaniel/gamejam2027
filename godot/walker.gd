@@ -97,6 +97,7 @@ func step(forward: float, right: float, turn: float, jump: bool, mount: bool, dt
 		pos.y = ground; rise = 0.0; grounded = true
 	elif ground < float_at and grounded and pos.y > float_at: grounded = false
 	if grounded: gliding = false
+	if land.kind == "cave": pos.y = maxf(ground, minf(pos.y, land.ceiling(pos.x, pos.z) - 2.2))
 
 func _walk(go: Vector3) -> bool:
 	if Vector2(go.x, go.z).length() < 0.00001: return false

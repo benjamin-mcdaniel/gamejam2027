@@ -5,3 +5,5 @@ dist-jam
 test-results
 playwright-report
 *.zip
+godot/raider/*.bin
+godot/raider/*.json

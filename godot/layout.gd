@@ -16,17 +16,25 @@ var trail: Array[Vector2] = []        ## Worn path from the camp to the water, i
 var lands := 0                        ## What kind of country this is, from the seed.
 const LANDS := ["Mixed forest", "Red plains", "Pine hills"]
 var _where := FastNoiseLite.new()
+var crystals: Array[Dictionary] = []  ## Caves: at, turn, size, color.
+var mouth := Vector2.INF              ## Where a cave opens, and which way it looks.
+var mouth_turn := 0.0
 var camp := Vector2.ZERO
 var camp_turn := 0.0
 
 func _init(l: Land) -> void:
 	land = l; rng.seed = hash(land._big.seed) + 11
 	lands = posmod(hash(land._big.seed * 7 + 3), 3); _where.seed = land._big.seed + 41; _where.frequency = 0.0085; _where.fractal_octaves = 2
-	_camp(); _path(); _dens(); _outcrops(); _groves(); _brambles(); _loose(); _driftwood(); _flowers(); _fords(); _forage()
+	match l.kind:
+		"cave": camp = Vector2(9999, 9999); _deep(); return
+		"hideout": camp = Vector2(9999, 9999); _home(); return
+		"plains": lands = 1
+	_camp(); _path(); _tower(); _mouth(); _dens(); _outcrops(); _groves(); _brambles(); _loose(); _driftwood(); _flowers(); _fords(); _forage()
 
 func _open(x: float, z: float, r: float, low := 1.4, steep := 0.80) -> bool:
 	if Vector2(x, z).length() < 13.0 + r or Vector2(x, z).distance_to(camp) < 15.0 + r: return false
-	for d in dens: if Vector2(x, z).distance_to(d.at) < 12.0 + r: return false
+	for d in dens: if Vector2(x, z).distance_to(d.at) < d.get("wide", 12.0) + r: return false
+	if mouth != Vector2.INF and Vector2(x, z).distance_to(mouth) < 8.0 + r: return false
 	for p in trail: if p.distance_to(Vector2(x, z)) < 2.6 + r or p == trail[-1] and p.distance_to(Vector2(x, z)) < 7.0 + r: return false
 	var h := land.height(x, z)
 	if h < low or land.edge_at(x, z) > 224.0 or land.normal(x, z).y < steep: return false
@@ -76,19 +84,72 @@ func _dens() -> void:
 	for i in 900:
 		if dens.size() >= 12: break
 		var p := Vector2(r.randf_range(-178, 178), r.randf_range(-178, 178)); var h := land.height(p.x, p.y)
-		if h < 2.0 or h > 34.0 or p.length() < 46.0 or p.distance_to(camp) < 44.0 or land.edge_at(p.x, p.y) > 168.0 or dens.any(func(d: Dictionary) -> bool: return d.at.distance_to(p) < 47.0): continue
+		if h < 2.0 or h > 34.0 or p.length() < 72.0 or p.distance_to(camp) < 44.0 or land.edge_at(p.x, p.y) > 168.0 or dens.any(func(d: Dictionary) -> bool: return d.at.distance_to(p) < 47.0): continue
 		var steep := 0.0
 		for k in 8: var q := p + Vector2.from_angle(k * TAU / 8) * 8.0; steep = maxf(steep, absf(land.height(q.x, q.y) - h)); if land.height(q.x, q.y) < 1.2: steep = 99.0
 		if steep > 2.6 + i * 0.004: continue
 		if trail.any(func(t: Vector2) -> bool: return t.distance_to(p) < 14.0): continue
-		var turn := r.randf() * TAU; var d := {"at": p, "turn": turn, "fires": [], "seats": [], "work": [], "tents": [], "chest": Vector2.ZERO, "size": r.randi_range(0, 2)}; var here := func(a: float, far: float) -> Vector2: return p + Vector2.from_angle(a + turn) * far
-		for f in 1 if d.size == 0 else 2:
-			var at: Vector2 = p if d.size == 0 else here.call(f * PI, 4.6); d.fires.append(at)
-			for k in 5: var a := turn + k * TAU / 5 + 0.3; var s := at + Vector2.from_angle(a) * 2.15; d.seats.append([s, at])
-		for k in 2 + int(d.size): var a: float = 1.1 + k * (PI / (1.0 + d.size)) * 1.7; d.tents.append([here.call(a, 9.2), p])
-		for k in 3: var s: Vector2 = here.call(-0.9 + k * 0.28, 8.2); d.work.append([s, here.call(-0.62, 10.0)])
-		d.chest = here.call(-0.62, 10.0); for t: Array in d.tents: land.add_solid(t[0].x, t[0].y, 1.6)
-		land.add_solid(d.chest.x, d.chest.y, 1.0); dens.append(d)
+		_pitch(p, r)
+
+## A camp around a place: fires, seats, tents, a pile of loot.
+func _pitch(p: Vector2, r: RandomNumberGenerator) -> void:
+	var turn := r.randf() * TAU; var d := {"at": p, "turn": turn, "fires": [], "seats": [], "work": [], "tents": [], "chest": Vector2.ZERO, "size": r.randi_range(0, 2)}; var here := func(a: float, far: float) -> Vector2: return p + Vector2.from_angle(a + turn) * far
+	for f in 1 if d.size == 0 else 2:
+		var at: Vector2 = p if d.size == 0 else here.call(f * PI, 4.6); d.fires.append(at)
+		for k in 5: var a := turn + k * TAU / 5 + 0.3; var s := at + Vector2.from_angle(a) * 2.15; d.seats.append([s, at])
+	for k in 2 + int(d.size): var a: float = 1.1 + k * (PI / (1.0 + d.size)) * 1.7; d.tents.append([here.call(a, 9.2), p])
+	for k in 3: var s: Vector2 = here.call(-0.9 + k * 0.28, 8.2); d.work.append([s, here.call(-0.62, 10.0)])
+	d.chest = here.call(-0.62, 10.0); for t: Array in d.tents: land.add_solid(t[0].x, t[0].y, 1.6)
+	land.add_solid(d.chest.x, d.chest.y, 1.0); dens.append(d)
+
+## One tower in every open land, on the flattest wide spot (D-118).
+func _tower() -> void:
+	var r := RandomNumberGenerator.new(); r.seed = land._big.seed * 5 + 31; var best := 4.6; var at := Vector2.INF
+	for i in 1400:
+		var p := Vector2(r.randf_range(-150, 150), r.randf_range(-150, 150)); var h := land.height(p.x, p.y)
+		if h < 2.5 or h > 32.0 or p.length() < 62.0 or p.distance_to(camp) < 62.0 or land.edge_at(p.x, p.y) > 158.0: continue
+		var steep := 0.0
+		for k in 16: var q := p + Vector2.from_angle(k * TAU / 8) * (17.0 if k < 8 else 9.0); var g := land.height(q.x, q.y); steep = maxf(steep, absf(g - h)); if g < 1.4: steep = 99.0
+		if steep < best and not trail.any(func(t: Vector2) -> bool: return t.distance_to(p) < 24.0): best = steep; at = p
+	if at == Vector2.INF: return
+	# The gate looks to the gentlest side.
+	var turn := 0.0; var least := 99.0
+	for k in 16: var a := k * TAU / 16; var q := at + Vector2.from_angle(a) * 24.0; var d := absf(land.height(q.x, q.y) - land.height(at.x + cos(a) * 15.0, at.y + sin(a) * 15.0)) + (50.0 if land.height(q.x, q.y) < 1.0 else 0.0); if d < least: least = d; turn = a
+	var ahead := Vector2.from_angle(turn); dens.append({"at": at, "turn": turn, "keep": true, "wide": 21.0, "gate": at + ahead * 16.0, "fires": [at + ahead.rotated(0.9) * 10.5, at + ahead.rotated(-0.9) * 10.5], "seats": [], "work": [], "tents": [], "chest": at + ahead * 7.2, "size": 2})
+	for i in 26: var a := i * TAU / 26; if absf(angle_difference(a, turn)) >= 0.26: for o: float in [-0.06, 0.06]: land.add_solid(at.x + cos(a + o) * 16.0, at.y + sin(a + o) * 16.0, 1.25)
+	land.add_solid(at.x, at.y, 5.1); land.add_solid(at.x + ahead.x * 7.2, at.y + ahead.y * 7.2, 0.8)
+
+## A cave opens at the foot of the mountains.
+func _mouth() -> void:
+	var r := RandomNumberGenerator.new(); r.seed = land._big.seed * 7 + 3; var best := 1e9
+	for i in 700:
+		var p := Vector2.from_angle(r.randf() * TAU) * r.randf_range(140, 230); var e := land.edge_at(p.x, p.y); var h := land.height(p.x, p.y)
+		if e < 158.0 or e > 170.0 or h < 2.0 or h > 22.0 or land.river_at(p.x, p.y).x < 22.0: continue
+		var steep := 0.0; for k in 8: var q := p + Vector2.from_angle(k * TAU / 8) * 6.0; steep += absf(land.height(q.x, q.y) - h)
+		if steep < best: best = steep; mouth = p
+	if mouth == Vector2.INF: return
+	mouth_turn = atan2(-mouth.x, -mouth.y); var back := -Vector2(-mouth.x, -mouth.y).normalized(); var side := back.orthogonal()
+	for o: Vector2 in [Vector2(0, 2.4), Vector2(-2.6, 0.8), Vector2(2.6, 0.8), Vector2(-4.0, 2.6), Vector2(4.0, 2.6)]: var q := mouth + side * o.x + back * o.y; land.add_solid(q.x, q.y, 1.3)
+
+## A cave: camps in the rooms, crystals along the walls, stones, mushrooms come later.
+func _deep() -> void:
+	var r := RandomNumberGenerator.new(); r.seed = land._big.seed * 3 + 7; mouth = Vector2(0, 10.0); mouth_turn = PI; var last := 0; var far := 0.0
+	for k in land.rooms.size(): var d := Vector2(land.rooms[k].x, land.rooms[k].y).length(); if d > far: far = d; last = k
+	for k in range(1, land.rooms.size()):
+		var o := land.rooms[k]; if k % 4 == 3: continue   # A pool.
+		_pitch(Vector2(o.x, o.y), r); dens[-1].lord = k == last
+	for i in 900:
+		var p := Vector2(r.randf_range(-170, 170), r.randf_range(-170, 170)); var d := land.outside(p.x, p.y)
+		if d < -3.4 or d > -0.9 or p.length() < 7.0 or crystals.any(func(c: Dictionary) -> bool: return Vector2(c.at.x, c.at.z).distance_to(p) < 9.0): continue
+		crystals.append({"at": Vector3(p.x, land.height(p.x, p.y), p.y), "turn": r.randf() * TAU, "size": r.randf_range(0.7, 1.9), "color": [Color(0.25, 0.85, 1.0), Color(0.72, 0.42, 1.0), Color(0.35, 1.0, 0.62)][posmod(int(p.x / 60.0) + int(p.y / 60.0), 3)]}); land.add_solid(p.x, p.y, 0.7)
+	for i in 420:
+		var p := Vector2(r.randf_range(-170, 170), r.randf_range(-170, 170)); var d := land.outside(p.x, p.y)
+		if d < -1.0 and p.length() > 8.0 and land.height(p.x, p.y) > 0.4 and land.rooms.any(func(o: Vector3) -> bool: return Vector2(o.x, o.y).distance_to(p) < o.z - 1.0): _rock(p.x, p.y, r.randf_range(0.3, 1.1) if d < -4.0 else r.randf_range(0.7, 2.2))
+
+func _home() -> void:
+	for i in 26: var p := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(15, 25); if land.height(p.x, p.y) > 5.5: _tree(p.x, p.y, ["birch", "maple", "pine"][i % 3], rng.randf_range(0.35, 0.8)) if i < 7 else _bush(p.x, p.y)
+	for i in 9: var p := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(15, 26); _rock(p.x, p.y, rng.randf_range(0.5, 1.8))
+	for i in 130: var p := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(5, 24); var h := land.height(p.x, p.y); if h > 5.0: flowers.append({"at": Vector3(p.x, h, p.y), "turn": rng.randf() * TAU, "size": rng.randf_range(0.7, 1.2), "tint": rng.randi() % 8, "sort": rng.randi() % 6})
 
 ## 0 for grass, 1 for bare earth: the camp, its path and the bank where it ends.
 func worn(x: float, z: float) -> float:
@@ -146,7 +207,7 @@ func _kin(kind: String) -> String: return "pine" if kind in ["pine", "sequoia"] 
 func _groves() -> void:
 	var giants := 0
 	for i in 200:
-		if groves.size() >= [27, 13, 27][lands]: break
+		if groves.size() >= Recipe.of(land.kind).groves: break
 		var mid := Vector2(rng.randf_range(-205, 205), rng.randf_range(-205, 205)); var h := land.height(mid.x, mid.y)
 		if h < 2.5 or mid.length() < 34.0 or mid.distance_to(camp) < 32.0 or land.edge_at(mid.x, mid.y) > 205.0: continue
 		var kind := kind_at(mid.x, mid.y)
@@ -170,16 +231,16 @@ func _bramble(x: float, z: float, r: float) -> void:
 	land.add_slow(x, z, r, Land.THORNS); _put("bramble", rng.randi() % 2, x, z, Vector3(r, r * rng.randf_range(0.75, 1.1), r) / 1.5)
 
 func _brambles() -> void:
-	for i in 14:
+	for i in int(Recipe.of(land.kind).brambles):
 		var mid := Vector2(rng.randf_range(-170, 170), rng.randf_range(-170, 170)); var wide := rng.randf_range(4, 11)
 		for k in int(wide * wide * 0.55): var p := _around(mid, wide); if _open(p.x, p.y, 0.6): _bramble(p.x, p.y, rng.randf_range(1.2, 1.9))
 
 func _loose() -> void:
-	for i in 46: var q := Vector2(rng.randf_range(-205, 205), rng.randf_range(-205, 205)); _tree(q.x, q.y, kind_at(q.x, q.y), rng.randf_range(0.5, 1.25))
+	for i in int(Recipe.of(land.kind).loose): var q := Vector2(rng.randf_range(-205, 205), rng.randf_range(-205, 205)); _tree(q.x, q.y, kind_at(q.x, q.y), rng.randf_range(0.5, 1.25))
 	# Bushes lean against rock groups, stand in small clumps of their own, and here and there alone.
 	for c in crops: for k in rng.randi_range(2, 4): _bushes(Vector2(c.x, c.y) + Vector2.from_angle(rng.randf() * TAU) * c.z * rng.randf_range(0.6, 1.25), rng.randi_range(3, 8), rng.randf_range(1.6, 3.4))
 	for i in 46: _bushes(Vector2(rng.randf_range(-195, 195), rng.randf_range(-195, 195)), rng.randi_range(2, 5), 1.9)
-	for i in 90: _bush(rng.randf_range(-195, 195), rng.randf_range(-195, 195))
+	for i in int(90 * Recipe.of(land.kind).bushes): _bush(rng.randf_range(-195, 195), rng.randf_range(-195, 195))
 	for i in 34: var mid := Vector2(rng.randf_range(-195, 195), rng.randf_range(-195, 195)); _bushes(mid, rng.randi_range(5, 16), rng.randf_range(2.5, 6)); for k in rng.randi_range(0, 4): var p := _around(mid, 6); _rock(p.x, p.y, rng.randf_range(0.3, 1.2))
 	for i in 130: _rock(rng.randf_range(-205, 205), rng.randf_range(-205, 205), rng.randf_range(0.25, 1.6) if i % 9 else rng.randf_range(2.0, 3.6))
 
