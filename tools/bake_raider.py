@@ -67,7 +67,7 @@ for dx in (-.02, .02):
     for i in range(4): tri(R, bl[i], bl[(i + 1) % 4], e, IRON, o)
 print('triangles', len(faces))
 # Record.
-clips = [('run', 'Sprint_Loop', 16), ('idle', 'Sword_Idle', 16), ('strike', 'Sword_Attack', 22), ('flung', 'Jump_Loop', 8)]
+clips = [('run', 'Sprint_Loop', 16), ('idle', 'Sword_Idle', 16), ('strike', 'Sword_Attack', 22), ('flung', 'Jump_Loop', 8), ('walk', 'Walk_Loop', 20)]
 scene = bpy.context.scene; rest = {b.name: b.bone.matrix_local.copy() for b in rig.pose.bones}; out = bytearray(); info = []; row = 0
 if not rig.animation_data: rig.animation_data_create()
 for t in rig.animation_data.nla_tracks: t.mute = True

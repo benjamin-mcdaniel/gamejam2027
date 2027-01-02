@@ -63,6 +63,38 @@ func _init() -> void:
 			if is_nan(k.pos.y) or maxf(absf(k.pos.x), absf(k.pos.z)) > Land.HALF or k.pos.y < l.surface(k.pos.x, k.pos.z) - 0.01: bad = str(k.pos)
 		if bad != "": check(false, "seed %d stays in the world %s" % [s, bad])
 	check(true, "random walks finished on 40 seeds")
+	# Health, mana and spells (D-56).
+	var me := Fighter.new(); check(me.bolt() and me.mana == 96.0 and not me.bolt(), "a missile costs mana and needs a moment")
+	for i in 400: me.step(0.1); me.bolt()
+	me.mana = 3.0; me._wait = 0.0; check(not me.bolt() and not me.begin_big(), "no mana, no spell"); me.step(1.0); check(me.mana > 9.0, "mana comes back")
+	me.stand_up(); me.hit(40); for i in 40: me.step(0.1)
+	check(me.health == 60.0, "health does not come back in a fight"); for i in 40: me.step(0.1)
+	check(me.health > 75.0, "and does after a quiet moment"); me.hit(500); me.step(1); check(me.dead() and me.health == 0.0 and not me.bolt(), "you can die")
+	me.stand_up(); me.begin_big(); var fed := 0.0; while me.feed_big(0.1): fed += 0.1
+	check(fed > 2.0, "a fresh mage can fully charge the big spell"); me.level = 60; check(me.most_mana() > 400.0 and me.mana_back() > 20.0, "levels give more mana and faster recovery")
+	# Bands (D-43, D-50, D-56).
+	for s: int in [7, 12, 23, 31, 48, 77]:
+		var l := Land.new(s); var plan := Layout.new(l); var b := Crowd.new(); b.setup(l); b.settle(plan)
+		check(b.bands.size() >= 8 and b.count > 200 and b.bands.all(func(q: Dictionary) -> bool: return b.flow.reaches(q.home.x, q.home.y)), "valley %d: %d bands, %d raiders, all within reach" % [s, b.bands.size(), b.count]); b.free()
+	var home := Land.new(7); var lay := Layout.new(home); var g := Crowd.new(); g.setup(home); g.settle(lay); var b0: Dictionary = g.bands[0]
+	for i in 300: g.step(Vector3.ZERO, 1.0 / 30)
+	check(not g.bands.any(func(q: Dictionary) -> bool: return q.angry), "nobody attacks while you keep your distance"); var n0 := g.count
+	var stand := Vector3.INF
+	for k in 40: var o: Vector2 = b0.at + Vector2.from_angle(k * 0.7) * 20.0; if stand == Vector3.INF and g.flow.is_open(o.x, o.y): stand = Vector3(o.x, 0, o.y)
+	stand.y = home.rough(stand.x, stand.z); var landed := 0
+	for i in 400: g.step(stand, 1.0 / 30); landed += g.blows
+	check(b0.angry and g.bands.filter(func(q: Dictionary) -> bool: return q.angry).size() < 4, "only bands close by notice you"); check(landed > 10, "they hurt you (%d blows)" % landed); landed = 0
+	for i in 60: g.step(stand + Vector3.UP * 6, 1.0 / 30); landed += g.blows
+	check(landed == 0, "but not while you float above them"); var away := Vector3(-stand.x, 0, -stand.z)
+	for i in 1500: g.step(away, 1.0 / 30)
+	check(not b0.angry or Vector2(away.x, away.z).distance_to(b0.at) < 80.0, "they give up when you get away")
+	g.step(stand, 0.01); var victim := 0; g.hurt(victim, Fighter.BOLT_DAMAGE, Vector3.RIGHT); check(g.doing[victim] != Crowd.FLUNG, "one bolt is not enough"); g.hurt(victim, Fighter.BOLT_DAMAGE, Vector3.RIGHT); check(g.doing[victim] == Crowd.FLUNG, "two bolts beat a raider")
+	for i in 90: g.step(away, 1.0 / 30)
+	check(g.count == n0 - 1 and g.health.size() == g.count and g.band.size() == g.count, "the beaten one is gone, the lists still match")
+	g.calm(); g.hunting = false; var miss := Bolts.new(); miss.setup(home, g); g.step(stand, 0.03); var mark := g.at[0] + Vector3.UP * 1.1; var was_up := g.beaten
+	for i in 8: miss.cast(mark + Vector3(0, 5, 14), mark + Vector3(1.5, 0, 0), Color.WHITE)
+	for i in 90: miss.step(1.0 / 60); g.step(stand, 1.0 / 60)
+	check(g.beaten - was_up >= 6, "missiles bend to raiders and beat them (%d)" % (g.beaten - was_up)); miss.step(9.0); check(miss.at.is_empty(), "missiles do not stay forever"); miss.free(); g.free()
 	# Raiders (D-44, D-65): reach you, face where they run, keep apart, stay off the mountains.
 	var full := Land.new(7); Layout.new(full); var c := Crowd.new(); c.setup(full); c.add(5000, Vector3.ZERO); check(c.count == Crowd.MOST, "the crowd has a limit"); c.clear(); c.add(600, Vector3.ZERO)
 	var sideways := 0; var moving := 0; var out := 0

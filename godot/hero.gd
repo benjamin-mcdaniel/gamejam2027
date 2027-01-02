@@ -18,7 +18,7 @@ func _ready() -> void:
 	body = load("res://model/AnimationLibrary_Godot_Standard.gltf").instantiate(); add_child(body); body.rotation.y = PI
 	player = body.find_children("*", "AnimationPlayer", true, false)[0]
 	for n in player.get_animation_list():
-		if not (n.contains("Start") or n.contains("Land")): player.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+		if not (n.contains("Start") or n.contains("Land") or n.contains("Death")): player.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	var skin: MeshInstance3D = body.find_children("*", "MeshInstance3D", true, false)[0]
 	skin.set_surface_override_material(0, _mat(Color(0.20, 0.16, 0.14))); skin.set_surface_override_material(1, _mat(Color(0.13, 0.10, 0.09)))
 	var bones: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
@@ -113,10 +113,16 @@ func play(n: String, speed := 1.0) -> void:
 	push_warning("no animation " + n)
 
 ## fwd and side are the keys being held.
-func show_as(w: Walker, fwd: float, side: float, dt: float) -> void:
+var _aiming := 0.0
+func cast() -> void: pose.cast = 1.0; _aiming = 0.5
+
+func show_as(w: Walker, fwd: float, side: float, dt: float, channel := false, fallen := false) -> void:
+	pose.cast = maxf(0.0, pose.cast - dt * 4.5); pose.channel = move_toward(pose.channel, 1.0 if channel else 0.0, dt * 5.0); pose.fallen = fallen; _aiming = 0.3 if channel else maxf(0.0, _aiming - dt)
 	position = w.pos; var t := Time.get_ticks_msec() * 0.001
 	var moving := fwd != 0.0 or side != 0.0; var floating := w.mounted or w.gliding; var ease_ := 1.0 - exp(-(3.2 if floating else 11.0) * dt)
-	if moving:
+	if fallen: pass
+	elif _aiming > 0.0: heading = lerp_angle(heading, w.facing, 1.0 - exp(-16.0 * dt)); _view = w.facing   # Casting turns you to your target.
+	elif moving:
 		# The body turns toward a diagonal or a strafe while you keep looking ahead.
 		heading = lerp_angle(heading, w.facing + clampf(atan2(-side, absf(fwd)) * (1.0 if fwd >= 0.0 else -1.0), -1.45, 1.45), ease_); _view = w.facing
 	elif absf(angle_difference(_view, w.facing)) > 0.12:
@@ -131,7 +137,8 @@ func show_as(w: Walker, fwd: float, side: float, dt: float) -> void:
 	_halo.set_shader_parameter("strength", pose.lift); halo.visible = pose.lift > 0.01; halo.position.y = body.position.y * 0.6 - 0.16; halo.scale = Vector3.ONE * (0.5 + 0.5 * pose.lift)
 	for i in motes.size():
 		var k := fmod(t * (0.35 + i * 0.03) + i * 0.37, 1.0); var a := i * 2.4 + t * 0.8; motes[i].visible = pose.lift > 0.5; motes[i].position = Vector3(cos(a) * (0.75 - k * 0.25), -0.15 + k * 1.3, sin(a) * (0.75 - k * 0.25)); motes[i].scale = Vector3.ONE * maxf(0.01, sin(k * PI))
-	if floating: play("Idle", 0.7)
+	if fallen: play("Death01")
+	elif floating: play("Idle", 0.7)
 	elif w.swimming: play("Swim_Fwd" if moving else "Swim_Idle", 1.1)
 	elif not w.grounded: play("Jump")
 	elif moving: play("Walk" if fwd < 0.0 else "Sprint", -2.3 if fwd < 0.0 else 1.12 * (0.5 + 0.5 * w.land.pace(w.pos.x, w.pos.z)))

@@ -158,6 +158,12 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | C-15 | Which backlog items are in the jam version and which come after it (Linear milestones) | Low |
 | C-16 | Tree sizes follow real woods: birch about 16 yards, oak 23, pine 30, giants 60 to 70 | Low |
 | C-17 | The mage, aim dot and spell size (34 yards at full charge) | Low |
+| C-18 | Left button casts, so the right button is now the one to only look around (was C-12). Both buttons to run is gone; R and the middle button still do it | Low |
+| C-19 | Magic missile fires three missiles that bend to raiders, two hits beat one. Hold to keep casting. It costs 4 of 100 mana | Low |
+| C-20 | The big spell costs 15 to 60 mana by size. Mana comes back with time and with each raider beaten | Low |
+| C-21 | 12 bands of 22 to 48 raiders, about 400 a valley. They notice you at 27 yards and give up at 78 | Low |
+| C-22 | No blocking or dodging. Surrounded, you last about 5 seconds. Health returns after 5 seconds without a hit | Low |
+| C-23 | When you fall you stand up at the start of the valley. Beaten raiders stay beaten and nothing is lost | Low |
 | C-11 | The engine test also holds up to 3,000 simple raiders and one channeled spell, because D-44 makes crowds the hardest thing to draw. Both are stand-ins | Low |
 
 ## Rejected

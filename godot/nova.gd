@@ -26,10 +26,11 @@ func show_all(at: Vector3) -> void: position = at; for m: MeshInstance3D in [_ri
 func rest() -> void: for m: MeshInstance3D in [_ring, _dome, _beam]: m.hide(); _light.light_energy = 0.01; power = 0.0; _age = -1.0
 
 ## Returns the blast radius on the frame the spell is released, otherwise 0.
-func step(holding: bool, at: Vector3, dt: float) -> float:
+## feed is false when the mana runs dry: it stays as big as it is.
+func step(holding: bool, at: Vector3, dt: float, feed := true) -> float:
 	var out := 0.0
 	if _age < 0.0: position = at if power == 0.0 else position.lerp(at, 1.0 - exp(-12.0 * dt))
-	if holding and _age < 0.0: power = minf(1.0, power + dt / 2.0)
+	if holding and _age < 0.0: power = minf(1.0, power + (dt / 2.0 if feed else 0.0))
 	elif power > 0.0 and _age < 0.0: out = radius(); _reach = out; _age = 0.0; power = 0.0
 	if _age >= 0.0:
 		_age += dt

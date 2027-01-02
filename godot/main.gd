@@ -11,6 +11,12 @@ var walker: Walker
 var hero := Hero.new()
 var crowd := Crowd.new()
 var nova := Nova.new()
+var bolts := Bolts.new()
+var me := Fighter.new()
+var bars := Bars.new()
+var _charging := false
+var _seen := 0
+var _raiders := 0
 var camera := Camera3D.new()
 var yaw := 0.0
 var pitch := 0.24
@@ -29,7 +35,7 @@ var camp: Camp
 func _ready() -> void:
 	var scenery := Scenery.new(); add_child(scenery); scenery.build(land); camp = scenery.camp
 	walker = Walker.new(land); walker.facing = -0.5
-	add_child(crowd); crowd.setup(land); add_child(nova)
+	add_child(crowd); crowd.setup(land); add_child(nova); add_child(bolts); bolts.setup(land, crowd)
 	add_child(hero); camera.fov = 62; camera.far = 900; add_child(camera); camera.make_current()
 	_interface()
 	bag.changed.connect(func() -> void: hero.hold(bag.main, bag.off)); bag.add("staff"); bag.use(0)
@@ -43,8 +49,8 @@ func _warm_up() -> void:
 	set_process(false); advance(0, 0, 0, false, 0.016); var ahead := walker.pos + Vector3(-sin(walker.facing), 0, -cos(walker.facing)) * 9.0
 	for i in 4: crowd.put(ahead + Vector3(i, 0, 0)); crowd.doing[i] = i
 	hero.pose.lift = 1.0
-	for i in 10: nova.show_all(ahead); hero._halo.set_shader_parameter("strength", 1.0); hero.halo.show(); hero.hold(["staff", "sword", "ember"][i % 3], ["", "shield", "frost"][i % 3]); crowd.multimesh.visible_instance_count = 4; crowd.step(walker.pos, 0.001); await get_tree().process_frame
-	crowd.clear(); nova.rest(); hero.pose.lift = 0.0; hero.hold(bag.main, bag.off); cover.hide(); set_process(true)
+	for i in 10: nova.show_all(ahead); hero._halo.set_shader_parameter("strength", 1.0); hero.halo.show(); hero.hold(["staff", "sword", "ember"][i % 3], ["", "shield", "frost"][i % 3]); crowd.multimesh.visible_instance_count = 4; bolts.burst(ahead, Color.WHITE); crowd.step(walker.pos, 0.001); bolts.step(0.001); await get_tree().process_frame
+	crowd.clear(); nova.rest(); bolts.step(9.0); crowd.settle((get_child(0) as Scenery).layout); _raiders = crowd.count; hero.pose.lift = 0.0; hero.hold(bag.main, bag.off); cover.hide(); set_process(true)
 
 func _interface() -> void:
 	var ui := CanvasLayer.new(); add_child(ui)
@@ -54,11 +60,12 @@ func _interface() -> void:
 	var help := Label.new(); help.text = "Esc   controls and settings"
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); help.position += Vector2(20, -20); ui.add_child(help)
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); prompt.position.y -= 190; prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH; ui.add_child(prompt)
+	ui.add_child(bars); bars.setup(me)
 	bag_view.setup(bag); ui.add_child(bag_view)
 	for l: Label in [info, help, prompt]: l.add_theme_font_size_override("font_size", 18); l.add_theme_constant_override("outline_size", 6); l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	var box := VBoxContainer.new(); box.custom_minimum_size.x = 360; box.add_theme_constant_override("separation", 10); panel.add_child(box)
 	var title := Label.new(); title.text = "Settings"; title.add_theme_font_size_override("font_size", 28); box.add_child(title)
-	var keys := Label.new(); keys.text = "W S   run and step back\nA D   strafe\nMouse   turn. Hold the left button to only look\nWheel   zoom\nSpace   jump, also while levitating\nF   levitate        R or middle mouse   keep running\nE   use        B or I   bag\nT   bring 500 raiders\nG   hold to charge the big spell where you look, let go to cast"; box.add_child(keys)
+	var keys := Label.new(); keys.text = "W S   run and step back\nA D   strafe\nMouse   turn. Hold the right button to only look\nLeft button   magic missile, hold to keep casting\nWheel   zoom\nSpace   jump, also while levitating\nF   levitate        R or middle mouse   keep running\nE   use        B or I   bag\nG   hold to charge the big spell where you look, let go to cast\nT   test: bring 500 more raiders"; box.add_child(keys)
 	var here := Label.new(); here.text = "Valley %d. The same number always makes the same valley." % valley; box.add_child(here)
 	var row := HBoxContainer.new(); box.add_child(row); var number := SpinBox.new(); number.min_value = 1; number.max_value = 999999; number.value = valley; row.add_child(number)
 	var go := Button.new(); go.text = "Open this valley"; go.pressed.connect(func() -> void: _travel(int(number.value))); row.add_child(go); var any := Button.new(); any.text = "Random"; any.pressed.connect(func() -> void: _travel(randi_range(1, 999999))); row.add_child(any)
@@ -79,10 +86,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
 			KEY_F: mount_pressed = true
-			KEY_T: crowd.add(500, walker.pos)
+			KEY_T: var had := crowd.count; crowd.add(500, walker.pos); _raiders += crowd.count - had
 			KEY_R: auto_run = not auto_run
 			KEY_W, KEY_S, KEY_UP, KEY_DOWN: auto_run = false
-			KEY_E: _use()
+			KEY_E:
+				if me.dead(): _stand_up()
+				else: _use()
 			KEY_B, KEY_I: if not panel.visible: bag_view.visible = not bag_view.visible; _mouse()
 			KEY_ESCAPE:
 				if bag_view.visible: bag_view.hide()
@@ -96,7 +105,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# One to one: straight from the mouse, no smoothing.
 		var k := 0.0042 * mouse_speed
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): yaw -= e.screen_relative.x * k
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or me.dead(): yaw -= e.screen_relative.x * k
 		else: walker.facing += yaw - e.screen_relative.x * k; yaw = 0.0
 		pitch = clampf(pitch + e.screen_relative.y * k, -0.35, 1.3)
 
@@ -118,31 +127,53 @@ func _use() -> void:
 	bag_view.show(); _mouse()
 
 func _process(dt: float) -> void:
-	var on := func(k: Key) -> float: return 1.0 if Input.is_physical_key_pressed(k) and not _busy() else 0.0
-	var both := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not _busy()
+	var on := func(k: Key) -> float: return 1.0 if Input.is_physical_key_pressed(k) and not _busy() and not me.dead() else 0.0
 	var u := _near(); prompt.text = "" if u.is_empty() or _busy() else "E   " + u.text
-	var fwd: float = clampf(on.call(KEY_W) + on.call(KEY_UP) + float(auto_run or both), 0, 1) - maxf(on.call(KEY_S), on.call(KEY_DOWN))
+	var fwd: float = clampf(on.call(KEY_W) + on.call(KEY_UP) + float(auto_run), 0, 1) - maxf(on.call(KEY_S), on.call(KEY_DOWN))
 	var side: float = on.call(KEY_D) - on.call(KEY_A)
-	_fight(on.call(KEY_G) > 0, dt)
+	_fight(on.call(KEY_G) > 0, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, dt)
 	advance(fwd, side, on.call(KEY_RIGHT) - on.call(KEY_LEFT), on.call(KEY_SPACE) > 0, dt)
 
-func _fight(channel: bool, dt: float) -> void:
+func _stand_up() -> void:
+	me.stand_up(); crowd.hunting = true; crowd.calm(); walker.pos = Vector3(0, land.surface(0, 0), 0); walker.vel = Vector2.ZERO; walker.rise = 0.0; walker.mounted = false; walker.grounded = true; bars.say("")
+
+func _color() -> Color: return {"ember": Color(1.0, 0.45, 0.12), "frost": Color(0.55, 0.85, 1.0)}.get(bag.main, Color(0.25, 1.0, 0.75))
+
+func _fight(channel: bool, missile: bool, dt: float) -> void:
 	# The spell lands where you look: the first ground along the line through the dot.
 	var size_ := get_viewport().get_visible_rect().size; var from := camera.project_ray_origin(Vector2(size_.x * 0.5, size_.y * 0.40)); var ray := camera.project_ray_normal(Vector2(size_.x * 0.5, size_.y * 0.40)); aim = Vector3.INF
 	for i in range(1, 90):
 		var p := from + ray * i * 1.4; var flat := Vector2(p.x - walker.pos.x, p.z - walker.pos.z).length()
 		if flat > 80.0 or p.y < maxf(land.rough(p.x, p.z), Land.WATER): aim = Vector3(p.x, maxf(land.rough(p.x, p.z), Land.WATER), p.z); break
 	if aim == Vector3.INF: aim = walker.pos
-	var r := nova.step(channel, aim, dt)
+	# Right on a raider? Then the missile goes there, not to the ground behind him.
+	var mark := aim + Vector3.UP * 0.6
+	if missile: for i in range(4, 50): var who := crowd.nearest(from + ray * i * 1.6, 1.8); if who >= 0: mark = crowd.at[who] + Vector3.UP * 1.1; break
+	me.step(dt)
+	if missile and not channel and not _charging:
+		if me.bolt(): hero.cast(); bolts.cast(walker.pos + Vector3.UP * 1.75 + Vector3(-sin(walker.facing), 0, -cos(walker.facing)) * 0.7, mark, _color())
+		elif me.mana < Fighter.BOLT_COST: bars.no_mana()
+	if channel and not _charging and nova.power == 0.0 and nova._age < 0.0:
+		_charging = me.begin_big()
+		if not _charging: bars.no_mana()
+	elif not channel or me.dead(): _charging = false
+	var fed := _charging and nova.power < 1.0 and me.feed_big(dt)
+	var r := nova.step(_charging, aim, dt, fed); bars.big = nova.power
 	if r > 0.0: crowd.blast(nova.position, r)
-	crowd.step(walker.pos, minf(dt, 0.1))
+	bolts.step(dt); crowd.hunting = not me.dead(); crowd.step(walker.pos, minf(dt, 0.1))
+	if crowd.blows > 0:
+		me.hit(crowd.blows * Crowd.HIT)
+		if me.dead(): bars.say("You have fallen\nE   stand up again"); auto_run = false
+	me.defeated(crowd.beaten - _seen); _seen = crowd.beaten; bars.beaten = crowd.beaten; bars.total = _raiders
+	if _raiders > 0 and crowd.count == 0 and not me.dead(): bars.say("The valley is yours")
+	elif not me.dead(): bars.say("")
 
 func advance(fwd: float, side: float, turn: float, jump: bool, dt: float) -> void:
 	var parts := maxi(1, ceili(dt * 60)); var from := walker.pos
 	for i in parts: walker.step(fwd, side, turn, jump, mount_pressed and i == 0, minf(dt, 0.25) / parts)
 	mount_pressed = false
-	hero.show_as(walker, fwd, side, dt)
-	if (fwd != 0 or side != 0) and lock_camera and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): yaw *= exp(-16.0 * dt)
+	hero.show_as(walker, fwd, side, dt, _charging, me.dead())
+	if (fwd != 0 or side != 0) and lock_camera and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT): yaw *= exp(-16.0 * dt)
 	var head := walker.pos + Vector3.UP * 1.7; var a := walker.facing + yaw
 	var out := Vector3(sin(a) * cos(pitch), sin(pitch), cos(a) * cos(pitch)); var far := distance
 	for i in range(1, 25):
@@ -154,7 +185,6 @@ func advance(fwd: float, side: float, turn: float, jump: bool, dt: float) -> voi
 	camera.look_at(head)
 	var state := "Levitating" if walker.mounted else "Caught by your magic" if walker.gliding else "Swimming" if walker.swimming else "On foot" if walker.grounded else "In the air"
 	info.text = "%s, %d yards a second\n%d frames a second on %s" % [state, roundi(Vector2(walker.pos.x - from.x, walker.pos.z - from.z).length() / maxf(dt, 0.001)), Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()]
-	if crowd.count > 0 or crowd.beaten > 0: info.text += "\n%d raiders, %d defeated" % [crowd.count, crowd.beaten]
 
 ## Takes test pictures: nothing is drawn until the last few frames, because drawing is slow without a graphics card.
 func _shots(folder: String) -> void:
@@ -177,14 +207,25 @@ func _shots(folder: String) -> void:
 	if only == "" or "bag" in only.split(","):
 		for i in ["sword", "shield", "ember", "frost"]: bag.add(i)
 		bag_view.show(); await _frames(4, 0, 0, false); await _save(folder, "bag"); bag_view.hide(); panel.show(); await _frames(4, 0, 0, false); await _save(folder, "menu"); panel.hide()
+	if only == "" or "fight" in only.split(","):
+		walker.mounted = false; bag.main = "staff"; bag.off = ""; bag.changed.emit(); var foe: Dictionary = crowd.bands[0]; var stand := Vector3.INF; var best := 1e9
+		for group: Dictionary in crowd.bands:
+			for k in 24:
+				var o: Vector2 = group.at + Vector2.from_angle(k * TAU / 24) * 28.0; var rough := 0.0
+				if not crowd.flow.is_open(o.x, o.y): continue
+				for q in 15: var l: Vector2 = o.lerp(group.at, q / 10.0); rough += absf(land.surface(l.x, l.y) - land.surface(o.x, o.y)) + (0.0 if crowd.flow.is_open(l.x, l.y) else 8.0)
+				if rough < best: best = rough; stand = Vector3(o.x, 0, o.y); foe = group
+		walker.pos = Vector3(stand.x, land.surface(stand.x, stand.z), stand.z); walker.facing = atan2(stand.x - foe.at.x, stand.z - foe.at.y); yaw = 0.0; pitch = 0.2; distance = 7.0; await _frames(20, 0, 0, false); await _save(folder, "band")
+		foe.angry = true; await _frames(60, 0, 0, false, true); await _save(folder, "missile"); await _frames(50, 0, 0, true); await _save(folder, "channel"); await _frames(8, 0, 0, false); await _save(folder, "nuke")
+		me.hit(70); await _frames(6, 0, 0, false); await _save(folder, "hurt"); me.hit(70); bars.say("You have fallen\nE   stand up again"); await _frames(150, 0, 0, false); await _save(folder, "fallen"); _stand_up()
 	if only == "" or "army" in only.split(","):
 		walker.mounted = false; walker.pos = Vector3(0, land.surface(0, 4), 4); walker.facing = -0.6; yaw = 0; pitch = 0.2; distance = 9; crowd.add(700, walker.pos)
-		await _frames(260, 0, 0, false); await _save(folder, "charge"); await _frames(420, 0, 0, false); pitch = 0.42; distance = 13; await _save(folder, "army"); pitch = 0.3; await _frames(100, 0, 0, true); await _save(folder, "aim"); await _frames(14, 0, 0, false); await _save(folder, "blast")
+		await _frames(200, 0, 0, false); await _save(folder, "charge")
 	get_tree().quit()
 
-func _frames(n: int, fwd: float, side: float, channel: bool) -> void:
+func _frames(n: int, fwd: float, side: float, channel: bool, missile := false) -> void:
 	for i in n:
-		RenderingServer.render_loop_enabled = i > n - 5; _fight(channel, 1.0 / 60); advance(fwd, side, 0, false, 1.0 / 60); await get_tree().process_frame
+		RenderingServer.render_loop_enabled = i > n - 5; _fight(channel, missile, 1.0 / 60); advance(fwd, side, 0, false, 1.0 / 60); await get_tree().process_frame
 
 func _save(folder: String, file: String) -> void:
 	await RenderingServer.frame_post_draw
