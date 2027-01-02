@@ -1,6 +1,6 @@
 class_name Spells
 extends Node3D
-## Fireball, frost ring and blink (D-90). Costs and waits are in fighter.gd, sparkles come from bolts.gd.
+## Fireball, frost ring and blink (D-102). Costs and waits are in fighter.gd, sparkles come from bolts.gd.
 
 const FIRE := Color(1.0, 0.46, 0.12)
 const ICE := Color(0.62, 0.86, 1.0)

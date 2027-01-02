@@ -1,7 +1,7 @@
 class_name Scenery
 extends Node3D
 ## Draws the valley. Ground, water and sky are made by code, trees are free Quaternius models.
-## The owner's picks are in docs/decisions.md (D-85): our own grass, flowers and ground, free trees, rocks and bushes.
+## The owner's picks are in docs/decisions.md (D-101): our own grass, flowers and ground, free trees, rocks and bushes.
 
 var breakable: Array[Dictionary] = []  ## Trees and brambles you can knock down.
 var sky: SkyLife

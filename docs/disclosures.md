@@ -28,3 +28,5 @@ Updated with every commit that adds either. The jam entry form and Steam both as
 | Universal Animation Library (Standard), Quaternius | CC0 1.0 | `public/models/body.glb`: walk, run, jump, spell and other motions. Not used yet |
 
 Apart from the items above, no art kits are in the build. All sounds and music are made from numbers by `tools/make_sounds.py`, written by Claude. No samples and no AI music service.
+
+`docs/maps/five-maps.png` and `tools/map_shapes.py` (January 2) were made by Claude. About 40 published Path of Exile 2 layouts were looked at for kinds of shape only. Nothing was copied from them.

@@ -1,6 +1,6 @@
 class_name Counter
 extends Label
-## Numbers for testing, top right (D-95). F3 hides them.
+## Numbers for testing, top right (D-103). F3 hides them.
 
 var crowd: Crowd
 var _times := PackedFloat32Array()

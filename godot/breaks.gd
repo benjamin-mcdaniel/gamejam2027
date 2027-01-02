@@ -1,6 +1,6 @@
 class_name Breaks
 extends Node3D
-## What you can knock down (D-97, D-98): trees, brambles and the things that stand in camps.
+## What you can knock down (D-104): trees, brambles and the things that stand in camps.
 
 signal heard(sound: String, at: Vector3, loud: float)
 const TREE := 90.0            ## Three times what a raider takes, for a full-grown tree.

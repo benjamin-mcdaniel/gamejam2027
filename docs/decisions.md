@@ -99,7 +99,44 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-81 | Far more loot. A refined bag and menus in the spirit of Bagnon, with borders, and text when you hover | Owner by voice, Jan 1: "way more loot"; "my hover over an item should tell me what it does" |
 | D-82 | The cape falls toward the feet when you move | Owner, Jan 1: "cape needs to fall towards the feet more when they move" |
 | D-83 | Movement feel follows the owner's video: tucked jump with wide arms, deep short landing, cape that swings with the stride, braced stance in a fight. Rebuilt by hand, nothing taken from the other game | Owner, Jan 1, sent a 56-second video |
-| D-84 | Footsteps are softer, quieter and less rapid | Owner by voice, Jan 2: "way too like harsh"; "a little bit softer"; "quieter" |
+| D-84 | The bag and menus are too big. Tighter spacing, smaller windows, crisper words that stay easy to read | Owner by voice, Jan 2: "instead of making a 10 pixels make it four" |
+| D-85 | Spell bar at the bottom of the screen and a spellbook you drag spells from, as in World of Warcraft | Owner by voice, Jan 2: "a spell book that lets you drag the spells out" |
+| D-86 | Settings in a compact menu, one key per line, keys can be changed, field of view | Owner by voice, Jan 2: "have WSAD all showing on different lines" |
+| D-87 | Minimap with enemies, found loot and fog of war. It also shows what is out of bounds | Owner by voice, Jan 2: "a heads up display that shows like enemies or loot that you found" |
+| D-88 | Maps about 50% bigger. You may climb until it is truly steep. Extends D-48, D-64, D-79 | Owner by voice, Jan 2: "maybe like 50% bigger" |
+| D-89 | Five new maps inspired by how Path of Exile maps are shaped, such as a haunted shipyard and a volcano. Not all bowls. Some have a far city or ocean nobody can reach | Owner by voice, Jan 2: "render out like really fake looking cities that they can never walk to" |
+| D-90 | One color palette over the free packs, so there are not four different greens | Owner by voice, Jan 2: "make them all kind of seem similar" |
+| D-91 | Resources are numbers, not bag slots. You deposit them at the hideout and the piles show | Owner by voice, Jan 2: "you have 74 wood like OK that doesn't take a slot" |
+| D-92 | Build the full player cycle now: hideout, scroll, map, leave, hideout, upgrade | Owner by voice, Jan 2: "focus on a full player cycle now" |
+| D-93 | Tips at the top right that can be dismissed. It is obvious when a map is done and how to leave. One-off keys sit on the right of the keyboard | Owner by voice, Jan 2: "you've completed the map" |
+| D-94 | Items upgrade about 10 levels, in tiers from balsa wood to blackheart wood with an epic gem | Owner by voice, Jan 2: "this is a balsa wood entry-level staff" |
+| D-95 | A few things to do in the hideout, such as a chair and a fire | Owner by voice, Jan 2: "maybe sit in the chair maybe start a fire" |
+| D-96 | Fun spells, but a short leash: some sneaking and friction, so fights are not trivial. Narrows D-44 | Owner by voice, Jan 2: "a short leash on how how crazy strong you are" |
+| D-97 | Avatars pick an element. A compendium shows what you learned about each monster, such as what it is weak to | Owner by voice, Jan 2: "a compendium or index of all the monsters that you meet" |
+| D-98 | 30 to 40 resources and 300 to 500 items, mostly variations. Camps can give steel, and a forge makes it | Owner by voice, Jan 2: "30 or 40 different resources" |
+| D-99 | Armor types from robe to full plate, with looks you want to wear and clear trade-offs. The armor now is not inspired. Movement and legs are good | Owner by voice, Jan 2: "a really fucking cool wizard" |
+| D-100 | Footsteps are softer, quieter and less rapid | Owner by voice, Jan 2: "way too like harsh"; "a little bit softer"; "quieter" |
+| D-101 | Looks: our own grass and flowers, and ground with grain. Free pack for trees, rocks, bushes, ferns and mushrooms. Closes T-05 | Owner by voice, Jan 2: "our procedural generated one"; "rock B is the better rock"; "ferns and mushrooms are great"; "keep grainy, grain in the dirt" |
+| D-102 | The number keys cast spells, and you choose which spell lies on which key | Owner by voice, Jan 2: "that should be spells, not changing the graphics packs"; "pick which spells are there" |
+| D-103 | Frame rate, render, processor and memory numbers at the top right | Owner by voice, Jan 2: "a stat counter in the top right hand corner" |
+| D-104 | Trees can be felled and give wood, for about three times the damage a raider takes. Brambles and things in camps break. Every tree stands with its whole foot in the ground | Owner by voice, Jan 2: "I should be able to cut down trees"; "turns into a pile of rubble"; "the farthest corners should all be in the ground" |
+| D-105 | Magic missiles look like magic, not like lasers | Owner by voice, Jan 2: "a little bit too lasery"; "less Star Wars" |
+| D-106 | Several kinds of grass, more flowers with more petals, and bushes by rocks and in the open | Owner by voice, Jan 2: "three or four variations of grass"; "small bush croppings by the rocks" |
+| D-107 | Snow, ice and sharper mountains | Owner by voice, Jan 2: "more definition in the mountain terrain" |
+| D-108 | Rivers | Owner by voice, Jan 2: "figure out a river system" |
+| D-109 | You shoot where you look, up and down. Birds and fish can be hunted, berries and roots picked, and all of it eaten | Owner by voice, Jan 2: "I should be able to shoot at the birds"; "root vegetables that they can go pick up" |
+| D-110 | The right button blocks. The shield sits on a closed fist, the sword points to the middle | Owner by voice, Jan 2: "I would hope that I could block"; "a fist in the middle of the shield" |
+| D-111 | You pick things up by walking over them. Plain things can be refined into magic dust, gems come from better ones | Owner by voice, Jan 2: "it should auto pick up if I have room"; "refine them into like magic dust" |
+| D-112 | The bars show what your gear adds | Owner by voice, Jan 2: "this extra section that says this is where your ring came from" |
+| D-113 | Softer light over loot, bigger loot, chests that glow faintly, better campfires | Owner by voice, Jan 2: "faded and not a solid cone"; "like glowing or something"; "a better fire animation" |
+| D-114 | Enemies see you from further away, and go home when you leave their area | Owner by voice, Jan 2: "a larger aggro range"; "they should go back to that range" |
+| D-115 | Every land has its own enemies: at least one melee, one ranged and one heavy, some with poison or slowing, some hard to see | Owner by voice, Jan 2: "a melee, a ranged, and a heavy unit"; "like a sneaky enemy" |
+| D-116 | One recipe makes every map. Forest, plains and a cursed forest first. You make them from the hideout | Owner by voice, Jan 2: "we need to standardize how maps are created"; "create the hideout and let me generate a map from scratch" |
+| D-117 | Caves | Owner by voice, Jan 2: "I want caves" |
+| D-118 | A tower to storm | Owner by voice, Jan 2: "think about a tower. Like another castle to fight" |
+| D-119 | A black hole spell. Big spells also move the trees | Owner by voice, Jan 2: "a black hole spell that spawns up in the sky that sucks the enemies into it" |
+| D-120 | The Esc menu has Back, Keys and Quit, and no bag | Owner by voice, Jan 2: "Remove bag, keep quit"; "Make a keybind section" |
+| D-121 | Brambles scratch a little and slow you less than bushes do | Owner by voice, Jan 2: "kind of like blackberries, kind of scratchy" |
 
 ## Stated by the owner, waiting for a yes
 
@@ -139,6 +176,16 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | P-15 | Friends who enter an area together share one run. Separate runs each lower its value | Claude's answer to the open question about copies. Asked Dec 31, not answered yet |
 | P-16 | The map screen looks like ink on paper, unlike the painted world | Claude's idea from the style test in `art-options.md` |
 | P-17 | Every map gets a small made-up history: a realm, a ruler, a villain, a past event and a kind of magic that decide what you meet there. Made from a seed, no AI while playing. Options in `lore-options.md` | Owner, Jan 1: "we need probably a set generator for like magic systems and or history". How it works is Claude's proposal |
+| P-18 | The cycle in six steps, and H held to go home | `game-plan.md` |
+| P-19 | Keys: 1 to 8 spells, P spellbook, J compendium, M map, N skill tree, C sneak, Enter closes a tip | `game-plan.md` |
+| P-20 | Map shapes made from distance to a path, with five lands | `game-plan.md` |
+| P-21 | Out of bounds in four steps, with flat cut-outs on the horizon | `game-plan.md` |
+| P-22 | 36 resources in six families, 10 of them in the jam version | `game-plan.md` |
+| P-23 | About 370 items from 23 shapes. Tier, level and rarity | `game-plan.md` |
+| P-24 | Three armor weights that can be mixed | `game-plan.md` |
+| P-25 | Five elements and what the compendium reveals when | `game-plan.md` |
+| P-26 | Noise, specialists and bosses as the leash | `game-plan.md` |
+| P-27 | Three hideout stages and the Rested bonus | `game-plan.md` |
 
 ## Tooling choices
 

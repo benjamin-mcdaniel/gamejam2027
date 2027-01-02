@@ -145,7 +145,7 @@ func _init() -> void:
 	check(c.count < 20, "one huge spell clears them"); c.free()
 	quit(1 if failed else 0)
 
-## Rivers, plants to pick and the number keys (D-85 to D-91).
+## Rivers, plants to pick and the number keys (D-101 to D-121).
 func wild() -> void:
 	var wet := 0; var crossed := 0; var dry := ""
 	for s in range(1, 31):
@@ -172,7 +172,7 @@ func wild() -> void:
 	var w := Walker.new(l); var far := 0.0; for i in 16: w.pos = mid; far = maxf(far, sp.blink(w, Vector2.from_angle(i * TAU / 16))); if w.pos.y < l.surface(w.pos.x, w.pos.z) - 0.01: far = -99.0
 	check(far > 12.0, "blink carries you %.0f yards, never into the ground" % far); w.pos = Vector3(0, l.surface(0, -190), -190); for i in 30: sp.blink(w, Vector2(0, -1))
 	check(l.edge_at(w.pos.x, w.pos.z) <= Land.LIMIT, "blink cannot leave the valley")
-	# Trees stand with their whole foot in the ground, and can be felled (D-97).
+	# Trees stand with their whole foot in the ground, and can be felled (D-104).
 	var loose := 0; var trees := 0
 	for t: Dictionary in plan.things:
 		if not Layout.KINDS.has(t.kind): continue

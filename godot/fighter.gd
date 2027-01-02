@@ -15,7 +15,7 @@ const BIG_GROW := 22.5
 const QUIET := 5.0            ## Seconds without a hit before health comes back.
 const KILL_MANA := 0.4
 
-## The number keys (D-90). Name, mana, seconds until you can cast it again. The fifth is the big spell, which you hold.
+## The number keys (D-102). Name, mana, seconds until you can cast it again. The fifth is the big spell, which you hold.
 const SPELLS := [["Magic missiles", 12.0, 1.6], ["Fireball", 18.0, 4.0], ["Frost ring", 20.0, 9.0], ["Blink", 10.0, 6.0], ["Starfall", BIG_START, 0.0], ["Black hole", 32.0, 14.0], ["Chain lightning", 14.0, 3.0]]
 const STAR := 4               ## The one you hold.
 static var slots: Array[int] = [0, 1, 2, 3, 4]   ## Which spell lies on each number key.

@@ -18,6 +18,8 @@
 | **Engine** | MCD-244 | Godot test built in `godot/`: hills, lake, movement, camp, bag, raiders, an aimed spell, numbered valleys. Third round of owner feedback built (D-61 to D-70). First combat built: health, mana, magic missile, bands of raiders, falling and standing up (C-18 to C-23). Free-pack trees are in (D-71), seven other things have looks to compare (T-05). No clear yes on the engine itself yet (T-01). Then the three.js demo goes |
 | The game itself | none yet | Approved as D-17 to D-70. **The jam version is D-42.** Starts once the engine is picked |
 
+**Plan for the full cycle (MCD-257 to MCD-265):** `docs/game-plan.md` (January 2). D-84 to D-99 are what the owner asked for, P-18 to P-27 how Claude would do it. Waiting for his picks before building. `tools/map_shapes.py` is a prototype of the map shapes, not used by the game yet.
+
 ### Where things are
 
 | Path | What |
