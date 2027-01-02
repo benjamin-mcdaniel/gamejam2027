@@ -196,9 +196,9 @@ Not game concepts. The owner asked Claude to pick.
 | T-01 (was P-02) | **Open.** Claude proposes Godot. The owner approved a small test (Jan 1: "Yeah, that sounds good"), now in `godot/`. He decides after playing it, best on a laptop with Intel built-in graphics | `stack-options.md` |
 | T-02 | Email sign-up on scryer.gg before any player accounts | Owner, Dec 31: "put your email in so we can email you later"; "no major friction, minimal option that gets us more than 0" |
 | T-04 | **Decided: B** (D-71). |  |
-| T-05 | **Open.** Side-by-side looks for grass, flowers, bushes, rocks, forest floor, ground and camp. Keys 1 to 7 swap them in the test build. Claude suggests the free pack for all except the camp, and B for the ground | Owner, Jan 1: "can you give me some more a /b tests?" |
+| T-05 | **Decided** (D-101): our own grass and flowers, ground with grain, free pack for the rest |  |
 | T-06 | **Open.** What is code and what is a texture: `art-rule.md` | Owner by voice, Jan 1 |
-| T-07 | **Open.** Strafing: A sidestep, body forward (D-73, in the game). B the whole body turns to the side, as in the owner's video. Key 8 swaps them | The voice notes and the video differ |
+| T-07 | **Open.** Strafing: A sidestep, body forward (D-73, in the game). B the whole body turns to the side, as in the owner's video. Key V swaps them | The voice notes and the video differ |
 | T-03 | **Player: Claude picks Quaternius, free version, waiting for the files.** Universal Base Characters (male and female, real faces, one hairstyle each) and Modular Character Outfits - Fantasy (ranger and peasant). CC0, made for the same skeleton as our motions. The cloud workspace cannot reach itch.io, so the owner downloads two zips. The $20 outfit version adds wizard, knight, noble and more. Demons and other enemies are still open | quaternius.itch.io, read Jan 1 |
 
 ## Chosen by Claude on the owner's behalf
@@ -236,11 +236,21 @@ The owner said on January 1 that decisions were getting lost in long text. Every
 | C-28 | Trees, bushes, small rocks and camp things between you and the camera melt instead of pushing it. Only ground and huge rocks push it, smoothly | Low |
 | C-29 | A loading screen that shows everything once and looks around the whole valley first | Low |
 | C-30 | Levitating costs 5 mana a second and needs 10 to start | Low |
-| C-31 | The free-pack looks are on by default, except the camp. Claude read "B is good" that way | Low |
+| C-31 | Replaced by D-101 | |
 | C-32 | Seven kinds of things, five rarities, nine bonuses. Each step of rarity adds one bonus. Numbers are first guesses | Low |
 | C-33 | Raiders drop gold almost half the time and a thing 1 time in 22. Each camp has a chest with three better ones | Low |
 | C-34 | Ember missiles burst, frost missiles slow, a shield takes a third of each blow, a slash costs 3 mana | Low |
 | C-35 | 12 raider camps a valley, 25 to 45 raiders each, doing seven different things. The whole camp comes when it notices you | Low |
+| C-36 | Seven spells for five keys: Magic missiles, Fireball, Frost ring, Blink, Starfall (the big one), Black hole, Chain lightning. Costs and waits are first guesses | Low |
+| C-37 | Berries and roots give health, herbs give mana, fish and birds give the most. Q eats | Low |
+| C-38 | Blocking stops 88% with a shield and half without. You walk at half speed. Alt now looks around | Low |
+| C-39 | Worn things give 1 dust, fine 3, rarer ones also gems. Each tree gives 1 to 9 wood | Low |
+| C-40 | A felled tree falls away from the hit, hurts whoever it lands on, leaves a stump, then bursts into logs | Low |
+| C-41 | Forest has orcs, plains have jackals with poisoned arrows, the cursed forest and caves have hollow ones whose arrows slow | Low |
+| C-42 | Enemies see you from 46 yards and give up once you are 84 yards from their camp. Then they heal | Low |
+| C-43 | H held for a second goes home, as in P-19. Danger has three steps with more loot | Low |
+| C-44 | The hideout is an island in a mountain lake with a hut, a scrying table, a chest and a portal ring. Piles grow with what you put away. Progress is saved on your computer | Low |
+| C-45 | One tower and one cave mouth in every open land. A lord guards the tower. Starfall hurts him but does not end him | Low |
 | C-11 | The engine test also holds up to 3,000 simple raiders and one channeled spell, because D-44 makes crowds the hardest thing to draw. Both are stand-ins | Low |
 
 ## Rejected

@@ -140,7 +140,7 @@ No new features after January 21 (C-09).
 
 | # | Slice | You can then |
 | --- | --- | --- |
-| 1 | The cycle with plain parts: hut, table, leave, deposit | Play the whole game once round |
+| 1 (built Jan 2) | The cycle with plain parts: hut, table, leave, deposit | Play the whole game once round |
 | 2 | Spell bar, spellbook, smaller windows, settings | Play it comfortably |
 | 3 | Purse, 10 resources, upgrades | Have a reason to go again |
 | 4 | Map shapes, borders, minimap, Drowned Yard, Cinder Crown | Go somewhere new |

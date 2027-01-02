@@ -14,9 +14,8 @@ Updated with every commit that adds either. The jam entry form and Steam both as
 | Item | License | Where |
 | --- | --- | --- |
 | Staff, sword and shield from Adventurers 1.0, Kay Lousberg (KayKit) | CC0 1.0 | `godot/gear`: items in hand in the engine test |
-| Raider body and motions, baked from the Universal Animation Library (Quaternius) with armor made by code | CC0 1.0 | `godot/raider`, made by `tools/bake_raider.py` |
-| Trees, and test looks for grass, flowers, bushes, rocks and forest plants: Stylized Nature MegaKit, Quaternius | CC0 1.0 | `godot/nature`, made by `godot/pack_nature.gd` |
-| Test looks for the camp: Medieval Hexagon and Dungeon Remastered, Kay Lousberg (KayKit) | CC0 1.0 | `godot/nature` |
+| Bodies and motions of all nine enemies, baked from the Universal Animation Library (Quaternius) with heads, clothes and weapons made by code | CC0 1.0 | `godot/raider`, made by `tools/bake_raider.py` |
+| Trees, rocks, bushes, ferns and mushrooms: Stylized Nature MegaKit, Quaternius | CC0 1.0 | `godot/nature`, made by `godot/pack_nature.gd` |
 | Ground grain: Ground037, Ground067 and Rock030, ambientCG | CC0 1.0 | `godot/nature` |
 | Face of the mage: MakeHuman base mesh and targets | CC0 1.0 | `godot/mage/head.res`, made by `tools/make_head.py` |
 | Godot Engine 4.8 | MIT | The engine test |

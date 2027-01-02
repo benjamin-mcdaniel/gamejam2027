@@ -95,10 +95,10 @@ func _roof() -> void:
 
 ## Crystals that glow by themselves.
 func _glowing() -> void:
-	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var m := ShaderMaterial.new(); m.shader = load("res://glow.gdshader")
 	for c in layout.crystals:
 		var s := Shape.new(); s.st = SurfaceTool.new(); s.st.begin(Mesh.PRIMITIVE_TRIANGLES); var r := RandomNumberGenerator.new(); r.seed = hash(c.at)
-		for k in 6: var a := k * 1.3; var way := Vector3(cos(a) * 0.45 * float(k > 0), 1, sin(a) * 0.45 * float(k > 0)).normalized(); var high: float = (1.7 if k == 0 else r.randf_range(0.6, 1.2)); var o := Vector3(cos(a), 0, sin(a)) * 0.28 * float(k > 0); var w := 0.20 if k == 0 else 0.13; s._limb(o - way * 0.3, o + way * high * 0.75, w * 0.8, w, (c.color as Color).darkened(0.68), 5); s._limb(o + way * high * 0.75, o + way * high, w, 0.0, (c.color as Color).darkened(0.30), 5)
+		for k in 6: var a := k * 1.3; var way := Vector3(cos(a) * 0.45 * float(k > 0), 1, sin(a) * 0.45 * float(k > 0)).normalized(); var high: float = (1.7 if k == 0 else r.randf_range(0.6, 1.2)); var o := Vector3(cos(a), 0, sin(a)) * 0.28 * float(k > 0); var w := 0.20 if k == 0 else 0.13; s._limb(o - way * 0.3, o + way * high * 0.75, w * 0.8, w, (c.color as Color).darkened(0.25), 5); s._limb(o + way * high * 0.75, o + way * high, w, 0.0, (c.color as Color).lightened(0.15), 5)
 		var n := _show(s.st.commit(), m); n.position = c.at; n.rotation.y = c.turn; n.scale = Vector3.ONE * c.size; n.visibility_range_end = 90.0; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var b := Spoils.light(c.color, 3.2, 2.2, 0.35); n.add_child(b)
 
