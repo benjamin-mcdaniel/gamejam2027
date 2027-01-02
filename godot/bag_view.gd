@@ -10,6 +10,7 @@ var _worn := {}
 var _slots: Array[Button] = []
 var _count := Style.text("", 17, Style.SOFT)
 var _gold := Style.text("", 20, Color(0.98, 0.80, 0.36), "alegreya-bold")
+var _food := Style.text("", 17, Style.SOFT)
 var _sums := Style.text("", 16, Style.SOFT)
 var _find := LineEdit.new()
 var _tip := PanelContainer.new()
@@ -29,9 +30,10 @@ func setup(b: Bag, f: Fighter) -> void:
 		var line := HBoxContainer.new(); line.add_theme_constant_override("separation", 10); left.add_child(line); var s := _slot(66); line.add_child(s); var l := Style.text(PLACES[w], 16, Style.SOFT); l.custom_minimum_size = Vector2(150, 0); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.size_flags_vertical = Control.SIZE_SHRINK_CENTER; line.add_child(l); _worn[w] = [s, l]
 		s.pressed.connect(func() -> void: if bag.put_away(w): used.emit(); _hide_tip()); s.mouse_entered.connect(func() -> void: _show_tip(bag.get(w), s, "Click to put it away")); s.mouse_exited.connect(_hide_tip)
 	var grid := GridContainer.new(); grid.columns = 6; grid.add_theme_constant_override("h_separation", 5); grid.add_theme_constant_override("v_separation", 5); row.add_child(grid)
-	for i in Bag.SIZE: var s := _slot(66); grid.add_child(s); _slots.append(s); s.pressed.connect(func() -> void: if bag.use(i): used.emit(); _hide_tip()); s.mouse_entered.connect(func() -> void: _show_tip(bag.slots[i], s, "Click to use it")); s.mouse_exited.connect(_hide_tip)
+	for i in Bag.SIZE: var s := _slot(66); grid.add_child(s); _slots.append(s); s.pressed.connect(func() -> void: if bag.use(i): used.emit(); _hide_tip()); s.mouse_entered.connect(func() -> void: _show_tip(bag.slots[i], s, "Click to use it, right click to refine")); s.gui_input.connect(func(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT and not bag.refine(i).is_empty(): used.emit(); _hide_tip()); s.mouse_exited.connect(_hide_tip)
 	col.add_child(Style.rule()); var low := HBoxContainer.new(); low.add_theme_constant_override("separation", 14); col.add_child(low); low.add_child(_gold); _sums.size_flags_horizontal = Control.SIZE_EXPAND_FILL; _sums.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _sums.size_flags_vertical = Control.SIZE_SHRINK_CENTER; low.add_child(_sums)
-	var melt := Style.button("Turn worn things into gold"); melt.pressed.connect(func() -> void: bag.melt(); used.emit()); low.add_child(melt)
+	_food.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; col.add_child(_food)
+	var melt := Style.button("Refine worn and fine things"); melt.pressed.connect(func() -> void: bag.refine_all(1); used.emit()); low.add_child(melt)
 	Style.window(_tip, 14); _tip.top_level = true; _tip.mouse_filter = Control.MOUSE_FILTER_IGNORE; _tip.hide(); _tips.add_theme_constant_override("separation", 2); _tip.add_child(_tips); add_child(_tip); bag.changed.connect(_fill); visibility_changed.connect(_hide_tip); _fill()
 
 func _hide_tip() -> void: _tip.hide()
@@ -50,7 +52,7 @@ func _show_tip(item: String, by: Control, hint: String) -> void:
 		if now != "":
 			_tips.add_child(Style.rule()); add.call("Instead of " + Loot.title(now), 15, Style.SOFT); var a := Loot.stats(item); var b := Loot.stats(now); var all := a.duplicate(); all.merge(b)
 			for s: String in all: var d: int = a.get(s, 0) - b.get(s, 0); if d != 0: add.call((Loot.STATS[s][0] as String).replace("+%d", "%+d") % d, 16, Color(0.55, 0.88, 0.50) if d > 0 else Color(0.95, 0.45, 0.38))
-	add.call("%d gold      %s" % [Loot.worth(item), hint], 15, Style.SOFT); _tip.reset_size(); _tip.show()
+	var into := Bag.yields(item) if "|" in item else {}; add.call("%s%s" % ["Refines into %s.  " % " and ".join(into.keys().map(func(q: String) -> String: return "%d %s" % [into[q], q])) if into else "", hint], 15, Style.SOFT); _tip.reset_size(); _tip.show()
 	await get_tree().process_frame
 	_tip.reset_size(); var r := by.get_global_rect(); _tip.global_position = Vector2(get_global_rect().position.x - _tip.size.x - 10, clampf(r.position.y - 20, 8, get_viewport_rect().size.y - _tip.size.y - 8))
 
@@ -65,6 +67,8 @@ func _fill() -> void:
 		var it: String = bag.get(w); _paint(_worn[w][0], it, w == "off" and bag.main != "" and Bag.hands_for(bag.main) == "both"); _worn[w][1].text = PLACES[w] if it == "" else Loot.title(it); _worn[w][1].add_theme_color_override("font_color", Style.SOFT if it == "" else Loot.COLOR[Loot.rarity(it)])
 	_count.text = "%d of %d free" % [bag.room(), Bag.SIZE]; _gold.text = "%d gold" % bag.gold; var s := Loot.sum(bag.worn()); var parts := []
 	for k: String in s: parts.append((Loot.STATS[k][0] as String) % s[k])
+	var have := []; for k: String in bag.food: if bag.food[k] > 0: have.append("%d %s" % [bag.food[k], Layout.PICK[k]])
+	_food.text = "%d magic dust   %d gems   %d wood\nFood: " % [bag.stuff.dust, bag.stuff.gem, bag.stuff.wood] + ""  + (", ".join(have) + ".  Q to eat" if have else "none yet. Pick berries, roots and herbs with E")
 	_sums.text = "" if parts.is_empty() else "%d bonuses worn" % parts.size(); _sums.tooltip_text = "\n".join(parts)
 
 func _slot(k: int) -> Button:

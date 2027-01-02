@@ -9,6 +9,7 @@ var channel := 0.0     ## 1 while the big spell grows: staff or hands held high.
 var side := 0.0        ## Sidestep: -1 left, 1 right.
 var air := 0.0         ## 1 in a jump or fall.
 var wide := 0.0        ## In a jump: 0 pushing off, 1 at the top and falling. Arms swing out, knees come up.
+var block := 0.0       ## 1 while you hold the right button.
 var braced := 0.0       ## 1 in a fight: knees bent, back forward.
 var dip := 0.0         ## How far the body sinks into the knees after a landing, in yards.
 var swing := 0.0       ## A sword swing, from 0 to 1. 0 is none.
@@ -91,18 +92,19 @@ func _process_modification_with_delta(_dt: float) -> void:
 		if item == "" or node == null: continue
 		match item:
 			"staff":
-				var dir := Vector3(-0.05, 1, 0.10 + speed * 0.28 * (1.0 - channel)).lerp(Vector3(0.05, 0.45, 1), cast); _reach(s, Vector3(-0.37, 1.10, 0.27).lerp(Vector3(-0.22, 1.28, 0.50), cast).lerp(Vector3(-0.26, 1.72, 0.22), channel).lerp(Vector3(-0.64, 1.42, 0.10), out) + sway, Vector3(-0.7, -1, -0.5), hands); _grip(s, dir, hands)
+				var dir := Vector3(-0.05, 1, 0.10 + speed * 0.28 * (1.0 - channel)).lerp(Vector3(0.05, 0.45, 1), cast).lerp(Vector3(0.95, 0.45, 0.1), block); _reach(s, Vector3(-0.37, 1.10, 0.27).lerp(Vector3(-0.22, 1.28, 0.50), cast).lerp(Vector3(-0.26, 1.72, 0.22), channel).lerp(Vector3(-0.44, 1.22, 0.24), out).lerp(Vector3(-0.10, 1.24, 0.46), block) + sway, Vector3(-0.7, -1, -0.5), hands); _grip(s, dir, hands)
 				node.transform = Transform3D(_stand(dir, Vector3.BACK), _palm(s)); if stow > 0.5: node.transform = on_back * Transform3D(_stand(Vector3(0.45, 1, 0), Vector3.BACK), Vector3(0, 1.2, -0.24))
 			"sword":
-				var dir := Vector3(-0.42 - speed * 0.3, 0.75 - speed * 0.55, 0.62 - speed * 0.2); _reach(s, Vector3(-0.44, 0.98, 0.20).lerp(Vector3(-0.25, 1.30, 0.50), cast).lerp(Vector3(-0.3, 1.75, 0.2), channel).lerp(Vector3(-0.66, 1.50, 0.02), out) + sway, Vector3(-0.6, -0.6, -1), hands * lerpf(1.0 - speed * 0.45, 1.0, out)); _grip(s, dir, hands)
+				var dir := Vector3(0.34, 0.72 - speed * 0.25, 0.62).lerp(Vector3(0.95, 0.42, 0.25), block); _reach(s, Vector3(-0.44, 0.98, 0.20).lerp(Vector3(-0.25, 1.30, 0.50), cast).lerp(Vector3(-0.3, 1.75, 0.2), channel).lerp(Vector3(-0.38, 1.12, 0.28), out).lerp(Vector3(-0.16, 1.22, 0.44), block) + sway, Vector3(-0.6, -0.6, -1), hands * lerpf(1.0 - speed * 0.25, 1.0, maxf(out, block))); _grip(s, dir, hands)
 				if swing > 0.0:
 					var p := smoothstep(0.0, 1.0, swing); var w := sin(minf(1.0, swing * 1.3) * PI * 0.5) * smoothstep(1.0, 0.82, swing); var a := Vector3(-0.52, 1.72, -0.05); var b := Vector3(-0.15, 1.35, 0.95); var c := Vector3(0.34, 0.92, 0.38)
 					dir = dir.lerp(Vector3(-0.35, 0.9, -0.45).lerp(Vector3(0.1, 0.25, 1.0), minf(1.0, p * 2.0)).lerp(Vector3(0.95, -0.35, 0.25), maxf(0.0, p * 2.0 - 1.0)), w); _reach(s, a.lerp(b, p).lerp(b.lerp(c, p), p) + sway, Vector3(-0.8, -0.4, -0.6), w); _grip(s, dir, 1.0)
 				node.transform = Transform3D(_stand(dir, Vector3(0, 0, 1) if speed > 2.0 else Vector3(1, 0, 0)), _palm(s)); if stow > 0.5: node.transform = on_back * Transform3D(_stand(Vector3(0.5, -1, 0), Vector3.BACK), Vector3(-0.16, 1.48, -0.20))
 			"shield":
-				_reach(s, Vector3(0.25, 1.13, 0.30).lerp(Vector3(0.62, 1.44, 0.10), out) + sway, Vector3(0.8, -0.7, -0.2), hands); _grip(s, Vector3(0, 1, 0.1), hands)
-				node.transform = Transform3D(_stand(Vector3(0, 1, 0.05), Vector3(0.42, 0.02, 1)), _palm(s) + Vector3(0.05, 0.0, 0.06)); if stow > 0.5: node.transform = on_back * Transform3D(_stand(Vector3.UP, Vector3(0, 0, -1)), Vector3(0, 1.22, -0.26))
+				# The fist closes around a handle behind the middle of the shield, thumb up, knuckles to the front.
+				var face_ := Vector3(0.30, 0.04, 1).lerp(Vector3(-0.05, 0.10, 1), block); _reach(s, Vector3(0.22, 1.12, 0.32).lerp(Vector3(0.20, 1.16, 0.34), out).lerp(Vector3(0.06, 1.33, 0.46), block) + sway, Vector3(0.9, -0.8, -0.1), hands); _grip(s, Vector3(-0.25, 1, 0.0), hands)
+				node.transform = Transform3D(_stand(Vector3(0, 1, 0), face_), _palm(s) + face_.normalized() * 0.07); if stow > 0.5: node.transform = on_back * Transform3D(_stand(Vector3.UP, Vector3(0, 0, -1)), Vector3(0, 1.22, -0.26))
 			_:
-				_reach(s, Vector3(k * 0.30, 1.08 + sin(t * 1.6 + k) * 0.015, 0.34).lerp(Vector3(k * 0.16, 1.36, 0.56), cast).lerp(Vector3(k * 0.34, 1.85, 0.18), channel) + sway, Vector3(k * 0.7, -1, -0.5), hands * (1.0 - speed * 0.25)); node.transform = Transform3D(Basis.IDENTITY, _palm(s) + Vector3(0, 0.20, 0.03)); node.visible = stow < 0.5; Gear.spin(node, t)
+				_reach(s, Vector3(k * 0.30, 1.08 + sin(t * 1.6 + k) * 0.015, 0.34).lerp(Vector3(k * 0.16, 1.36, 0.56), cast).lerp(Vector3(k * 0.34, 1.85, 0.18), channel).lerp(Vector3(k * 0.10, 1.30, 0.50), block) + sway, Vector3(k * 0.7, -1, -0.5), hands * (1.0 - speed * 0.25)); node.transform = Transform3D(Basis.IDENTITY, _palm(s) + Vector3(0, 0.20, 0.03)); node.visible = stow < 0.5; Gear.spin(node, t)
 	if hood:
 		var h := sk.get_bone_global_pose(_b.head); var turn := (h.basis * sk.get_bone_global_rest(_b.head).basis.inverse()).get_rotation_quaternion(); hood.transform = Transform3D(Basis(Vector3.UP, 0.0 if fallen else look.x) * Basis(Vector3.RIGHT, 0.0 if fallen else look.y) * Basis(on_back.basis.get_rotation_quaternion().slerp(turn, 0.55)), h.origin)

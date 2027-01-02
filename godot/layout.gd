@@ -8,6 +8,8 @@ var land: Land
 var rng := RandomNumberGenerator.new()
 var things: Array[Dictionary] = []    ## kind, shape, at, turn (x, y, z), size (x, y, z) and tint.
 var flowers: Array[Dictionary] = []
+var forage: Array[Dictionary] = []    ## Things to pick: kind, at, turn, size.
+var crops: Array[Vector3] = []        ## Rock groups: x, z, radius. Bushes like their shelter.
 var groves: Array[Vector3] = []       ## x, z, radius.
 var dens: Array[Dictionary] = []      ## Raider camps: at, turn, fires, seats, work, tents, chest. Seats and work are [place, where they look].
 var trail: Array[Vector2] = []        ## Worn path from the camp to the water, if the water is near.
@@ -20,7 +22,7 @@ var camp_turn := 0.0
 func _init(l: Land) -> void:
 	land = l; rng.seed = hash(land._big.seed) + 11
 	lands = posmod(hash(land._big.seed * 7 + 3), 3); _where.seed = land._big.seed + 41; _where.frequency = 0.0085; _where.fractal_octaves = 2
-	_camp(); _path(); _dens(); _outcrops(); _groves(); _brambles(); _loose(); _driftwood(); _flowers()
+	_camp(); _path(); _dens(); _outcrops(); _groves(); _brambles(); _loose(); _driftwood(); _flowers(); _fords(); _forage()
 
 func _open(x: float, z: float, r: float, low := 1.4, steep := 0.80) -> bool:
 	if Vector2(x, z).length() < 13.0 + r or Vector2(x, z).distance_to(camp) < 15.0 + r: return false
@@ -106,7 +108,7 @@ func _rock(x: float, z: float, r: float, bury := 0.35) -> bool:
 func _outcrops() -> void:
 	var first := rng.randf() * TAU
 	for i in 13:
-		var mid := Vector2.from_angle(first + i * 2.4) * rng.randf_range(48, 175); var form := rng.randi() % 3
+		var mid := Vector2.from_angle(first + i * 2.4) * rng.randf_range(48, 175); var form := rng.randi() % 3; crops.append(Vector3(mid.x, mid.y, 11.0))
 		if form == 0:
 			var r := rng.randf_range(4.5, 8.0)
 			if not _rock(mid.x, mid.y, r, 0.4): continue
@@ -125,7 +127,11 @@ func _outcrops() -> void:
 func _tree(x: float, z: float, kind: String, k: float) -> bool:
 	var r: float = KINDS[kind][0] * k
 	if not _open(x, z, KINDS[kind][1] * k * 0.5, 1.6, 0.74): return false
-	land.add_solid(x, z, r * 1.25); _put(kind, rng.randi() % 4, x, z, Vector3(k * rng.randf_range(0.9, 1.12), k * rng.randf_range(0.85, 1.2), k * rng.randf_range(0.9, 1.12)), rng.randi() % 4); return true
+	land.add_solid(x, z, r * 1.25); _put(kind, rng.randi() % 4, x, z, Vector3(k * rng.randf_range(0.9, 1.12), k * rng.randf_range(0.85, 1.2), k * rng.randf_range(0.9, 1.12)), rng.randi() % 4)
+	# On a slope the tree stands deeper, until its whole foot is in the ground.
+	var t: Dictionary = things[-1]; t.trunk = r; var low: float = t.at.y
+	for i in 10: var q := Vector2(x, z) + Vector2.from_angle(i * TAU / 10) * r * 1.45; low = minf(low, land.surface(q.x, q.y) + 0.35 * t.size.y - 0.06)
+	t.at.y = low; return true
 
 func _bush(x: float, z: float) -> void:
 	if not _open(x, z, 0.5): return
@@ -161,7 +167,7 @@ func _groves() -> void:
 		for k in rng.randi_range(4, 9): var p := _around(mid, wide * 1.2); _rock(p.x, p.y, rng.randf_range(0.3, 1.5))
 
 func _bramble(x: float, z: float, r: float) -> void:
-	land.add_slow(x, z, r, 0.35); _put("bramble", rng.randi() % 2, x, z, Vector3(r, r * rng.randf_range(0.75, 1.1), r) / 1.5)
+	land.add_slow(x, z, r, Land.THORNS); _put("bramble", rng.randi() % 2, x, z, Vector3(r, r * rng.randf_range(0.75, 1.1), r) / 1.5)
 
 func _brambles() -> void:
 	for i in 14:
@@ -170,6 +176,10 @@ func _brambles() -> void:
 
 func _loose() -> void:
 	for i in 46: var q := Vector2(rng.randf_range(-205, 205), rng.randf_range(-205, 205)); _tree(q.x, q.y, kind_at(q.x, q.y), rng.randf_range(0.5, 1.25))
+	# Bushes lean against rock groups, stand in small clumps of their own, and here and there alone.
+	for c in crops: for k in rng.randi_range(2, 4): _bushes(Vector2(c.x, c.y) + Vector2.from_angle(rng.randf() * TAU) * c.z * rng.randf_range(0.6, 1.25), rng.randi_range(3, 8), rng.randf_range(1.6, 3.4))
+	for i in 46: _bushes(Vector2(rng.randf_range(-195, 195), rng.randf_range(-195, 195)), rng.randi_range(2, 5), 1.9)
+	for i in 90: _bush(rng.randf_range(-195, 195), rng.randf_range(-195, 195))
 	for i in 34: var mid := Vector2(rng.randf_range(-195, 195), rng.randf_range(-195, 195)); _bushes(mid, rng.randi_range(5, 16), rng.randf_range(2.5, 6)); for k in rng.randi_range(0, 4): var p := _around(mid, 6); _rock(p.x, p.y, rng.randf_range(0.3, 1.2))
 	for i in 130: _rock(rng.randf_range(-205, 205), rng.randf_range(-205, 205), rng.randf_range(0.25, 1.6) if i % 9 else rng.randf_range(2.0, 3.6))
 
@@ -180,11 +190,29 @@ func _driftwood() -> void:
 
 func _flowers() -> void:
 	for i in [95, 150, 70][lands]:
-		var mid := Vector2(rng.randf_range(-170, 170), rng.randf_range(-170, 170)) if i > 8 else Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(5, 40); var wide := rng.randf_range(2.5, 9); var tint := rng.randi() % 5
+		var mid := Vector2(rng.randf_range(-170, 170), rng.randf_range(-170, 170)) if i > 8 else Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(5, 40); var wide := rng.randf_range(2.5, 9); var tint := rng.randi() % 8; var sort := rng.randi() % 6; var big := rng.randf_range(0.75, 1.35)
 		for k in int(wide * wide * 1.1):
 			var p := _around(mid, wide); var h := land.height(p.x, p.y)
-			if h < 1.7 or h > 38.0 or land.normal(p.x, p.y).y < 0.84 or worn(p.x, p.y) > 0.3: continue
-			flowers.append({"at": Vector3(p.x, h, p.y), "turn": rng.randf() * TAU, "size": rng.randf_range(0.7, 1.3), "tint": tint if rng.randf() < 0.88 else rng.randi() % 5})
+			if h < 1.7 or h > land.snow - 1.0 or land.normal(p.x, p.y).y < 0.84 or worn(p.x, p.y) > 0.3: continue
+			flowers.append({"at": Vector3(p.x, h, p.y), "turn": rng.randf() * TAU, "size": big * rng.randf_range(0.75, 1.3), "tint": tint if rng.randf() < 0.85 else rng.randi() % 8, "sort": sort if rng.randf() < 0.9 else rng.randi() % 6})
+
+## Flat stones to hop over where the river is shallow.
+func _fords() -> void:
+	for f in land.fords:
+		var over := Vector2.from_angle(f.z).orthogonal()
+		for k in range(-4, 5): var p := Vector2(f.x, f.y) + over * k * 1.5 + Vector2(rng.randfn(), rng.randfn()) * 0.35; var h := land.height(p.x, p.y); if h < 0.25: var s := rng.randf_range(0.45, 0.75); _put("rock", rng.randi() % 5, p.x, p.y, Vector3(s * 1.2, s, s * 1.2), 0, h + 0.12)
+
+const PICK := {"red": "red berries", "blue": "blue berries", "carrot": "carrots", "beet": "beets", "herb": "herbs", "fish": "fish", "fowl": "fowl"}
+## Berries by the woods, roots in the meadows, herbs along the water.
+func _forage() -> void:
+	for g in groves: if rng.randf() < 0.75: var what: String = ["red", "blue"][rng.randi() % 2]; var mid := Vector2(g.x, g.y) + Vector2.from_angle(rng.randf() * TAU) * g.z * 1.25; for k in rng.randi_range(2, 4): _pick(what, _around(mid, 4.0), 0.9)
+	for i in 30: var what: String = ["carrot", "beet"][rng.randi() % 2]; var mid := Vector2(rng.randf_range(-170, 170), rng.randf_range(-170, 170)); for k in rng.randi_range(3, 6): _pick(what, _around(mid, 2.6), 0.3)
+	for i in 400:
+		if forage.size() > 230: break
+		var p := Vector2(rng.randf_range(-180, 180), rng.randf_range(-180, 180)); var h := land.height(p.x, p.y); if h > 0.5 and h < 2.4: for k in 3: _pick("herb", _around(p, 2.0), 0.3, 0.5)
+
+func _pick(what: String, p: Vector2, r_: float, low := 1.5) -> void:
+	if _open(p.x, p.y, r_, low) and land.height(p.x, p.y) < land.snow - 1.0: forage.append({"kind": what, "at": Vector3(p.x, land.height(p.x, p.y), p.y), "turn": rng.randf() * TAU, "size": rng.randf_range(0.85, 1.2), "taken": false})
 
 ## The share of walkable ground you can reach on foot from the start. Zero if the camp is cut off.
 func reachable() -> float:

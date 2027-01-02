@@ -15,8 +15,8 @@ const HIT_EVERY := 1.05
 const CROWDED := 6            ## At most this many can reach you at once.
 const SETTLE := 0.3          ## Seconds before they may change their mind again, so they never flicker.
 const PER_SECOND: Array[float] = [1.56, 0.56, 0.95, 1.25, 0.75, 0.55, 0.22, 0.36, 1.0, 1.35]   ## Rounds of each motion in a second.
-const NOTICE := 27.0
-const FORGET := 78.0
+const NOTICE := 46.0          ## They see you this far from their camp or patrol.
+const HOME := 84.0            ## And give up when you are this far from their camp.
 enum { RUN, IDLE, STRIKE, FLUNG, WALK, SIT, WORK, TALK, DANCE, SIDE }
 ## What they do at home. The rest wander about, each on his own.
 enum { WANDER, SEAT, DIG, CHAT, PARTY, GUARD, PATROL }
@@ -54,7 +54,7 @@ var _next := PackedInt32Array()
 var _tick := 0
 
 func setup(l: Land) -> void:
-	land = l; rng.seed = 5; flow = Flow.new(l); _head.resize(GN * GN); _next.resize(MOST)
+	land = l; rng.seed = 5; flow = Flow.new(l); _head.resize(GN * GN); _head.fill(-1); _next.resize(MOST)
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = load("res://raider/raider.res"); mm.instance_count = MOST; mm.visible_instance_count = 0
 	multimesh = mm; custom_aabb = AABB(Vector3(-400, -50, -400), Vector3(800, 300, 800))
 	var m := ShaderMaterial.new(); m.shader = load("res://raider.gdshader"); m.set_shader_parameter("moves", load("res://raider/moves.res")); material_override = m
@@ -90,6 +90,7 @@ func _hire(g: int, what: int, where: Vector2, looks: Vector2, r: RandomNumberGen
 	put(Vector3(where.x, land.rough(where.x, where.y), where.y), g, bands[g].get("n", 0)); bands[g].n = bands[g].get("n", 0) + 1; var i := count - 1; job[i] = what; spot_[i] = where; eye[i] = looks; rest[i] = r.randf_range(0, 7); face[i] = atan2(looks.x - where.x, looks.y - where.y) if looks != where else r.randf() * TAU; doing[i] = IDLE
 
 func calm() -> void: for b in bands: b.angry = false; b.lost = 0.0
+func _heal(g: int) -> void: for i in count: if band[i] == g: health[i] = HEALTH
 func wake(i: int) -> void: if band[i] >= 0: bands[band[i]].angry = true; bands[band[i]].lost = 0.0
 
 func _bands(you: Vector3, dt: float) -> void:
@@ -97,10 +98,10 @@ func _bands(you: Vector3, dt: float) -> void:
 	for b in bands:
 		var far: float = b.at.distance_to(near)
 		if not hunting: b.angry = false
-		elif not b.angry and far < NOTICE: b.angry = true; cries.append(["yell", Vector3(b.at.x, you.y + 1.5, b.at.y)]); b.lost = 0.0
+		elif not b.angry and minf(far, b.home.distance_to(near)) < NOTICE and b.home.distance_to(near) < HOME - 12.0: b.angry = true; cries.append(["yell", Vector3(b.at.x, you.y + 1.5, b.at.y)]); b.lost = 0.0
 		elif b.angry:
-			b.lost = b.lost + dt if far > FORGET else 0.0
-			if b.lost > 4.0: b.angry = false
+			b.lost = b.lost + dt if b.home.distance_to(near) > HOME else 0.0
+			if b.lost > 1.5: b.angry = false; _heal(bands.find(b))
 		if b.angry: continue
 		# The patrol walks its round.
 		b.round += dt * 1.9 / 27.0; b.at = b.home + Vector2(cos(b.round), sin(b.round)) * (27.0 + 7.0 * sin(b.round * 3.0))
@@ -249,6 +250,19 @@ func blast(center: Vector3, radius: float) -> void:
 		if d < radius and doing[i] != FLUNG:
 			var k := 1.0 - d / radius; _now(i, FLUNG); cries.append(["die", at[i]])
 			fling[i] = away.normalized() * (8.0 + 20.0 * k) * rng.randf_range(0.7, 1.3) + Vector3.UP * (7.0 + 13.0 * k) * rng.randf_range(0.7, 1.3)
+
+## Everyone near is torn off the ground toward a place in the sky. Returns how many it swallowed.
+func pull(to: Vector3, reach: float, dt: float) -> int:
+	var got := 0
+	for i in range(count - 1, -1, -1):
+		var gap := to - at[i]; var flat := Vector2(gap.x, gap.z).length()
+		if flat > reach + 16.0: continue
+		wake(i)
+		if flat > reach: continue
+		if doing[i] != FLUNG: _now(i, FLUNG); fling[i] = Vector3.UP * 3.0; cries.append(["die", at[i]])
+		var v := fling[i]; v += (gap.normalized() * (24.0 + 260.0 / maxf(gap.length(), 3.0)) + Vector3.UP * 22.0 + gap.cross(Vector3.UP).normalized() * 14.0) * dt; fling[i] = (v * (1.0 - 2.4 * dt)).limit_length(26.0)
+		if gap.length() < 3.0: _remove(i); beaten += 1; got += 1
+	return got
 
 func _remove(i: int) -> void:
 	count -= 1

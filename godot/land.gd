@@ -8,6 +8,14 @@ const TILE := 2.5
 const N := 240
 const SOFT := 172.0          ## From here the climb gets slower, until nobody gets any higher.
 const LIMIT := 212.0
+var river := PackedVector2Array()   ## From the foot of the mountain down to the lake, a point every few yards.
+var fords: Array[Vector3] = []      ## Shallow places to cross: x, z and the direction of the river.
+var snow := 30.0                    ## Snow lies above this height.
+var _far := PackedFloat32Array()    ## Yards along the river at each point.
+var _reach := {}                    ## By area: the pieces of river close enough to matter.
+const THORNS := 0.7                 ## Pace in brambles. Bushes are slower but do not hurt.
+const REACH := 44.0
+const FORD := 46.0                  ## Yards between crossings.
 var lake := Vector2(38, -62)
 var relief := 26.0
 var _big := FastNoiseLite.new()
@@ -28,6 +36,7 @@ func _init(world_seed: int) -> void:
 	_small.seed = world_seed + 1
 	if world_seed != 7: # Seed 7 is the first valley the owner liked. Keep it as it was.
 		var r := RandomNumberGenerator.new(); r.seed = world_seed; lake = Vector2.from_angle(r.randf() * TAU) * r.randf_range(62, 100); relief = r.randf_range(17, 36)
+	snow = [30.0, 36.0, 21.0][posmod(hash(world_seed * 7 + 3), 3)]; _dig()
 
 func height(x: float, z: float) -> float:
 	var h := 7.0 + _big.get_noise_2d(x, z) * relief + _small.get_noise_2d(x, z) * 2.4
@@ -37,7 +46,55 @@ func height(x: float, z: float) -> float:
 	h = lerpf(-7.5, h, smoothstep(16.0, 58.0, d))
 	# Mountains rise smoothly out of the grass on every side.
 	h += pow(maxf(0.0, edge_at(x, z) - 185.0) / 100.0, 1.4) * 70.0 * (1.0 + _small.get_noise_2d(x * 0.6, z * 0.6) * 0.35)
+	# Sharp ridges, gullies and ledges instead of smooth walls.
+	var high := edge_at(x, z) - 196.0
+	if high > 0.0:
+		var ridge := 1.0 - absf(_small.get_noise_2d(x * 0.55 + 700.0, z * 0.55)) * 3.2; h += (ridge * 20.0 + _small.get_noise_2d(x * 1.9, z * 1.9) * 7.0) * smoothstep(0.0, 42.0, high)
+		h = lerpf(h, roundf(h / 7.0) * 7.0 + _small.get_noise_2d(x * 2.0, z * 2.0) * 2.0, 0.45 * smoothstep(8.0, 40.0, high))
+	# The river cuts its bed down to the water. Every so often it is shallow enough to walk through.
+	var r := river_at(x, z)
+	if r.x < REACH:
+		var half := 3.9 + 1.3 * sin(r.y * 0.045); var bed := lerpf(-1.9, -0.45, smoothstep(6.5, 3.0, absf(fmod(r.y, FORD) - FORD * 0.5)))
+		h = minf(h, lerpf(bed, h, lerpf(1.0, smoothstep(half * 0.5, half + 9.0 + maxf(0.0, h) * 1.25, r.x), smoothstep(0.0, 22.0, r.y))))
+		if r.y > 26.0 and d > 46.0: h = maxf(h, lerpf(-9.0, -0.55, smoothstep(6.5, 3.0, absf(fmod(r.y, FORD) - FORD * 0.5)) * smoothstep(19.0, 12.0, r.x)))
 	return h
+
+## How far the river is, and how far along it that is.
+func river_at(x: float, z: float) -> Vector2:
+	var out := Vector2(999, 0); var p := Vector2(x, z)
+	for i: int in _reach.get(Vector2i(floori(x / 12.0), floori(z / 12.0)), []):
+		var q := Geometry2D.get_closest_point_to_segment(p, river[i], river[i + 1]); var d := p.distance_to(q)
+		if d < out.x: out = Vector2(d, _far[i] + river[i].distance_to(q))
+	return out
+
+## Finds the lowest way from the mountains to the lake and smooths it into bends.
+func _dig() -> void:
+	var grid := AStarGrid2D.new(); grid.region = Rect2i(-24, -24, 49, 49); grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ALWAYS; grid.update()
+	for i in range(-24, 25): for j in range(-24, 25): var x := i * 10.0; var z := j * 10.0; grid.set_point_weight_scale(Vector2i(i, j), 1.0 + pow(maxf(0.0, height(x, z) - 1.0) / 5.0, 2.0) + maxf(0.0, 0.5 + _small.get_noise_2d(x * 1.7, z * 1.7)) * 2.5 + (60.0 if Vector2(x, z).length() < 42.0 else 0.0))
+	var r := RandomNumberGenerator.new(); r.seed = hash(_big.seed) + 5; var way := -lake.normalized().rotated(r.randf_range(-0.9, 0.9)); var top := way * 120.0
+	while edge_at(top.x, top.y) < 198.0: top += way * 4.0
+	var path := PackedVector2Array(); for c in grid.get_id_path(Vector2i((top / 10.0).round()).clamp(Vector2i(-24, -24), Vector2i(24, 24)), Vector2i((lake / 10.0).round())): path.append(Vector2(c) * 10.0)
+	if path.size() < 4: return
+	for k in 3:
+		var soft := PackedVector2Array([path[0]])
+		for i in path.size() - 1: soft.append(path[i].lerp(path[i + 1], 0.25)); soft.append(path[i].lerp(path[i + 1], 0.75))
+		soft.append(path[-1]); path = soft
+	for i in range(1, path.size() - 1): path[i] += (path[i + 1] - path[i - 1]).normalized().orthogonal() * _small.get_noise_1d(i * 0.7) * 9.0
+	_far.append(0.0); for i in range(1, path.size()): _far.append(_far[-1] + path[i].distance_to(path[i - 1]))
+	for i in path.size() - 1:
+		var m := (path[i] + path[i + 1]) / 2; var n := ceili(REACH / 12.0) + 1; var c := Vector2i(floori(m.x / 12.0), floori(m.y / 12.0))
+		for a in range(-n, n + 1): for b in range(-n, n + 1):
+			if Vector2(a, b).length() * 12.0 > REACH + 20.0: continue
+			if not _reach.has(c + Vector2i(a, b)): _reach[c + Vector2i(a, b)] = []
+			_reach[c + Vector2i(a, b)].append(i)
+	river = path
+	for k in int(_far[-1] / FORD):
+		var along := (k + 0.5) * FORD; var i := 0
+		while i < _far.size() - 2 and _far[i + 1] < along: i += 1
+		var p := river[i].lerp(river[i + 1], (along - _far[i]) / maxf(0.01, _far[i + 1] - _far[i]))
+		var turn := (river[i + 1] - river[i]).angle(); var deep := 0.0
+		for q in range(-9, 10): var o := p + Vector2.from_angle(turn).orthogonal() * q; deep = minf(deep, height(o.x, o.y))
+		if along > 26.0 and p.distance_to(lake) > 46.0 and deep > -1.0: fords.append(Vector3(p.x, p.y, turn))
 
 func edge_at(x: float, z: float) -> float: return maxf(absf(x), absf(z)) + _big.get_noise_2d(z, x) * 30.0
 
@@ -79,6 +136,18 @@ func _add(cells: Dictionary, x: float, z: float, what: Variant) -> void:
 
 func add_solid(x: float, z: float, r: float) -> void: solids.append(Vector3(x, z, r)); _add(_cells, x, z, Vector3(x, z, r))
 func add_slow(x: float, z: float, r: float, pace_: float) -> void: slows.append(Vector4(x, z, r, pace_)); _add(_slow_cells, x, z, Vector4(x, z, r, pace_))
+
+## Something that stood here is gone.
+func remove_at(x: float, z: float) -> void:
+	var c := Vector2i(floori(x / 8.0), floori(z / 8.0)); var here := func(s: Variant) -> bool: return absf(s.x - x) < 0.02 and absf(s.y - z) < 0.02
+	for s: Vector3 in _cells.get(c, []).filter(here): _cells[c].erase(s); solids.erase(s)
+	for s: Vector4 in _slow_cells.get(c, []).filter(here): _slow_cells[c].erase(s); slows.erase(s)
+
+## Thorns here. They scratch.
+func thorns(x: float, z: float) -> bool:
+	var c := Vector2i(floori(x / 8.0), floori(z / 8.0))
+	for i in range(-1, 2): for j in range(-1, 2): for s: Vector4 in _slow_cells.get(c + Vector2i(i, j), []): if s.w == THORNS and Vector2(x - s.x, z - s.y).length() < s.z: return true
+	return false
 
 ## How fast you can move here. Bushes and brambles hold you back.
 func pace(x: float, z: float) -> float:

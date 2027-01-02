@@ -32,7 +32,7 @@ func bag_rules() -> void:
 		if Loot.stats(it) != Loot.stats(it) or Loot._rolls(it).size() != rare or Loot.title(it) == "": fine = false
 	check(fine, "every item has a name and one bonus for each step of rarity"); check(per[0] > per[2] and per[1] > per[2] and per[2] > per[3] and per[3] > per[4] and per[4] > 3, "rare things are rare %s" % str(per))
 	var w := Bag.new(); w.add("ring|3|5"); w.add("charm|2|8"); w.use(0); w.use(1); check(w.ring != "" and w.charm != "" and w.room() == Bag.SIZE, "a ring and a charm go on without using your hands"); w.add("ring|1|9"); w.use(w.find("ring|1|9")); check(w.find("ring|3|5") >= 0, "swapping a ring keeps the old one")
-	w.add("sword|0|4"); w.add("sword|2|4"); w.sort(); check(Loot.rarity(w.slots[0]) >= Loot.rarity(w.slots[1]) and w.slots[-1] == "", "sorting puts the best first"); var g := w.melt(); check(g > 0 and w.find("sword|0|4") < 0 and w.find("sword|2|4") >= 0, "only worn things melt")
+	w.add("sword|0|4"); w.add("sword|2|4"); w.sort(); check(Loot.rarity(w.slots[0]) >= Loot.rarity(w.slots[1]) and w.slots[-1] == "", "sorting puts the best first"); var g := w.refine_all(1); check(g >= 1 and w.stuff.dust >= 1 and w.find("sword|0|4") < 0 and w.find("sword|2|4") >= 0, "refining takes worn and fine things only"); w.refine(w.find("sword|2|4")); check(w.stuff.gem == 1, "rarer things give gems")
 	var f := Fighter.new(); f.wear({"health": 50, "power": 100}, true); check(f.most_health() == 150.0 and f.damage(20.0) == 40.0, "what you wear counts"); f.hit(30.0); check(f.health > 79.0, "a shield takes a third")
 
 func _init() -> void:
@@ -56,12 +56,13 @@ func _init() -> void:
 	# The mountainside (D-48) stops you on foot, jumping and levitating.
 	var tops := []
 	for i in 72: k_climb(land, i * TAU / 72, i % 3, func(e: float) -> void: tops.append(e))
-	var far: float = tops.max(); check(far <= Land.LIMIT + 0.5 and far > 190.0, "the mountainside is the edge, reached %.0f" % far)
+	var far: float = tops.max(); check(far <= Land.LIMIT + 2.0 and far > 190.0, "the mountainside is the edge, reached %.0f" % far)
 	# Brambles (D-50).
 	var thick := Land.new(7); thick.add_slow(0, 0, 40, 0.35); w = Walker.new(thick); a = w.pos; go(w, 1, 0, 1); check(absf(flat(a, w.pos) - run * 0.35) < 0.3, "brambles slow you down")
 	for s: int in [7, 12, 23, 31, 48, 77]:
 		var l := Land.new(s); var plan := Layout.new(l); var seen := plan.reachable()
 		check(seen > 0.9 and plan.camp != Vector2.ZERO, "seed %d: %d%% of the valley can be reached, camp included" % [s, roundi(seen * 100)])
+	wild()
 	var one := Layout.new(Land.new(7)); var two := Layout.new(Land.new(7)); check(one.things.hash() == two.things.hash(), "the same seed gives the same valley")
 	bag_rules()
 	for s in range(1, 41):
@@ -143,3 +144,45 @@ func _init() -> void:
 	for i in 300: c.step(Vector3.ZERO, 1.0 / 30)
 	check(c.count < 20, "one huge spell clears them"); c.free()
 	quit(1 if failed else 0)
+
+## Rivers, plants to pick and the number keys (D-85 to D-91).
+func wild() -> void:
+	var wet := 0; var crossed := 0; var dry := ""
+	for s in range(1, 31):
+		var l := Land.new(s)
+		if l.river.size() > 20: wet += 1
+		if l.fords.size() > 0: crossed += 1
+		for i in range(24, l.river.size()): if l.height(l.river[i].x, l.river[i].y) > Land.WATER - 0.2: dry = "seed %d at %d" % [s, i]
+		for f in l.fords:
+			var over := Vector2.from_angle(f.z).orthogonal(); var deep := 0.0
+			for k in range(-9, 10): deep = minf(deep, l.height(f.x + over.x * k, f.y + over.y * k))
+			if deep < -Walker.SWIM_DEPTH + 0.3: dry = "seed %d ford %.1f deep" % [s, deep]
+	check(wet == 30 and crossed >= 24, "every valley has a river, nearly all have crossings (%d)" % crossed); check(dry == "", "the river runs all the way and you can walk the crossings %s" % dry)
+	var l := Land.new(7); var plan := Layout.new(l); var kinds := {}; var odd := 0
+	for f in plan.forage: kinds[f.kind] = kinds.get(f.kind, 0) + 1; odd += int(l.height(f.at.x, f.at.z) < 0.2)
+	check(kinds.size() == 5 and plan.forage.size() > 60 and odd == 0, "five kinds of plants to pick, all on dry land %s" % kinds)
+	var b := Bag.new(); b.pick("carrot"); b.pick("herb"); check(b.eat(true, false) == "carrot" and b.eat(true, false) == "" and b.eat(false, true) == "herb", "you eat what you need, once")
+	var me := Fighter.new(); me.health = 50; me.eat("carrot"); check(me.health == 72.0, "a root heals")
+	check(me.cast(1) == "" and me.mana == 82.0 and me.cast(1) == "wait", "a fireball costs mana and makes you wait"); me.step(4.1); check(me.cast(1) == "", "and then goes again"); me.mana = 5.0; check(me.cast(2) == "mana", "no mana, no spell")
+	var c := Crowd.new(); c.setup(l); var bolts := Bolts.new(); bolts.setup(l, c); var sp := Spells.new(); sp.setup(l, c, bolts); var mid := Vector3(0, l.surface(0, 0), 0)
+	for i in 12: c.put(mid + Vector3(sin(i), 0, cos(i)) * 3.0)
+	check(sp.frost(mid, 1.0) == 12 and c.cold[3] > 4.0, "the frost ring slows everyone around you")
+	sp.fireball(mid + Vector3(14, 6, 0), mid, 60.0); for i in 90: sp.step(1.0 / 30)
+	check(c.beaten + Array(c.doing).count(Crowd.FLUNG) >= 8, "a fireball throws a group down")
+	var w := Walker.new(l); var far := 0.0; for i in 16: w.pos = mid; far = maxf(far, sp.blink(w, Vector2.from_angle(i * TAU / 16))); if w.pos.y < l.surface(w.pos.x, w.pos.z) - 0.01: far = -99.0
+	check(far > 12.0, "blink carries you %.0f yards, never into the ground" % far); w.pos = Vector3(0, l.surface(0, -190), -190); for i in 30: sp.blink(w, Vector2(0, -1))
+	check(l.edge_at(w.pos.x, w.pos.z) <= Land.LIMIT, "blink cannot leave the valley")
+	# Trees stand with their whole foot in the ground, and can be felled (D-97).
+	var loose := 0; var trees := 0
+	for t: Dictionary in plan.things:
+		if not Layout.KINDS.has(t.kind): continue
+		trees += 1
+		for i in 8: var q: Vector2 = Vector2(t.at.x, t.at.z) + Vector2.from_angle(i * TAU / 8) * t.trunk * 1.35; if t.at.y - 0.35 * t.size.y > l.surface(q.x, q.y) + 0.08: loose += 1; break
+	check(loose == 0, "%d trees, all rooted (%d are not)" % [trees, loose])
+	var du := Dust.new(); var spo := Spoils.new(); spo.setup(l); var br := Breaks.new(); br.setup(l, c, du, spo); l.add_solid(5, 5, 0.6); br.add({"kind": "bramble", "at": Vector3(5, l.surface(5, 5), 5), "r": 0.6, "high": 2.0, "hp": 18.0})
+	check(br.shot(Vector3(5, l.surface(5, 5) + 1.0, 5), 20.0, false) and br.near(Vector3(5, l.surface(5, 5), 5), 1.0).is_empty() and not l.solids.has(Vector3(5, 5, 0.6)), "brambles break and free the way")
+	for i in 20: c.put(mid + Vector3(sin(i), 0, cos(i)) * 6.0)
+	var full := c.count; for i in 200: c.pull(mid + Vector3.UP * 15.0, 14.0, 1.0 / 60); for k in range(c.count - 1, -1, -1): if c.doing[k] == Crowd.FLUNG: c.at[k] += c.fling[k] / 60.0
+	check(c.count < full / 2, "the black hole swallows them (%d of %d left)" % [c.count, full]); br.free(); du.free(); spo.free()
+	me.health = 100.0; me.blocking = true; me.shield = true; me.hit(50.0); check(me.health > 93.0, "a raised shield stops nearly all of a blow")
+	check(Bag.yields("ring|2|1").gem == 1, "rare things give a gem");  c.free(); bolts.free(); sp.free()

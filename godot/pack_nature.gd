@@ -1,12 +1,11 @@
 extends SceneTree
-## Turns the Quaternius nature pack and a few KayKit props into small meshes the game can draw by the hundred.
-## godot --headless --path godot -s pack_nature.gd -- NATURE_FOLDER HEX_FOLDER DUNGEON_FOLDER
+## Turns the Quaternius nature pack into small meshes the game can draw by the hundred.
+## godot --headless --path godot -s pack_nature.gd -- NATURE_FOLDER
 
 const TREES := {"oak": [["CommonTree_1", 21, 1.0], ["CommonTree_2", 20, 1.0], ["CommonTree_3", 24, 1.0], ["CommonTree_4", 23, 1.0]], "maple": [["TwistedTree_1", 16, 1.0], ["TwistedTree_2", 19, 1.0], ["TwistedTree_3", 16, 1.0], ["TwistedTree_4", 18, 1.0]],
 	"birch": [["Birch_1", 17, 0.9], ["Birch_2", 16, 0.9], ["Birch_3", 15, 0.9], ["Birch_4", 17, 0.9]], "pine": [["Pine_1", 29, 0.58], ["Pine_2", 34, 0.5], ["Pine_4", 31, 0.72], ["Pine_5", 25, 0.72]], "sequoia": [["TallThick_1", 66, 0.66], ["TallThick_2", 74, 0.66], ["TallThick_3", 58, 0.7], ["TallThick_5", 70, 0.72]]}
-const SMALL := {"bush": [["Bush_Common", 1.5], ["Bush_Large", 1.7], ["Bush_Long_1", 1.9]], "grass": [["Grass_Common_Short", 0.55], ["Grass_Common_Tall", 0.8], ["Grass_Wide_Short", 0.6]], "wild": [["Grass_Wispy_Tall", 0.8], ["Grass_Wheat", 0.95], ["Grass_Wispy_Short", 0.6]], "flower": [["Flower_1_Single", 0.5], ["Flower_2_Single", 0.5], ["Flower_3_Single", 0.62], ["Flower_4_Single", 0.62], ["Flower_7_Single", 0.5]],
+const SMALL := {"bush": [["Bush_Common", 1.5], ["Bush_Large", 1.7], ["Bush_Long_1", 1.9]],
 	"floor": [["Fern_1", 0.95], ["Fern_2", 0.9], ["Plant_1", 0.5], ["Plant_3", 0.4], ["Plant_2", 0.7], ["Clover_1", 0.3], ["Mushroom_Common", 0.28], ["Mushroom_RedCap", 0.34]], "rock": [["Rock_Medium_1", 1.5], ["Rock_Medium_2", 1.4], ["Rock_Medium_3", 1.45], ["Rock_Medium_4", 1.5], ["Rock_Big_1", 1.9], ["Rock_Big_2", 1.5]]}
-const CAMP := {"tent": ["h", "tent", 2.2], "cart": ["h", "wheelbarrow", 1.1], "rack": ["h", "weaponrack", 1.4], "logs": ["h", "resource_lumber", 0.9], "sack": ["h", "sack", 0.7], "barrels": ["d", "barrel_small_stack", 1.5], "crates": ["d", "crates_stacked", 1.9], "chest": ["d", "trunk_medium_A", 0.9], "barrel": ["d", "barrel_large", 1.1]}
 var from := PackedStringArray()
 
 func _init() -> void:
@@ -16,7 +15,6 @@ func _init() -> void:
 		for i in SMALL[k].size():
 			var t: Array = SMALL[k][i]; var steps := [[1.0, 1.0]] if k in ["floor"] else [[1.0, 1.0], [0.30, 0.30]]
 			_pack(from[0] + "/%s.gltf" % t[0], "%s%d" % [k, i], t[1], 1.0, steps)
-	for k: String in CAMP: var t: Array = CAMP[k]; _pack(from[1] + "/%s.gltf" % t[1] if t[0] == "h" else from[2] + "/%s.gltf.glb" % t[1], k, t[2], 1.0, [[1.0, 1.0]])
 	quit()
 
 ## Every step is [share of leaves, share of bark]. Fewer leaves are made bigger, so the crown stays full.

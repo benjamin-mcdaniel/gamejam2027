@@ -22,6 +22,7 @@ var rise := 0.0
 var mounted := false
 var swimming := false
 var grounded := true
+var guard := 1.0             ## Slower while you block.
 var quick := 1.0             ## Running speed from what you wear.
 var landed := 0.0            ## How hard you touched down in the last step, in yards a second.
 var gliding := false         ## Caught by your magic during a long fall.
@@ -36,7 +37,7 @@ func step(forward: float, right: float, turn: float, jump: bool, mount: bool, dt
 	if mount: mounted = not mounted; gliding = false
 	var wish := Vector2.ZERO; var size := Vector2(forward, right).length()
 	if size > 0.0:
-		var speed := (BACK if forward < 0.0 else RUN) * quick
+		var speed := (BACK if forward < 0.0 else RUN) * quick * guard
 		if swimming: speed = minf(speed, SWIM)
 		elif mounted: speed *= 2.0
 		if not swimming and pos.y < land.rough(pos.x, pos.z) + 1.7: speed *= land.pace(pos.x, pos.z)

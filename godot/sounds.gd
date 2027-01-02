@@ -21,7 +21,7 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	for n: String in MANY: for i in MANY[n]: _clips[n + str(i)] = load("res://sound/%s%d.ogg" % [n, i])
-	for n: String in ["jump", "land", "boom", "hurt", "fall", "rise", "take", "coin", "click", "win"]: _clips[n] = load("res://sound/%s.ogg" % n)
+	for n: String in ["jump", "land", "boom", "hurt", "fall", "rise", "take", "coin", "click", "win", "fire", "burst", "frost", "blink", "munch", "pluck", "crack", "timber", "crash", "void", "zap"]: _clips[n] = load("res://sound/%s.ogg" % n)
 	for n: String in ["wind", "water", "levitate", "charge", "march", "calm", "war"]:
 		var p := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://sound/%s_loop.ogg" % n); s.loop = true; p.stream = s; p.volume_db = -80.0; add_child(p); _loops[n] = [p, 0.0, 0.0]
 	for i in 14: var p := AudioStreamPlayer.new(); add_child(p); _free.append(p)
@@ -50,11 +50,11 @@ func step(w: Walker, fight: int, charging: float, down: bool, dt: float) -> void
 	var moved := Vector2(w.pos.x - _was.x, w.pos.z - _was.z).length(); _was = w.pos
 	if moved < 4.0 and not down:
 		if w.swimming or w.grounded and not w.mounted: _walked += moved
-		if _walked > (3.4 if w.swimming else 2.7):
+		if _walked > (3.4 if w.swimming else 4.1):
 			_walked = 0.0
 			if w.swimming or w.pos.y < Land.WATER + 0.25: play("splash", 0.5)
-			elif w.land.pace(w.pos.x, w.pos.z) < 0.99: play("rustle", 0.6)
-			else: play("step", 0.34)
+			elif w.land.pace(w.pos.x, w.pos.z) < 0.99: play("rustle", 0.35)
+			else: play("step", 0.17)
 	var air := not w.grounded and not w.mounted and not w.swimming and not w.gliding
 	if air and not _air and w.rise > 2.0: play("jump", 0.5)
 	var wet := w.swimming or w.pos.y < Land.WATER + 0.2

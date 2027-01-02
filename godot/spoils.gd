@@ -26,14 +26,25 @@ func scatter(where: Vector3, n: float) -> void:
 
 func drop(where: Vector3, item: String) -> void:
 	var p := Vector3(where.x, maxf(land.surface(where.x, where.z), Land.WATER), where.z); var n := Node3D.new(); n.position = p; add_child(n); var c: Color = Loot.COLOR[Loot.rarity(item)]; var tall := 1.6 + Loot.rarity(item) * 1.3
-	var beam := MeshInstance3D.new(); var q := CylinderMesh.new(); q.top_radius = 0.05; q.bottom_radius = 0.16; q.height = tall; q.radial_segments = 8; q.cap_top = false; q.cap_bottom = false; beam.mesh = q; beam.position.y = tall / 2; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_color = Color(c.r, c.g, c.b, 0.5); m.cull_mode = BaseMaterial3D.CULL_DISABLED; beam.material_override = m; beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(beam)
-	var g := Gear.make(Loot.kind(item)); g.position.y = 0.75; g.scale = Vector3.ONE * (1.7 if Loot.kind(item) in ["ring", "charm"] else 0.9); g.rotation.z = 0.5; n.add_child(g); items.append({"at": p, "item": item, "node": n})
+	n.add_child(light(c, tall, 0.6, 0.5))
+	var g := Gear.make(Loot.kind(item)); g.position.y = 0.75; g.scale = Vector3.ONE * (2.9 if Loot.kind(item) in ["ring", "charm"] else 2.0 if Loot.kind(item) in ["ember", "frost"] else 1.35); g.rotation.z = 0.5; n.add_child(g); items.append({"at": p, "item": item, "node": n, "t": 0.0})
+
+static var _tubes := {}
+## A faint column of light. Materials are shared, so nothing has to be prepared in the middle of a fight.
+static func light(c: Color, tall: float, wide: float, strength: float) -> MeshInstance3D:
+	var k := "%s%s" % [c, strength]
+	if not _tubes.has(k): var m := ShaderMaterial.new(); m.shader = load("res://beam.gdshader"); m.set_shader_parameter("tone", c); m.set_shader_parameter("strength", strength); _tubes[k] = m
+	if not _tubes.has("mesh"): var q := QuadMesh.new(); q.size = Vector2(2, 1); _tubes.mesh = q
+	var b := MeshInstance3D.new(); b.mesh = _tubes.mesh; b.material_override = _tubes[k]; b.scale = Vector3(wide, tall, wide); b.position.y = tall / 2; b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return b
+
+## Things you walk over, a moment after they fell.
+func under(you: Vector3) -> Array: return items.filter(func(d: Dictionary) -> bool: return d.t > 0.7 and not d.get("full", false) and d.at.distance_to(you) < 2.3)
 
 func take(d: Dictionary) -> void: items.erase(d); d.node.queue_free()
 
 func step(you: Vector3, dt: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
-	for d in items: (d.node.get_child(1) as Node3D).rotation.y = t * 1.6; (d.node.get_child(1) as Node3D).position.y = 0.8 + sin(t * 2.0) * 0.08
+	for d in items: d.t += 0.016; (d.node.get_child(1) as Node3D).rotation.y = t * 1.6; (d.node.get_child(1) as Node3D).position.y = 0.8 + sin(t * 2.0) * 0.08
 	for k in range(_coins.size() - 1, -1, -1):
 		var c := _coins[k]; c.t += dt; var to: Vector3 = you + Vector3.UP * 1.0 - c.at
 		if c.mine or c.t > 0.7 and to.length() < 9.0:

@@ -23,3 +23,7 @@ hero_at={
 "type": "vec3",
 "value": Vector3(0, -999, 0)
 }
+snow_at={
+"type": "float",
+"value": 30.0
+}

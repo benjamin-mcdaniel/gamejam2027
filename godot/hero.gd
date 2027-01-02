@@ -133,6 +133,7 @@ func play(n: String, speed := 1.0) -> void:
 var _aiming := 0.0
 static var turn_to_side := false   ## Strafing: false is a sidestep, true turns the whole body, as in the video.
 var fight := false
+var block := false
 var _cloth := Vector3(0.1, 0, 0)
 var _dip := 0.0          ## Knees after a landing: a soft spring.
 var _dip_speed := 0.0
@@ -144,7 +145,7 @@ func swing() -> void: pose.swing = 0.01; _aiming = 0.6
 func cast() -> void: pose.cast = 1.0; _aiming = 0.5
 
 func show_as(w: Walker, fwd: float, side: float, dt: float, channel := false, fallen := false, view := Vector2.ZERO) -> void:
-	pose.cast = maxf(0.0, pose.cast - dt * 4.5); pose.channel = move_toward(pose.channel, 1.0 if channel else 0.0, dt * 5.0); pose.fallen = fallen; _aiming = 0.3 if channel else maxf(0.0, _aiming - dt)
+	pose.cast = maxf(0.0, pose.cast - dt * 4.5); pose.block = move_toward(pose.block, 1.0 if block else 0.0, dt * 9.0); pose.channel = move_toward(pose.channel, 1.0 if channel else 0.0, dt * 5.0); pose.fallen = fallen; _aiming = 0.3 if channel or block else maxf(0.0, _aiming - dt)
 	position = w.pos; var t := Time.get_ticks_msec() * 0.001
 	_dip_speed += (-190.0 * _dip - 19.0 * _dip_speed) * minf(dt, 0.03); _dip = clampf(_dip + _dip_speed * minf(dt, 0.03), 0.0, 0.40); pose.dip = _dip + pose.braced * 0.085 * (1.0 - pose.speed)
 	if pose.swing > 0.0: pose.swing += dt / 0.42; if pose.swing >= 1.0: pose.swing = 0.0

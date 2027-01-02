@@ -10,6 +10,8 @@ var off := ""
 var ring := ""
 var charm := ""
 var gold := 0
+var stuff := {"dust": 0, "gem": 0, "wood": 0}   ## What you will build with. Takes no slots.
+var food := {}         ## Picked plants by kind. They take no slots.
 
 func _init() -> void:
 	slots.resize(SIZE)
@@ -26,11 +28,30 @@ func sort() -> void:
 		return a < b)
 	changed.emit()
 
-## Turns everything worn-out into gold.
-func melt() -> int:
-	var got := 0
-	for i in SIZE: if slots[i] != "" and Loot.rarity(slots[i]) == 0 and "|" in slots[i]: got += Loot.worth(slots[i]); slots[i] = ""
-	gold += got; changed.emit(); return got
+## What a thing turns into: worn and fine things become magic dust, rarer ones give gems too.
+static func yields(item: String) -> Dictionary: return [{"dust": 1}, {"dust": 3}, {"dust": 6, "gem": 1}, {"dust": 12, "gem": 3}, {"dust": 30, "gem": 8}][Loot.rarity(item)]
+
+## Refines one slot. Plain starting gear cannot be refined.
+func refine(at: int) -> Dictionary:
+	if slots[at] == "" or not "|" in slots[at]: return {}
+	var got := yields(slots[at]); slots[at] = ""
+	for k: String in got: stuff[k] = stuff.get(k, 0) + got[k]
+	changed.emit(); return got
+
+## Refines everything up to a rarity. Returns how many things went.
+func refine_all(most := 1) -> int:
+	var n := 0
+	for i in SIZE: if slots[i] != "" and "|" in slots[i] and Loot.rarity(slots[i]) <= most: refine(i); n += 1
+	return n
+
+func store(what: String, n := 1) -> void: stuff[what] = stuff.get(what, 0) + n; changed.emit()
+
+func pick(what: String) -> void: food[what] = food.get(what, 0) + 1; changed.emit()
+## Takes the best plant for what you need. Empty when there is none or you need nothing.
+func eat(hungry: bool, dry: bool) -> String:
+	for what: String in (["fish", "fowl", "carrot", "beet", "red", "blue"] if hungry else []) + (["herb"] if dry else []):
+		if food.get(what, 0) > 0: food[what] -= 1; changed.emit(); return what
+	return ""
 
 func find(item: String) -> int: return slots.find(item)
 

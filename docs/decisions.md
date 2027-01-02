@@ -99,6 +99,7 @@ Nothing goes into the game unless the owner has specifically approved it here.
 | D-81 | Far more loot. A refined bag and menus in the spirit of Bagnon, with borders, and text when you hover | Owner by voice, Jan 1: "way more loot"; "my hover over an item should tell me what it does" |
 | D-82 | The cape falls toward the feet when you move | Owner, Jan 1: "cape needs to fall towards the feet more when they move" |
 | D-83 | Movement feel follows the owner's video: tucked jump with wide arms, deep short landing, cape that swings with the stride, braced stance in a fight. Rebuilt by hand, nothing taken from the other game | Owner, Jan 1, sent a 56-second video |
+| D-84 | Footsteps are softer, quieter and less rapid | Owner by voice, Jan 2: "way too like harsh"; "a little bit softer"; "quieter" |
 
 ## Stated by the owner, waiting for a yes
 

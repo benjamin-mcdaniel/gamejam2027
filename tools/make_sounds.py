@@ -29,7 +29,7 @@ for i in range(6):
         d = rng.uniform(.06, .16); t = T(d); f = base * (1 + rng.uniform(-.2, .25) * np.sin(np.pi * t / d * rng.uniform(.5, 2)) + .03 * np.sin(2 * np.pi * 38 * t)); y = sweep(f) * np.sin(np.pi * t / d) ** 1.5; a = int(t0 * R); x[a:a + len(y)] += y * rng.uniform(.5, 1); t0 += d + rng.uniform(.03, .12)
     save(f'bird{i}', room(x, 1.5, .45, 1500, 8000), .4)
 # You
-for i in range(5): s = .22; x = band(noise(s), 700, 5200) * env(s, .012, .04) * .7 + band(noise(s), 60, 260) * env(s, .004, .03) * 1.6 + np.roll(band(noise(s), 1800, 7000) * env(s, .02, .03), int(.05 * R)) * .5; save(f'step{i}', x, .5)
+for i in range(5): s = .34; x = band(noise(s), 180, 1100, 1) * env(s, .035, .055) * .55 + band(noise(s), 55, 190) * env(s, .018, .05) * 1.3 + band(noise(s), 900, 2200, 1) * env(s, .07, .05) * .16; save(f'step{i}', band(x, None, 1800, 1), .4)
 for i in range(3): s = .6; x = band(noise(s), 300, 2400) * env(s, .02, .12) + band(noise(s), 2000, 8000) * env(s, .05, .10) * .5; save(f'splash{i}', room(x, .5, .15), .6)
 for i in range(3): s = .5; x = band(noise(s), 1200, 6500) * (slow(s, 40) > .45) * env(s, .05, .12) + band(noise(s), 300, 1200) * env(s, .03, .1) * .5; save(f'rustle{i}', band(x, 300, 9000), .45)
 for i in range(3): s = .34; t = T(s); x = band(noise(s), 500 + 200 * i, 3200) * np.sin(np.pi * np.minimum(1, t / .26)) ** 2; save(f'swing{i}', x, .5)
@@ -37,8 +37,6 @@ s = .5; save('jump', band(noise(s), 300, 1600) * env(s, .05, .08), .35); save('l
 def hum(k): s = 9.5; t = T(s); x = sum(np.sin(2 * np.pi * f * k * t + i) * (.5 + .5 * np.sin(2 * np.pi * (.11 + .05 * i) * t + i)) / (i + 1) for i, f in enumerate([110, 165, 220.7, 330, 441])); return loop(x + band(noise(s), 2500, 6000) * .05)
 save('levitate_loop', hum(1), .4, hum(1.003))
 # Magic
-for i in range(4):
-    s = .55; t = T(s); f = 1500 * np.exp(-t * 5) * (1 + .08 * i) + 380; x = sweep(f) * env(s, .006, .09) + .5 * sweep(f * 1.505) * env(s, .006, .07) + band(noise(s), 1500, 7000) * env(s, .01, .06) * .4 + .25 * sweep(np.full(len(t), 2100 + 130 * i)) * env(s, .02, .16); save(f'cast{i}', room(x, .8, .25), .55)
 for i in range(4):
     s = .4; t = T(s); x = band(noise(s), 400, 3500) * env(s, .002, .035) + sweep(190 * np.exp(-t * 9) + 60) * env(s, .002, .08) * .9 + .25 * sweep(np.full(len(t), 1700 + 210 * i)) * env(s, .002, .07); save(f'hit{i}', x, .6)
 s = 6.5; t = T(s); x = sum(sweep(np.full(len(t), f) * (1 + .004 * np.sin(2 * np.pi * 5.3 * t + i))) / (1 + i * .5) for i, f in enumerate([73.4, 110, 146.8, 220, 293.7, 587])) * (.7 + .3 * np.sin(2 * np.pi * 7 * t)) + band(noise(s), 500, 3000) * .25; save('charge_loop', loop(x, .5), .5)
@@ -88,3 +86,22 @@ for bar in range(BARS):
         for m in (c[0], c[1], c[2] if bar % 4 else c[3]): s = 3.2 * BEAT; t = T(s); y = band(sum(2 * ((hz(m) * d * t) % 1) - 1 for d in (1, 1.005)), None, 1500) * np.minimum(1, t / .08) * np.exp(-t / 1.4) * .22; put(war, bar * 4 * BEAT, y * .6); put(warR, bar * 4 * BEAT, y * .4)
 def hall(x): h = band(noise(2.6), 150, 4200) * np.exp(-T(2.6) / .6); h /= np.sqrt((h ** 2).sum()); w = np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(h, N), N); return x * .75 + w * .38
 save('calm_loop', np.tanh(hall(calmL) * .9), .7, np.tanh(hall(calmR) * .9)); save('war_loop', np.tanh(hall(war)), .8, np.tanh(hall(warR)))
+
+# Spells: bells and breath, no falling "pew". Each missile volley rings a few notes of one chord.
+def bell(f, s, d): t = T(s); return sum(np.sin(2 * np.pi * f * k * t) * np.exp(-t / (d / k)) * a for k, a in ((1, 1), (2.01, .35), (2.98, .2), (4.2, .1))) * np.minimum(1, t / .004)
+def chime(seq, s, d): x = np.zeros(int(s * R)); [x.__setitem__(slice(int(a * R), None), x[int(a * R):] + bell(f, s, d)[:len(x) - int(a * R)]) for a, f in seq]; return x
+for i in range(4): s = .9; c = [587.3, 659.3, 740, 880][i]; x = chime([(0, c), (.045, c * 1.5), (.10, c * 2)], s, .22) * .5 + band(noise(s), 900, 4200) * env(s, .07, .14) * .55; save(f'cast{i}', room(x, 1.4, .45, 400, 7000), .45)
+s = .9; save('fire', room(band(noise(s), 120, 900) * env(s, .09, .28) * 1.2 + band(noise(s), 900, 3200) * slow(s, 24) * env(s, .05, .2), .8, .2), .55)
+s = 1.9; t = T(s); save('burst', sweep(120 * np.exp(-t * 4) + 34) * env(s, .004, .32) + band(noise(s), 60, 700) * env(s, .006, .30) * 1.5 + band(noise(s), 1200, 5000) * (slow(s, 40) > .6) * env(s, .05, .35) * .35, .75)
+s = 1.6; save('frost', room(chime([(k * .035, 1174.7 * 2 ** (n / 12)) for k, n in enumerate([0, 7, 3, 12, 10, 15, 19])], s, .35) * .35 + band(noise(s), 2500, 9000) * env(s, .03, .22) * .8, 1.6, .4, 800, 9000), .55)
+s = .8; t = T(s); save('blink', room(band(noise(s), 500, 3000) * np.sin(np.pi * np.minimum(1, t / .28)) ** 2 + chime([(.10, 740), (.16, 1108.7)], s, .18) * .4, 1, .4), .5)
+s = .7; x = np.zeros(int(s * R))
+for a in (0, .17, .33): x[int(a * R):int((a + .12) * R)] += (band(noise(.12), 500, 3600) * (slow(.12, 120) > .4) * env(.12, .008, .03))[:int((a + .12) * R) - int(a * R)]
+save('munch', x, .45); s = .3; save('pluck', band(noise(s), 700, 4500) * env(s, .03, .03) + bell(330, s, .04) * .4, .4)
+s = .28; save('crack', band(noise(s), 500, 3800) * env(s, .002, .025) + band(noise(s), 180, 900) * env(s, .002, .05) * 1.1, .55)
+s = 1.8; t = T(s); x = np.zeros(len(t))
+for a in np.cumsum(np.linspace(.16, .05, 14)): i = int(a * R); y = band(noise(.07), 300, 2600) * env(.07, .002, .016); x[i:i + len(y)] += y[:max(0, len(x) - i)] * rng.uniform(.4, 1)
+save('timber', x + band(noise(s), 90, 420) * np.linspace(0, 1, len(t)) ** 2 * .7, .6)
+s = 1.1; save('crash', band(noise(s), 60, 500) * env(s, .004, .16) * 1.5 + band(noise(s), 500, 4200) * (slow(s, 45) > .5) * env(s, .01, .17) * .8, .65)
+s = 4.6; t = T(s); save('void', sum(np.sin(2 * np.pi * f * t * (1 - t * .05) + i) for i, f in enumerate([41, 55, 61.7, 82.4, 110.5])) * np.minimum(1, t / .6) * np.minimum(1, (s - t) / .5) * .3 + band(noise(s), 90, 700) * (t / s) ** 1.5 * .9, .7)
+s = .5; save('zap', band(noise(s), 900, 7000) * (slow(s, 110) > .45) * env(s, .004, .09) + band(noise(s), 120, 600) * env(s, .003, .06) * .5, .45)

@@ -5,10 +5,10 @@ extends Node3D
 var land: Land
 var uses: Array[Dictionary] = []   ## at, text, gives, taken.
 var plain := Node3D.new()          ## Props made by code.
-var kit := Node3D.new()            ## The same props from a free pack.
 var _to: Node3D = self
 var _s := Shape.new()
-var _flames: Array[Node3D] = []
+var props: Array[Dictionary] = []   ## Things you can smash.
+var _keep := false                  ## While true, what is built cannot be smashed.
 var _light := OmniLight3D.new()
 var _mat := ShaderMaterial.new()
 const WOOD := Color(0.40, 0.28, 0.19)
@@ -21,7 +21,7 @@ const IRON := Color(0.42, 0.42, 0.45)
 func _init(l: Land, plan: Layout, den := {}) -> void:
 	if not den.is_empty(): _den(l, den); return
 	land = l; position = Vector3(plan.camp.x, 0, plan.camp.y); rotation.y = plan.camp_turn
-	_mat.shader = load("res://plant.gdshader"); add_child(plain); add_child(kit); _to = plain
+	_mat.shader = load("res://plant.gdshader"); add_child(plain); _to = plain
 	_tent(Vector3(-5.2, 0, -2.5), 0.9, RED); _tent(Vector3(-1.2, 0, -6.2), 0.1, CLOTH); _to = self; _stable(Vector3(6.6, 0, -3.2), -0.75)
 	_fire(Vector3.ZERO); _to = plain
 	_part(Vector3(0.3, 0, 2.5), 1.45, func() -> void: _s._limb(Vector3(-1.2, 0.28, 0), Vector3(1.2, 0.28, 0), 0.28, 0.25, WOOD, 7); _ends(1.2, 0.28, 0.26), 0.9)
@@ -30,10 +30,8 @@ func _init(l: Land, plan: Layout, den := {}) -> void:
 	_part(Vector3(-3.2, 0, 3.6), 0.4, func() -> void: _crate(Vector3.ZERO, 0.9); _crate(Vector3(1.0, 0, 0.15), 0.7); _crate(Vector3(0.1, 0.9, 0), 0.6), 1.1)
 	_part(Vector3(3.1, 0, -5.4), 0.0, func() -> void: _barrel(Vector3.ZERO); _barrel(Vector3(0.75, 0, 0.35)), 0.9)
 	_part(Vector3(-5.0, 0, 1.6), -1.2, _rack, 0.7); _use(Vector3(-5.0, 0, 1.6), "Take the sword and shield", ["sword", "shield"]); _show_gear()
-	_part(Vector3(1.8, 0, -2.6), -0.4, _chest, 0.6); _use(Vector3(1.8, 0, -2.6), "Open the chest", ["ember", "frost"])
+	_keep = true; _glow(_part(Vector3(1.8, 0, -2.6), -0.4, _chest, 0.6)); _keep = false; _use(Vector3(1.8, 0, -2.6), "Open the chest", ["ember", "frost"]); uses[-1].shine = _shine
 	_to = self
-	for k: Array in [["tent", Vector3(-5.2, 0, -2.5), 0.9], ["tent", Vector3(-1.2, 0, -6.2), 0.1], ["logs", Vector3(0.3, 0, 2.5), 1.45], ["sack", Vector3(-2.5, 0, 0.8), 0.25], ["cart", Vector3(3.0, 0, 4.9), 2.0], ["crates", Vector3(-3.2, 0, 3.6), 0.4], ["barrels", Vector3(3.1, 0, -5.4), 0.0], ["barrel", Vector3(4.2, 0, -5.0), 0.0], ["rack", Vector3(-5.0, 0, 1.6), -1.2], ["chest", Vector3(1.8, 0, -2.6), -0.4]]:
-		var mi := MeshInstance3D.new(); mi.mesh = Kit.mesh(k[0]); mi.position = _floor(k[1]); mi.rotation.y = k[2]; kit.add_child(mi)
 	_part(Vector3(-7.6, 0, 5.2), 0.0, _banner, 0.3); _part(Vector3(7.8, 0, 5.4), 0.0, _banner, 0.3)
 	_to = self; _lived_in(plan)
 	_light.light_color = Color(1, 0.58, 0.25); _light.omni_range = 8.5; _light.omni_attenuation = 1.4; add_child(_light); _light.position = _floor(Vector3.ZERO) + Vector3.UP * 1.2
@@ -80,7 +78,7 @@ func _den(l: Land, d: Dictionary) -> void:
 		_crate(Vector3(-0.9, 0, 0.3), 0.85); _crate(Vector3(0.5, 0, 0.75), 0.7); _barrel(Vector3(0.95, 0, -0.35))
 		for k in 5: var a := k * 1.3; _s._limb(Vector3(cos(a) * 1.35, 0.02, sin(a) * 1.35), Vector3(cos(a) * 1.35, 0.36, sin(a) * 1.35), 0.26, 0.10, CLOTH.darkened(0.1 * (k % 3)), 6, true)
 		for k in 12: var a := k * 2.4; _box(Vector3(cos(a) * (0.5 + k * 0.1), 0.03, sin(a) * (0.5 + k * 0.1)), Vector3(0.05, 0.02, 0.05), Color(0.86, 0.66, 0.26), Vector3(0, a, 0.2)))
-	_part(pile + Vector3(0, 0, -0.1), d.turn + 0.4, _chest); uses.append({"at": Vector3(d.chest.x, l.height(d.chest.x, d.chest.y), d.chest.y), "text": "Open the raiders' chest", "gives": [], "chest": true, "taken": false, "reach": 3.6})
+	_keep = true; _glow(_part(pile + Vector3(0, 0, -0.1), d.turn + 0.4, _chest)); _keep = false; uses.append({"at": Vector3(d.chest.x, l.height(d.chest.x, d.chest.y), d.chest.y), "shine": _shine, "text": "Open the chest", "gives": [], "chest": true, "taken": false, "reach": 3.6})
 	var side := Vector2.from_angle(d.turn + 2.6); _part(here.call(d.at + side * 7.5), d.turn, _rack); _part(here.call(d.at + side * 10.5), d.turn, _banner); _part(here.call(d.at - side.orthogonal() * 10.5), d.turn + 0.6, _banner)
 
 func _show_gear() -> void:
@@ -93,6 +91,8 @@ func _use(p: Vector3, text: String, gives: Array) -> void:
 func _part(p: Vector3, turn: float, build: Callable, solid := 0.0) -> MeshInstance3D:
 	_s.st = SurfaceTool.new(); _s.st.begin(Mesh.PRIMITIVE_TRIANGLES); build.call()
 	var mi := MeshInstance3D.new(); mi.mesh = _s.st.commit(); mi.material_override = _mat; mi.position = _floor(p); mi.rotation.y = turn; _to.add_child(mi)
+	var box := mi.mesh.get_aabb()
+	if not _keep and box.size.y > 0.15: var w := position + _floor(p).rotated(Vector3.UP, rotation.y); props.append({"kind": "prop", "node": mi, "at": Vector3(w.x, land.height(w.x, w.z), w.z), "r": clampf(maxf(box.size.x, box.size.z) * 0.42, 0.35, 2.2), "high": box.size.y, "hp": 40.0})
 	if solid > 0.0: var q := position + p.rotated(Vector3.UP, rotation.y); land.add_solid(q.x, q.z, solid)
 	return mi
 
@@ -134,12 +134,22 @@ func _stable(p: Vector3, turn: float) -> void:
 	for x: float in [-2.4, -0.8, 0.8, 2.4]: var q := position + (p + Vector3(x, 0, -1.3).rotated(Vector3.UP, turn)).rotated(Vector3.UP, rotation.y); land.add_solid(q.x, q.z, 0.7)
 
 func _fire(p: Vector3) -> void:
+	_keep = true
 	_part(p, 0.0, func() -> void:
 		for i in 9: var a := TAU * i / 9; var c := Vector3(cos(a), 0, sin(a)) * 0.78; _s._limb(c + Vector3.DOWN * 0.1, c + Vector3(0, 0.2, 0), 0.19, 0.12, Color(0.40, 0.39, 0.39), 5); _s._limb(c + Vector3(0, 0.2, 0), c + Vector3(0, 0.24, 0), 0.12, 0.0, Color(0.46, 0.45, 0.45), 5)
 		for i in 5: var a := TAU * i / 5; _s._limb(Vector3(cos(a) * 0.55, 0.05, sin(a) * 0.55), Vector3(0, 0.62, 0), 0.07, 0.05, Color(0.20, 0.14, 0.11), 5), 0.85)
-	for i in 3:
-		var f := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 0.0; c.bottom_radius = 0.26 - i * 0.07; c.height = 0.75 + i * 0.2; c.radial_segments = 5; c.rings = 0; f.mesh = c; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = [Color(1.0, 0.36, 0.08), Color(1.0, 0.62, 0.14), Color(1.0, 0.9, 0.5)][i]; f.material_override = m; f.position = _floor(p) + Vector3(0, 0.55, 0); add_child(f); _flames.append(f)
+	_keep = false; var f := MeshInstance3D.new(); f.mesh = _flame_mesh(); f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; f.position = _floor(p) + Vector3(0, 0.12, 0); f.custom_aabb = AABB(Vector3(-2, 0, -2), Vector3(4, 5, 4)); add_child(f)
+	if _blaze == null: _blaze = ShaderMaterial.new(); _blaze.shader = load("res://fire.gdshader")
+	f.material_override = _blaze
+
+static var _blaze: ShaderMaterial
+static var _flame: ArrayMesh
+static func _flame_mesh() -> ArrayMesh:
+	if _flame == null:
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in 18: for v: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]: st.set_uv(v); st.set_uv2(Vector2(i, 0)); st.add_vertex(Vector3.ZERO)
+		_flame = st.commit()
+	return _flame
 
 func _crate(at: Vector3, k: float) -> void:
 	_box(at + Vector3(0, k * 0.5, 0), Vector3.ONE * k * 0.46, PALE)
@@ -162,6 +172,11 @@ func _rack() -> void:
 	for s: float in [-1.0, 1.0]: _s._limb(Vector3(s * 0.8, -0.3, 0), Vector3(s * 0.8, 1.35, 0), 0.07, 0.06, WOOD, 5)
 	for y: float in [0.45, 1.15]: _s._limb(Vector3(-0.95, y, 0), Vector3(0.95, y, 0), 0.05, 0.05, PALE, 5)
 
+## Chests shine faintly, so you see from afar that something waits there. It goes out when they are opened.
+func _glow(chest: MeshInstance3D) -> void:
+	var g := Spoils.light(Color(1.0, 0.76, 0.34), 3.6, 1.3, 0.55); chest.add_child(g); var low := Spoils.light(Color(1.0, 0.80, 0.42), 1.1, 1.2, 0.9); chest.add_child(low); _shine = [g, low]
+
+var _shine := []
 func _chest() -> void:
 	_box(Vector3(0, 0.25, 0), Vector3(0.48, 0.25, 0.3), WOOD); _box(Vector3(0, 0.56, 0), Vector3(0.5, 0.08, 0.32), PALE); _box(Vector3(0, 0.67, 0), Vector3(0.42, 0.05, 0.22), PALE)
 	for x: float in [-0.32, 0.32]: _box(Vector3(x, 0.36, 0), Vector3(0.05, 0.37, 0.335), IRON)
@@ -172,6 +187,6 @@ func _banner() -> void:
 	for s: float in [-9.0, 9.0]: _quad(Vector3(-0.45, 3.28, 0), Vector3(0.45, 3.28, 0), Vector3(0.45, 1.8, 0.1), Vector3(-0.45, 1.8, 0.1), Vector3(0, 2, s), RED); _quad(Vector3(-0.45, 1.8, 0.1), Vector3(0, 1.8, 0.1), Vector3(-0.22, 1.4, 0.12), Vector3(-0.45, 1.5, 0.12), Vector3(0, 2, s), RED.darkened(0.1)); _quad(Vector3(0, 1.8, 0.1), Vector3(0.45, 1.8, 0.1), Vector3(0.45, 1.3, 0.12), Vector3(0.2, 1.5, 0.12), Vector3(0, 2, s), RED.darkened(0.1)); _quad(Vector3(0, 2.95, 0.02), Vector3(0.22, 2.6, 0.045), Vector3(0, 2.25, 0.07), Vector3(-0.22, 2.6, 0.045), Vector3(0, 2, s * 0.99), Color(0.80, 0.62, 0.28))
 
 func _process(_dt: float) -> void:
+	if _light.get_parent() == null: return
 	var t := Time.get_ticks_msec() * 0.001
-	for i in 3: _flames[i].scale = Vector3(1.0 + sin(t * 9.0 + i) * 0.1, 1.0 + sin(t * (11.0 + i * 3.0)) * 0.22, 1.0); _flames[i].rotation.y = t * (1.0 + i)
 	_light.light_energy = 1.7 + sin(t * 13.0) * 0.25 + sin(t * 7.3) * 0.25

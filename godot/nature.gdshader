@@ -8,9 +8,10 @@ uniform float cut = 0.0;       // 1: see-through where the texture is empty.
 uniform float wind = 0.0;
 uniform float soft = 0.0;      // 1: lit like the ground below, for grass and flowers.
 uniform vec3 wash : source_color = vec3(1.0);
-varying vec3 tint; varying float shade;
+global uniform float snow_at;
+varying vec3 tint; varying float shade; varying float cold;
 void vertex() {
-	vec3 o = MODEL_MATRIX[3].xyz; float high = UV2.y * UV2.y;
+	vec3 o = MODEL_MATRIX[3].xyz; cold = smoothstep(snow_at - 3.0, snow_at + 5.0, o.y) * step(0.01, INSTANCE_CUSTOM.a); float high = UV2.y * UV2.y;
 	VERTEX.x += wind * high * sin(TIME * 1.6 + o.x * 0.25 + o.z * 0.3) + leaf * 0.05 * sin(TIME * 1.9 + VERTEX.y * 2.0 + VERTEX.x);
 	tint = mix(vec3(1.0), pow(INSTANCE_CUSTOM.rgb, vec3(1.8)) * 1.75, leaf);
 	shade = mix(1.0, mix(0.60, 1.0, UV2.x) * mix(0.72, 1.15, UV2.y), leaf);
@@ -25,4 +26,6 @@ void fragment() {
 	if (cut > 0.5 && t.a < 0.42) discard;
 	ALBEDO = mix(t.rgb * wash, vec3(1.0), leaf) * tint * shade; ROUGHNESS = 1.0; SPECULAR = 0.04;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
+	// Snow lies on whatever faces up.
+	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y; ALBEDO = mix(ALBEDO, vec3(0.62, 0.69, 0.82), cold * smoothstep(leaf > 0.5 ? -0.1 : 0.35, 0.75, up) * 0.95);
 }

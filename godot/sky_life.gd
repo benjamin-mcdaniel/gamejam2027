@@ -15,6 +15,11 @@ var _ring := MeshInstance3D.new()
 ## wing length, low, high, speed, birds in a flock, flocks, beats, glide, color
 const BIRDS := [[0.45, 9.0, 26.0, 13.0, 11, 3, 15.0, 0.1, Color(0.34, 0.24, 0.17)], [0.95, 34.0, 62.0, 10.0, 6, 3, 6.0, 0.35, Color(0.06, 0.06, 0.08)], [2.3, 85.0, 150.0, 12.0, 1, 4, 2.4, 0.85, Color(0.30, 0.20, 0.13)]]
 
+signal dropped(what: String, at: Vector3)
+var spots := [PackedVector3Array(), PackedVector3Array(), PackedVector3Array(), PackedVector3Array()]   ## Where every bird (by kind) and fish is. Fish come last.
+var _gone := {}                       ## Shot ones: Vector2i(kind, number) and seconds until another takes its place.
+var _falls: Array[Dictionary] = []
+var _small_things := {}
 var you := Vector3.ZERO               ## Fish like to jump where you can see them.
 var splash := Vector3.INF             ## Where one just fell back in, for the sound.
 var _tops := {}                       ## How high the woods are, by area.
@@ -89,13 +94,40 @@ func _process(dt: float) -> void:
 		_toward(f, b[3], 0.5 if f.kind == 2 else 0.9, dt); var low := land.rough(f.at.x, f.at.z) + (5.0 if f.kind == 0 else 16.0); for s in 4: low = maxf(low, _clear(f.at + f.dir * s * 11.0) + 5.0)
 		if f.at.y < low: f.at.y = lerpf(f.at.y, low, minf(1.0, dt * 1.6))
 		var flat := Vector3(f.dir.x, f.dir.y * 0.4, f.dir.z).normalized(); var basis_ := Basis.looking_at(-flat); var bank: float = clampf(flat.cross((f.goal - f.at).normalized()).y * 1.2, -0.7, 0.7)
-		for i in b[4]: var o: Vector3 = f.off[i]; _mm[f.kind].set_instance_transform(f.first + i, Transform3D(basis_ * Basis(Vector3.BACK, -bank), f.at + basis_ * (o + Vector3(sin(t * 0.7 + i) * b[0], sin(t * 0.9 + i * 2.0) * b[0], 0))))
+		for i in b[4]: var o: Vector3 = f.off[i]; var q: Vector3 = f.at + basis_ * (o + Vector3(sin(t * 0.7 + i) * b[0], sin(t * 0.9 + i * 2.0) * b[0], 0)); var up := _put(f.kind, f.first + i, q); _mm[f.kind].set_instance_transform(f.first + i, Transform3D((basis_ * Basis(Vector3.BACK, -bank)).scaled(Vector3.ONE * up), q))
 	for k in _schools.size():
 		var s := _schools[k]; if (s.at as Vector3).distance_to(s.goal) < 2.0: s.goal = _pool()
 		_toward(s, 1.5, 1.2, dt); if land.rough(s.at.x + s.dir.x * 2.0, s.at.z + s.dir.z * 2.0) > -0.9: s.goal = Vector3(land.lake.x, -0.42, land.lake.y)
 		var b := Basis.looking_at(-(s.dir as Vector3))
-		for i in 7: var p: Vector3 = s.at + b * (s.off[i] + Vector3(sin(t * 0.8 + i * 2.0) * 0.35, 0, sin(t * 0.6 + i) * 0.5)); _fish.set_instance_transform(k * 7 + i, Transform3D(b * Basis(Vector3.UP, sin(t + i) * 0.25) * Basis.from_scale(Vector3.ONE * (1.7 + 0.15 * (i % 4))), p))
-	_jump(dt)
+		for i in 7: var p: Vector3 = s.at + b * (s.off[i] + Vector3(sin(t * 0.8 + i * 2.0) * 0.35, 0, sin(t * 0.6 + i) * 0.5)); var up := _put(3, k * 7 + i, p); _fish.set_instance_transform(k * 7 + i, Transform3D(b * Basis(Vector3.UP, sin(t + i) * 0.25) * Basis.from_scale(Vector3.ONE * (1.7 + 0.15 * (i % 4)) * up), p))
+	_jump(dt); _fall(dt)
+
+func _put(kind: int, i: int, p: Vector3) -> float:
+	if spots[kind].size() <= i: spots[kind].resize(i + 1)
+	var k := Vector2i(kind, i); var up := 0.001 if _gone.has(k) else 1.0; spots[kind][i] = p if up == 1.0 else Vector3(0, -999, 0); return up
+
+## The closest bird or fish to a point, as Vector2i(kind, number). x is -1 if there is none.
+func near(p: Vector3, reach: float) -> Vector2i:
+	var best := Vector2i(-1, 0); var least := reach
+	for kind in 4: for i in spots[kind].size(): var d: float = spots[kind][i].distance_to(p); if d < least: least = d; best = Vector2i(kind, i)
+	return best
+
+func at_(k: Vector2i) -> Vector3: return spots[k.x][k.y]
+
+## It tumbles down, or floats up, and lies there to be taken.
+func shoot(k: Vector2i) -> void:
+	var p := at_(k); _gone[k] = 45.0; var n := MeshInstance3D.new(); n.mesh = _fish.mesh if k.x == 3 else _mm[k.x].mesh
+	if not _small_things.has(k.x): var m := StandardMaterial3D.new(); m.albedo_color = Color(0.62, 0.66, 0.66) if k.x == 3 else BIRDS[k.x][8]; m.cull_mode = BaseMaterial3D.CULL_DISABLED; _small_things[k.x] = m
+	n.material_override = _small_things[k.x]; n.position = p; n.scale = Vector3.ONE * (2.4 if k.x == 3 else 1.3); add_child(n); _falls.append({"node": n, "v": Vector3(rng.randfn() * 2.0, 2.0, rng.randfn() * 2.0), "fish": k.x == 3, "t": 0.0, "down": false})
+
+func _fall(dt: float) -> void:
+	for k: Vector2i in _gone.keys(): _gone[k] -= dt; if _gone[k] < 0.0: _gone.erase(k)
+	for i in range(_falls.size() - 1, -1, -1):
+		var f := _falls[i]; var n: Node3D = f.node; f.t += dt; var low := maxf(land.rough(n.position.x, n.position.z), Land.WATER) + 0.12
+		if f.fish: n.position.y = move_toward(n.position.y, low, dt * 1.6); n.rotation.z = lerp_angle(n.rotation.z, PI / 2, dt * 3.0); f.down = n.position.y > low - 0.05
+		elif not f.down: f.v.y -= 19.0 * dt; n.position += f.v * dt; n.rotation += Vector3(7, 3, 5) * dt; if n.position.y < low: n.position.y = low; n.rotation = Vector3(0, n.rotation.y, PI * 0.9); f.down = true
+		if f.down and n.position.distance_to(you) < 3.2: dropped.emit("fish" if f.fish else "fowl", n.position); n.queue_free(); _falls.remove_at(i)
+		elif f.t > 120.0: n.queue_free(); _falls.remove_at(i)
 
 ## Now and then a fish jumps.
 func _jump(dt: float) -> void:
